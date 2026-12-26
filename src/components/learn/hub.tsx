@@ -1,4 +1,5 @@
 "use client";
+import { CoachContext } from "./coach-context";
 import Link from "next/link";
 import {
 	ArrowRight,
@@ -35,6 +36,7 @@ export function Hub({
 	revision,
 	initial,
 	partition,
+	liveDisabled,
 }: {
 	recent: { id: string; title: string; a: number; b: number } | null;
 	view: "home" | "catalog" | "lesson";
@@ -42,6 +44,7 @@ export function Hub({
 	revision: number;
 	initial: Entry[];
 	partition: string;
+	liveDisabled: string;
 }) {
 	const { events, sync, message } = useLearning(initial, partition);
 	const lessons = versions[revision - 1];
@@ -120,13 +123,15 @@ export function Hub({
 				</span>
 			</div>
 			{selected ? (
-				<LessonRoom
-					lesson={selected}
-					total={count}
-					events={events}
-					sync={sync}
-					nextId={lessons[Number(selected.id)]?.id}
-				/>
+				<CoachContext.Provider value={{ partition, disabled: liveDisabled }}>
+					<LessonRoom
+						lesson={selected}
+						total={count}
+						events={events}
+						sync={sync}
+						nextId={lessons[Number(selected.id)]?.id}
+					/>
+				</CoachContext.Provider>
 			) : view === "home" ? (
 				<>
 					<section className="overture">

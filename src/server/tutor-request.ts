@@ -1,8 +1,8 @@
+import { liveConsent, promptFor } from "./lesson-context";
 import { tutorUser, json } from "./tutor";
 import {
 	service,
 	question,
-	consent,
 	reserve,
 	generate,
 	chatBody,
@@ -13,7 +13,7 @@ import { plan } from "./plan";
 export async function ask(request: Request, kind: "chat" | "live") {
 	const user = await tutorUser(request);
 	if (user instanceof Response) return user;
-	const input = (kind === "chat" ? question : consent).safeParse(
+	const input = (kind === "chat" ? question : liveConsent).safeParse(
 		await request.json().catch(() => null),
 	);
 	if (!input.success)
@@ -24,6 +24,11 @@ export async function ask(request: Request, kind: "chat" | "live") {
 			},
 			400,
 		);
+	const ctx =
+		"lessonContext" in input.data ? input.data.lessonContext : undefined;
+	const prompt = ctx ? promptFor(ctx) : "";
+	if (prompt === null)
+		return json({ error: "Bài tập không có trong giáo trình đang mở." }, 400);
 	const { model, error } = service(kind);
 	if (!model) return json({ error }, 503);
 	const db = database();
@@ -39,7 +44,7 @@ export async function ask(request: Request, kind: "chat" | "live") {
 	const payload =
 		"question" in input.data
 			? chatBody(String(input.data.question), plan(db, user.id))
-			: liveBody(model, now);
+			: liveBody(model, now, prompt);
 	const result = await generate(kind, model, payload);
 	if (result.status !== 200)
 		return json(

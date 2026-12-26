@@ -1,3 +1,4 @@
+import { testCoach } from "./lesson-coach.mts";
 import { DatabaseSync } from "node:sqlite";
 import { testTutor } from "./tutor.mts";
 import { testLibrary } from "./library.mts";
@@ -69,7 +70,15 @@ try {
 				"-p",
 				"3199",
 			],
-			{ cwd, env, stdio: "inherit", detached: true },
+			{
+				cwd,
+				env: {
+					...env,
+					NODE_PATH: join(cwd, "node_modules/.pnpm/node_modules"),
+				},
+				stdio: "inherit",
+				detached: true,
+			},
 		);
 		for (let n = 0; n < 24; n++) {
 			if (
@@ -88,7 +97,8 @@ try {
 	});
 	browsers.push(browser);
 	const errors: string[] = [];
-	const page = await browser.newPage({ baseURL });
+	const context = await browser.newContext({ baseURL });
+	const page = await context.newPage();
 	async function login(p: Page) {
 		p.setDefaultTimeout(10000);
 		p.on("pageerror", (e) => errors.push(e.message));
@@ -135,6 +145,7 @@ try {
 	};
 	mkdirSync("test-results", { recursive: true });
 	await capture("today");
+	await testCoach(page);
 	await testTutor(page, capture);
 	const savedMusic = await testLibrary(page, capture);
 	await page.getByRole("link", { name: "Bắt đầu học" }).click();

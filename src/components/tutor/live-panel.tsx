@@ -3,6 +3,7 @@ import { useRef, useEffect, useState } from "react";
 import { Mic, MicOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import type { LessonContext } from "@/lib/tutor/lesson";
 import { connect } from "@/lib/tutor/live";
 export function Consent({
 	checked,
@@ -39,8 +40,10 @@ export function LivePanel({
 	partition,
 	disabled,
 	transcript,
+	lessonContext,
 }: {
 	partition: string;
+	lessonContext?: LessonContext;
 	disabled?: string;
 	transcript?: (line: string) => void;
 }) {
@@ -50,12 +53,14 @@ export function LivePanel({
 	const [message, report] = useState("");
 	useEffect(() => () => session.current?.abort(), []);
 	function stop() {
+		if (lessonContext) transcript?.("");
 		session.current?.abort();
 		session.current = null;
 		set(false);
 		report("Đã tắt mic.");
 	}
 	function start() {
+		if (session.current) return;
 		const controller = new AbortController();
 		session.current = controller;
 		set(true);
@@ -63,10 +68,12 @@ export function LivePanel({
 		void connect({
 			partition,
 			signal: controller.signal,
+			lessonContext,
 			transcript,
 			status: (text) => {
 				report(text);
 				if (!text.startsWith("Đang ")) {
+					if (lessonContext) transcript?.("");
 					set(false);
 					session.current = null;
 				}
@@ -75,6 +82,13 @@ export function LivePanel({
 	}
 	return (
 		<div className="grid gap-4 text-sm leading-6">
+			{lessonContext && (
+				<p>
+					Khi mở phiên, Gemini nhận tên bài, yêu cầu, vị trí đang tập và số lỗi
+					trong lượt thử. Không gửi dữ liệu MIDI. Muốn cập nhật vị trí, hãy mở
+					phiên mới.
+				</p>
+			)}
 			<p>
 				Live gửi tiếng mic trực tiếp tới Google và có thể thu cả tiếng đàn. Aria
 				không lưu âm thanh. Phiên tối đa 3 phút.

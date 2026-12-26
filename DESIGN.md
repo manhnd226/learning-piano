@@ -54,6 +54,12 @@ Phần giải thích có hình minh họa cạnh ví dụ, chuyển hình lên t
 
 Nút Hướng dẫn dùng Button viền, mở Sheet từ dưới để bàn phím nằm trong tầm nhìn. Progress đi cùng số bước bằng chữ. Trong lượt thử 05–06, chấm màu primary chỉ cả cụm rồi từng phím. Ghi rõ tay, hướng đi và trạng thái không tính điểm. Đóng bảng phải dừng giọng đọc và trả lại bài đang học. Khi đang chơi hoặc phát mẫu, dừng trước khi mở hướng dẫn.
 
+### Gia sư trong bài học
+
+Trong Sheet Hướng dẫn, dùng Tabs cho Từng bước và Gia sư. Đặt nguồn phím, số bước và Progress trước bàn phím. Tên ngón và số ngón được tô sáng khi có chỉ dẫn cụ thể. Dùng viền primary và câu hướng dẫn khi chọn Chỉ cách tập, giữ mọi điều khiển trong tầm chạm. Không tự chuyển focus bàn phím khi người học đang chơi.
+
+Lượt thử không tính điểm. Hiển thị phản hồi ngay dưới phím. Khi có lỗi lặp lại, đề xuất nghe chậm hoặc chia nhỏ. Tách giọng đọc tại máy khỏi Live. Mỗi lệnh Live hợp lệ cần nút xác nhận có tên thao tác và lựa chọn Bỏ qua.
+
 ## Thư viện
 
 Dùng Tabs của shadcn cho Có sẵn và Của tôi. Giữ ô tìm kiếm, Yêu thích và Bộ lọc cạnh nhau khi đủ chỗ. Thẻ bản nhạc dùng nền card, tên bài theo kiểu chữ tiêu đề, kỹ năng và thời lượng theo kiểu chữ nội dung. Nút mở hoặc tập tiếp ghi rõ đoạn A–B. Đưa nguồn và quyền vào Accordion. Chuyển lưới hai cột thành một cột khi màn hình rộng tối đa 900 px.

@@ -5,6 +5,7 @@ import { note, type PianoState } from "@/lib/midi";
 
 type Props = {
 	state: PianoState;
+	label?: string;
 	markers?: number[];
 	hideLabels?: boolean;
 	zoom: boolean;
@@ -12,6 +13,7 @@ type Props = {
 	painted: () => void;
 };
 export function Keyboard({
+	label,
 	state,
 	zoom,
 	play,
@@ -95,7 +97,7 @@ export function Keyboard({
 					ctx.beginPath();
 					ctx.arc(
 						x + width / 2,
-						height * 0.77,
+						height * (key.black ? 0.77 : 0.7),
 						Math.min(7, width * 0.26),
 						0,
 						Math.PI * 2,
@@ -160,12 +162,13 @@ export function Keyboard({
 			ref={canvas}
 			className="keys"
 			aria-label={
-				play
+				label ??
+				(play
 					? "Đàn mô phỏng. Mũi tên để chọn nốt, giữ phím cách để chơi. " +
 						note(cursor)
 					: zoom
 						? "Đàn MIDI từ C3 đến C5"
-						: "Đàn MIDI 88 phím"
+						: "Đàn MIDI 88 phím")
 			}
 			tabIndex={play ? 0 : undefined}
 			onFocus={() => setFocused(true)}

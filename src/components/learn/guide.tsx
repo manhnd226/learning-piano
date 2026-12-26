@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import { CircleHelp, Volume2, VolumeX } from "lucide-react";
+import { Narration } from "./narration";
+import { CircleHelp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import {
@@ -14,6 +15,8 @@ import {
 import { Keyboard } from "@/components/piano/keyboard";
 import { usePiano } from "@/components/piano/use-piano";
 import type { Exercise, Lesson } from "@/lib/learn/course";
+import { LessonCoach } from "./lesson-coach";
+import { Tabs, TabsList, TabsContent, TabsTrigger } from "@/components/ui/tabs";
 import { Sequence } from "@/lib/learn/trainer";
 
 type Props = {
@@ -37,7 +40,7 @@ export function Guide({ lesson, task, piano, disabled }: Props) {
 				className="max-h-[95dvh] overflow-y-auto rounded-t-2xl border-border"
 			>
 				{open && (
-					<div className="mx-auto grid w-full max-w-3xl gap-4 px-5 py-6 sm:p-8">
+					<div className="mx-auto grid w-full max-w-3xl gap-3 px-5 py-4 sm:px-8 sm:py-5">
 						<SheetTitle className="pr-10 font-serif text-2xl">
 							{lesson.title}
 						</SheetTitle>
@@ -50,83 +53,58 @@ export function Guide({ lesson, task, piano, disabled }: Props) {
 									: "Tìm hiểu"}{" "}
 							· Không tính điểm
 						</SheetDescription>
-						{lesson.id === "05" || lesson.id === "06" ? (
-							piano ? (
-								<BlackKeys task={task ?? lesson.exercises[0]} piano={piano} />
-							) : (
-								<Preview task={task ?? lesson.exercises[0]} />
-							)
-						) : (
-							<Walkthrough lesson={lesson} task={task} />
-						)}
+						<Tabs defaultValue="steps" className="min-w-0 gap-3">
+							<TabsList className="w-full">
+								<TabsTrigger value="steps">Từng bước</TabsTrigger>
+								<TabsTrigger value="coach">Gia sư</TabsTrigger>
+							</TabsList>
+							<TabsContent
+								value="steps"
+								className="grid gap-4 data-[state=inactive]:hidden"
+							>
+								{lesson.id === "05" || lesson.id === "06" ? (
+									piano ? (
+										<BlackKeys
+											task={task ?? lesson.exercises[0]}
+											piano={piano}
+										/>
+									) : (
+										<Preview task={task ?? lesson.exercises[0]} />
+									)
+								) : (
+									<Walkthrough lesson={lesson} task={task} />
+								)}
+							</TabsContent>
+							<TabsContent value="coach" className="min-w-0">
+								{piano ? (
+									<LessonCoach
+										lesson={lesson}
+										task={task ?? lesson.exercises[0]}
+										piano={piano}
+									/>
+								) : (
+									<CoachPreview
+										lesson={lesson}
+										task={task ?? lesson.exercises[0]}
+									/>
+								)}
+							</TabsContent>
+						</Tabs>
 					</div>
 				)}
 			</SheetContent>
 		</Sheet>
 	);
 }
+function CoachPreview({ lesson, task }: { lesson: Lesson; task: Exercise }) {
+	const piano = usePiano(undefined, true);
+	return <LessonCoach lesson={lesson} task={task} piano={piano} />;
+}
 function Preview({ task }: { task: Exercise }) {
 	const piano = usePiano(undefined, true);
 	return <BlackKeys task={task} piano={piano} />;
 }
 
-function Narration({ text }: { text: string }) {
-	const [enabled, toggle] = useState(false);
-	const [message, report] = useState("");
-	useEffect(() => {
-		if (!enabled) return;
-		const synth = window.speechSynthesis;
-		const voice = synth
-			?.getVoices()
-			.find((v) => v.localService && /^vi(-|_|$)/i.test(v.lang));
-		if (!voice || !window.SpeechSynthesisUtterance) {
-			report(
-				"Chưa tìm thấy giọng Việt trên máy. Bạn có thể đọc từng bước bên trên.",
-			);
-			toggle(false);
-			return;
-		}
-		const line = new SpeechSynthesisUtterance(text);
-		line.voice = voice;
-		line.lang = voice.lang;
-		line.rate = 0.9;
-		line.onerror = () => {
-			report("Không đọc được hướng dẫn. Hãy kiểm tra giọng Việt trên máy.");
-			toggle(false);
-		};
-		const stop = () => toggle(false);
-		window.addEventListener("pagehide", stop);
-		document.addEventListener("visibilitychange", stop);
-		synth.speak(line);
-		return () => {
-			window.removeEventListener("pagehide", stop);
-			document.removeEventListener("visibilitychange", stop);
-			line.onerror = null;
-			synth.cancel();
-		};
-	}, [enabled, text]);
-	return (
-		<div>
-			<Button
-				variant="ghost"
-				className="px-1"
-				aria-pressed={enabled}
-				onClick={() => {
-					report("");
-					toggle(!enabled);
-				}}
-			>
-				{enabled ? <VolumeX size={17} /> : <Volume2 size={17} />}
-				{enabled ? "Tắt giọng đọc" : "Đọc từng bước"}
-			</Button>
-			{message && (
-				<p role="status" className="text-sm text-muted">
-					{message}
-				</p>
-			)}
-		</div>
-	);
-}
 function Step({
 	index,
 	total,

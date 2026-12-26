@@ -1,5 +1,7 @@
+import type { LessonContext } from "./lesson";
 type LiveOptions = {
 	partition: string;
+	lessonContext?: LessonContext;
 	signal: AbortSignal;
 	status: (msg: string) => void;
 	transcript?: (line: string) => void;
@@ -12,15 +14,18 @@ type Content = {
 };
 export async function connect({
 	partition,
+	lessonContext,
 	signal,
 	status,
 	transcript,
 }: LiveOptions) {
+	if (signal.aborted) return;
 	let ctx: AudioContext | undefined,
 		socket: WebSocket | undefined,
 		mic: MediaStream | undefined,
 		node: AudioWorkletNode | undefined;
 	let stopped = false,
+		requestedMic = false,
 		next = 0,
 		line = "";
 	const sources = new Set<AudioBufferSourceNode>();
@@ -42,6 +47,7 @@ export async function connect({
 			node.disconnect();
 		}
 		mic?.getTracks().forEach((track) => {
+			track.onended = null;
 			track.stop();
 		});
 		socket?.close();
@@ -100,14 +106,24 @@ export async function connect({
 				"Content-Type": "application/json",
 				"X-Practice-Scope": partition,
 			},
-			body: JSON.stringify({ consent: true }),
+			body: JSON.stringify({ consent: true, lessonContext }),
 			signal,
 		});
 		const data = await res.json();
 		if (stopped) return;
 		if (!res.ok || !data.token?.startsWith("auth_tokens/"))
 			return end(data.error ?? "Không cấp được phiên Live.");
-		const expires = Date.now() + data.seconds * 1000;
+		if (!Number.isInteger(data.seconds) || data.seconds <= 0)
+			return end("Phiên đã hết hạn. Mic đã tắt.");
+		const remaining = Math.min(180, data.seconds) * 1000;
+		const expires = Date.now() + remaining;
+		if (remaining < 30000) {
+			clearTimeout(timeout);
+			timeout = setTimeout(
+				() => end("Phiên đã hết hạn. Mic đã tắt."),
+				remaining,
+			);
+		}
 		const ws = new WebSocket(
 			`wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=${encodeURIComponent(data.token)}`,
 		);
@@ -134,25 +150,28 @@ export async function connect({
 						? event.data
 						: new TextDecoder().decode(event.data),
 				);
-				if (message.goAway || message.error)
+				if (message.goAway || message.error || Date.now() >= expires)
 					return end("Phiên đã hết hạn. Mic đã tắt.");
-				if (message.serverContent) receive(message.serverContent, audio);
-				if (!message.setupComplete || mic) return;
+				if (message.serverContent && mic) receive(message.serverContent, audio);
+				if (!message.setupComplete || requestedMic) return;
+				requestedMic = true;
 				status("Đang chờ quyền mic…");
 				const stream = await navigator.mediaDevices.getUserMedia({
 					audio: { echoCancellation: true, channelCount: 1 },
 				});
-				if (stopped) {
+				if (stopped || Date.now() >= expires) {
 					stream.getTracks().forEach((t) => {
 						t.stop();
 					});
-					return;
+					return end("Phiên đã hết hạn. Mic đã tắt.");
 				}
 				mic = stream;
 				for (const t of stream.getTracks()) t.onended = cancel;
 				const processor = new AudioWorkletNode(audio, "tutor-mic");
 				node = processor;
 				processor.port.onmessage = ({ data }) => {
+					if (Date.now() >= expires)
+						return end("Đã hết thời gian Live. Mic đã tắt.");
 					if (
 						stopped ||
 						ws.readyState !== WebSocket.OPEN ||

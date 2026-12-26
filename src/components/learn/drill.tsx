@@ -317,6 +317,14 @@ export function Drill({
 					</div>
 				</div>
 			</div>
+			{last && !last.passed && !busy && (
+				<p className="text-sm text-muted">
+					Bạn có thể mở Hướng dẫn → Gia sư để{" "}
+					{task.kind === "pedal"
+						? "tập riêng từng thao tác pedal."
+						: "nghe chậm và thử lại từng nhóm phím."}
+				</p>
+			)}
 			{message && <p role="alert">{message}</p>}
 			{piano.error && <p role="alert">{piano.error}</p>}
 			{paused && (

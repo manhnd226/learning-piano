@@ -298,3 +298,94 @@ test("Expired Live session closes the connection before requesting audio input",
 	assert.equal(closed, true);
 	assert.match(reported, /hết hạn/);
 });
+
+test("Live guards expired tokens, pending mic permission and repeated setup messages", async (t) => {
+	const { connect } = await import("../src/lib/tutor/live");
+	let requests = 0,
+		stopped = 0,
+		closed = 0,
+		calls = 0,
+		seconds = 0;
+	const permission = Promise.withResolvers<MediaStream>();
+	class MockSocket {
+		onmessage?: (e: { data: string }) => Promise<void>;
+		constructor() {
+			queueMicrotask(() => {
+				const msg = { data: JSON.stringify({ setupComplete: {} }) };
+				void this.onmessage?.(msg);
+				void this.onmessage?.(msg);
+			});
+		}
+		close() {
+			closed++;
+		}
+	}
+	class MockAudio {
+		async resume() {}
+		async close() {}
+		audioWorklet = { addModule: async () => {} };
+	}
+	const fake = {
+		window: new EventTarget(),
+		document: new EventTarget(),
+		AudioContext: MockAudio,
+		WebSocket: MockSocket,
+		navigator: {
+			mediaDevices: {
+				getUserMedia: () => {
+					requests++;
+					return permission.promise;
+				},
+			},
+		},
+		fetch: async () => {
+			calls++;
+			return Response.json({
+				model: "gemini-test",
+				seconds,
+				token: "auth_tokens/test",
+			});
+		},
+	};
+	for (const [key, value] of Object.entries(fake)) {
+		const prior = Object.getOwnPropertyDescriptor(globalThis, key);
+		Object.defineProperty(globalThis, key, { value, configurable: true });
+		t.after(() => {
+			if (prior) Object.defineProperty(globalThis, key, prior);
+			else Reflect.deleteProperty(globalThis, key);
+		});
+	}
+	const controller = new AbortController();
+	let message = "";
+	const options = {
+		partition: "test",
+		signal: controller.signal,
+		status: (text: string) => {
+			message = text;
+		},
+	};
+	await connect({ ...options, signal: AbortSignal.abort() });
+	assert.equal(calls, 0);
+	await connect(options);
+	assert.match(message, /hết hạn/);
+	assert.equal(requests, 0);
+	seconds = 60;
+	await connect(options);
+	assert.equal(requests, 1);
+	fake.window.dispatchEvent(new Event("pagehide"));
+	assert.equal(closed, 1);
+	permission.resolve({
+		getTracks: () => [
+			{
+				stop: () => {
+					stopped++;
+				},
+			},
+		],
+	} as unknown as MediaStream);
+	await permission.promise;
+	assert.equal(stopped, 1);
+	assert.equal(message, "Đã tắt mic.");
+	controller.abort();
+	assert.equal(closed, 1);
+});

@@ -1,6 +1,6 @@
 # Kế hoạch tổng thể · Tự học piano với Yamaha YDP-105
 
-Đã duyệt ngày 26/12/2026. Đã lưu [Phase 08](08-van-hanh.md) tại `8a1e4ea`. Xem [rà soát trước production](kiem-tra-production.md). Mốc [Phase 07](07-noi-dung.md) ở commit `3780d74`. Mốc [Phase 06](06-gia-su.md) ở commit `0fffee9`. Mốc [Phase 05](05-thu-vien.md) ở commit `31f1dfe`. Mốc [Phase 04](04-giao-trinh.md) ở commit `82a8236`. Mốc [Phase 03](03-luyen-tap.md) ở commit `bec5c9c`. Mốc [Phase 02](02-dan.md) ở commit `24c4bb7`. Mốc Phase 01 ở commit `45240e7`. Người mới có thể tự kết nối đàn, hoàn thành một bài học bằng tiếng Việt, hiểu mình cần sửa gì và tập tiếp trên thiết bị khác. Đích dài hạn là đọc nhạc và chơi độc lập những bản nhạc phim yêu thích.
+Đã duyệt ngày 26/12/2026. Đang nghiệm thu [Phase 09](09-gia-su-tuong-tac.md) từ checkpoint `75d15b7`. Đã lưu [Phase 08](08-van-hanh.md) tại `8a1e4ea`. Xem [rà soát trước production](kiem-tra-production.md). Mốc [Phase 07](07-noi-dung.md) ở commit `3780d74`. Mốc [Phase 06](06-gia-su.md) ở commit `0fffee9`. Mốc [Phase 05](05-thu-vien.md) ở commit `31f1dfe`. Mốc [Phase 04](04-giao-trinh.md) ở commit `82a8236`. Mốc [Phase 03](03-luyen-tap.md) ở commit `bec5c9c`. Mốc [Phase 02](02-dan.md) ở commit `24c4bb7`. Mốc Phase 01 ở commit `45240e7`. Người mới có thể tự kết nối đàn, hoàn thành một bài học bằng tiếng Việt, hiểu mình cần sửa gì và tập tiếp trên thiết bị khác. Đích dài hạn là đọc nhạc và chơi độc lập những bản nhạc phim yêu thích.
 
 ## Phạm vi đã chọn
 
@@ -31,6 +31,7 @@ Mỗi liên kết là một phiếu triển khai gồm đầu vào, việc cần
 | [06 · Gia sư](06-gia-su.md) | Nhận kế hoạch thích ứng, hỏi đáp và nói chuyện bằng tiếng Việt | 04–05 |
 | [07 · Giáo trình đầy đủ](07-noi-dung.md) | Đạt 168 bài và 336 bài tập, có nhánh luyện nhạc phim | 04–06 |
 | [08 · Vận hành](08-van-hanh.md) | Học trên tên miền thật, kiểm tra khôi phục và hiệu năng | 01–07 |
+| [09 · Gia sư tương tác](09-gia-su-tuong-tac.md) | Tập từng phím, nhận phản hồi, nghe mẫu chậm và hỏi Live | 04, 06–08 |
 
 Có thể soạn nội dung 07 sau khi chốt mẫu bài ở 04. Cần kiểm tra lại toàn bộ với thư viện và gia sư trước khi nghiệm thu. Thử rủi ro thiết bị ngay ở 01. Nếu thiếu đàn, ghi trạng thái “chưa xác minh” và tiếp tục phần chạy được bằng dữ liệu mô phỏng.
 

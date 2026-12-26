@@ -1,6 +1,6 @@
 # Learning Piano
 
-Đọc [kế hoạch](docs/plans/README.md) và [Phase 08](docs/plans/08-van-hanh.md) trước khi sửa. Xem [kiến trúc](docs/plans/kien-truc.md) khi đổi hợp đồng. Cập nhật liên kết phase khi bàn giao.
+Đọc [kế hoạch](docs/plans/README.md) và [Phase 09](docs/plans/09-gia-su-tuong-tac.md) trước khi sửa. Xem [kiến trúc](docs/plans/kien-truc.md) khi đổi hợp đồng. Cập nhật liên kết phase khi bàn giao.
 
 - Đọc [DESIGN.md](DESIGN.md) trước khi sửa UI. Tái dùng shadcn/ui và token ngữ nghĩa. Đổi chuẩn thì cập nhật thiết kế, theme và kiểm thử cùng lúc.
 - Giữ giao diện tiếng Việt. Không đưa khóa, dữ liệu tài khoản hoặc quyền quản trị vào client. Kiểm tra chủ sở hữu phía server cho trang và API riêng.
@@ -15,3 +15,4 @@
 
 - Khi đổi nội dung, chạy `pnpm exec tsx scripts/course.ts --matrix` và rà soát ma trận. Giữ riêng kết quả kiểm thử dữ liệu và nghe chơi trên đàn thật. Đọc [Phase 08](docs/plans/08-van-hanh.md) trước khi triển khai production.
 - Khi sửa vận hành, chạy thử image và phục hồi trên volume tách biệt theo [hướng dẫn VPS](docs/van-hanh.md). Không đưa dữ liệu, khóa hoặc bản sao vào image. Tách kết quả thử local khỏi nghiệm thu trên tên miền thật.
+- Giữ lượt thử của Gia sư tách khỏi lượt chấm điểm. Thử cả bàn phím mô phỏng và sự kiện MIDI, kiểm tra xác nhận lệnh, dọn phiên Live và khả năng tập khi không có khóa.

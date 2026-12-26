@@ -93,3 +93,9 @@ Nội dung, kỹ năng, điều kiện nền và bài tập được quản lý 
 Khi APP_ENV là production, instrumentation trên Node kiểm tra cấu hình HTTPS và Google, dung lượng, mở DB, chạy migration và thử giao dịch ghi trước khi phục vụ. Health công khai chỉ đọc các bảng bắt buộc, kiểm tra chỗ trống và trả `{ok: boolean}` với HTTP 200 hoặc 503. Không gọi Gemini.
 
 CLI Node 24 trong image sử dụng SQLite Online Backup. Bản sao gồm cả blob gốc. Manifest chứa số bản ghi từng bảng, migration hiện tại, phiên bản công cụ, thời gian, IV và SHA-256. AES-256-GCM xác thực cả manifest và dữ liệu. Chỉ sau khi xác thực, so SHA-256, chạy integrity_check, foreign_key_check và so số lượng mới tạo liên kết tới DB đích trống trên cùng volume. Khóa sao lưu không thuộc cấu hình web. Xem [quy trình vận hành](../van-hanh.md).
+
+## Gia sư tương tác Phase 09
+
+`Guide` mở Sheet chứa hai tab. `LessonCoach` dùng lại `usePiano` của bài tập hoặc khởi tạo mô phỏng khi xem trước. `Trial` nhận sự kiện cục bộ, chỉ lưu trạng thái trong bộ nhớ. Hàm `groups` ghép các nốt cùng tick từ `targets`. Phần nghe mẫu dùng Web Audio theo tick và thời lượng đã soạn. Không thay bộ lập lịch hay quy tắc chấm lượt chính.
+
+`POST /api/tutor/live-token` vẫn nhận `{consent:true}`. Khi mở từ Gia sư trong bài, trường tùy chọn `lessonContext` chỉ gồm mã bài, số bài tập (1 hoặc 2), chỉ số nhóm từ 0 và số lỗi giới hạn 99. Server xác thực chủ, nguồn, phạm vi, dữ liệu, bài đang mở và chỉ số nhóm trước khi tính lượt. Server tự lấy lời hướng dẫn từ giáo trình, không nhận prompt tùy ý. Ngữ cảnh chỉ mô tả lúc mở phiên. Âm mic gửi trực tiếp như Phase 06. Trình duyệt đối chiếu bản chép lời người học với năm lệnh tiếng Việt, chờ xác nhận và chỉ điều khiển lượt tập thử.

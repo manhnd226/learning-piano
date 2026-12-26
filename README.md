@@ -17,6 +17,17 @@ Mở [localhost:3100](http://localhost:3100) bằng Chrome hoặc Edge. Local ch
 - Đăng nhập mật khẩu chỉ khả dụng khi APP_ENV là local hoặc test, URL là HTTP loopback và NODE_ENV khác production. Tắt đăng ký công khai. Để thử Google riêng, dùng DB thử khác, bỏ LOCAL_PASSWORD, cấu hình Google và ALLOWED_EMAIL. Không tự liên kết tài khoản mật khẩu và Google trùng email.
 - Khi muốn chạy môi trường thử riêng, đặt APP_ENV=test và DATABASE_PATH=./data/test.db trong tệp local. Dùng mật khẩu thử riêng. `pnpm seed` tạo tài khoản nếu DB đã tồn tại.
 
+## Tập với gia sư trong bài học
+
+Mở [bài 06](http://localhost:3100/learn/06) hoặc [bài 09](http://localhost:3100/learn/09) và chọn **Hướng dẫn → Gia sư → Chỉ cách tập**. Ở màn hình tìm hiểu, bạn đang thử bài tập đầu bằng bàn phím mô phỏng. Muốn dùng Yamaha, vào bài tập, chọn **Kết nối đàn** rồi mở Gia sư trước khi nhấn Bắt đầu.
+
+1. Chọn **Nghe chậm** (40 BPM) hoặc **Nghe mẫu** (60 BPM). Nhìn các chấm trên phím. Thử chơi sau khi mẫu kết thúc. Có thể dùng **Đọc từng bước** nếu máy có giọng Việt.
+2. Nhấn và nhả từng phím. Nếu có nhiều chấm, giữ các phím cùng lúc rồi thả hết. Để tập hợp âm trên máy tính, dùng MIDI hoặc màn hình đa điểm. Chế độ này tập đúng phím, lượt chính mới chấm nhịp.
+3. Sau hai lỗi trong lượt hoặc 12 giây chờ, xem gợi ý sửa. Với bài dài hơn hai nhóm, **Chia nhỏ** chọn hai nhóm gần chỗ đang tập. **Lặp đoạn** để thử lại, **Cả bài** để ghép lại.
+4. Chọn **Về bài học** rồi **Bắt đầu** để ghi kết quả. Lượt thử không thay đổi điểm hoặc lịch sử.
+
+**Hỏi Gemini Live** là tùy chọn. Nếu đã cấu hình Live, đọc thông báo, bật đồng ý và chọn bật mic. Có thể hỏi bằng tiếng Việt hoặc nói riêng “nghe mẫu”, “nghe chậm”, “chia nhỏ”, “tập lại”, “chỉ phím” trong bài phím. Xác nhận thao tác trên màn hình. Live nhận ngữ cảnh lúc mở phiên, mic có thể thu cả tiếng đàn. Các sự kiện MIDI được xử lý tại máy. Xem [kế hoạch và giới hạn Phase 09](docs/plans/09-gia-su-tuong-tac.md).
+
 ## Học từ đầu
 
 Trong bài học, nhấn **Hướng dẫn**. Nếu đang chơi hoặc nghe mẫu, nhấn **Dừng** trước. Chọn **Đọc từng bước** nếu máy có giọng Việt cục bộ. Hướng dẫn không cần mic hoặc khóa Gemini.

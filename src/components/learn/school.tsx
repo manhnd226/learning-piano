@@ -1,3 +1,4 @@
+import { availability } from "@/server/gemini";
 import { notFound, redirect } from "next/navigation";
 import { currentUser } from "@/server/auth";
 import { records, activeLessons } from "@/server/learning";
@@ -26,6 +27,7 @@ export async function School({
 			revision={versions.indexOf(lessons) + 1}
 			initial={records(database(), owner.id)}
 			partition={scope(owner.id)}
+			liveDisabled={availability().live}
 		/>
 	);
 }

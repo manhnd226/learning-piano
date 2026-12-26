@@ -97,7 +97,7 @@ export function chatBody(q: string, plan: Plan) {
 		generationConfig: { maxOutputTokens: 800 },
 	};
 }
-export function liveBody(model: string, now: number) {
+export function liveBody(model: string, now: number, context = "") {
 	return {
 		uses: 1,
 		expireTime: new Date(now + 180000).toISOString(),
@@ -106,7 +106,7 @@ export function liveBody(model: string, now: number) {
 			model: `models/${model}`,
 			generationConfig: { responseModalities: ["AUDIO"] },
 			inputAudioTranscription: {},
-			systemInstruction: { parts: [{ text: instructions }] },
+			systemInstruction: { parts: [{ text: instructions + context }] },
 		},
 	};
 }
