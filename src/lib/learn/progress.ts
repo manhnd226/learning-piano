@@ -1,9 +1,10 @@
+import { targets } from "./trainer";
 import { z } from "zod";
 import { course, lookup, type Lesson } from "./course";
 export const entry = z
 	.strictObject({
 		id: z.uuid(),
-		lesson: z.string().regex(/^\d{2}$/),
+		lesson: z.string().regex(/^\d{2,3}$/),
 		version: z.int().positive(),
 		at: z.int().positive(),
 		step: z.int().min(0).max(2),
@@ -38,7 +39,7 @@ export const entry = z
 			(e.bpm !== null) !== (task.kind === "pulse")
 		)
 			return false;
-		const total = task.pattern.filter((n) => n > 0).length;
+		const total = targets(task).length;
 		return (
 			e.hits <= total &&
 			e.passed ===

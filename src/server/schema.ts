@@ -213,3 +213,14 @@ export const aiUsage = sqliteTable(
 	},
 	(t) => [index("usage_window").on(t.userId, t.kind, t.at)],
 );
+
+export const musicGoal = sqliteTable("music_goal", {
+	userId: text("user_id")
+		.primaryKey()
+		.references(() => user.id),
+	piece: text("piece").notNull(),
+	version: integer("version").notNull(),
+	lesson: text("lesson").notNull(),
+	a: integer("start_bar").notNull(),
+	b: integer("end_bar").notNull(),
+});

@@ -4,19 +4,28 @@ import { Judge } from "../practice/engine";
 import { ppq, baseBpm, type Target } from "../practice/score";
 import type { Exercise } from "./course";
 export type Outcome = { hits: number; errors: number; passed: boolean };
+export function studyNote(pitch: number) {
+	if (pitch === 70) return "Si♭4";
+	if (pitch === 63) return "Mi♭4";
+	return note(pitch);
+}
 export function targets(task: Exercise) {
+	if (task.part) return task.part;
 	const result: Target[] = [];
 	for (const [index, pitch] of task.pattern.entries()) {
-		if (pitch === -1) result[result.length - 1].end += ppq;
+		if (pitch === -1) {
+			for (const n of result) if (n.end === index * ppq) n.end += ppq;
+		}
 		if (pitch > 0)
-			result.push({
-				id: `${task.id}-${index}`,
-				hand: pitch < 60 ? "T" : "P",
-				pitch,
-				bar: 1 + Math.floor(index / 4),
-				tick: index * ppq,
-				end: (index + 1) * ppq,
-			});
+			for (const key of task.chords?.[index] ?? [pitch])
+				result.push({
+					id: `${task.id}-${index}-${key}`,
+					hand: key < 60 ? "T" : "P",
+					pitch: key,
+					bar: 1 + Math.floor(index / 4),
+					tick: index * ppq,
+					end: (index + 1) * ppq,
+				});
 	}
 	return result;
 }

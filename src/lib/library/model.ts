@@ -19,6 +19,7 @@ export type Music = {
 	grid?: number;
 };
 export type Piece = {
+	mood?: string;
 	id: string;
 	title: string;
 	author: string;

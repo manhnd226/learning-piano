@@ -30,15 +30,28 @@ import {
 	AccordionTrigger,
 } from "@/components/ui/accordion";
 import { duration, type Card } from "@/lib/library/model";
+import { GoalSheet, type Goal } from "./goal";
 import { Importer } from "./importer";
-const empty = { level: "", style: "", skill: "", time: "", recent: "" };
+const empty = {
+	mood: "",
+	level: "",
+	style: "",
+	skill: "",
+	time: "",
+	recent: "",
+};
 export function Collection({
 	items,
+	topics,
+	goal,
 	partition,
 }: {
 	items: Card[];
+	topics: Record<string, string>;
+	goal: Goal;
 	partition: string;
 }) {
+	const [target, aim] = useState<Card | null>(null);
 	const [cards, set] = useState(items);
 	const [tab, select] = useState("built");
 	const [query, search] = useState("");
@@ -90,6 +103,7 @@ export function Collection({
 				.join(" ")
 				.toLocaleLowerCase("vi")
 				.includes(query.trim().toLocaleLowerCase("vi")) &&
+			(!filters.mood || filters.mood === c.mood) &&
 			(!filters.level || filters.level === c.level) &&
 			(!filters.style || filters.style === c.style) &&
 			(!filters.skill || filters.skill === c.skill) &&
@@ -167,6 +181,23 @@ export function Collection({
 					</SheetContent>
 				</Sheet>
 			</div>
+			{target && (
+				<GoalSheet
+					card={target}
+					partition={partition}
+					goal={goal}
+					topics={topics}
+					close={() => aim(null)}
+				/>
+			)}
+			{goal && (
+				<Button
+					variant="outline"
+					onClick={() => aim(cards.find((c) => c.id === goal.piece) ?? null)}
+				>
+					Mục tiêu · {goal.title} · Ô {goal.a}–{goal.b}
+				</Button>
+			)}
 			<Tabs value={tab} onValueChange={change}>
 				<div className="row shelf">
 					<TabsList aria-label="Nguồn bản nhạc">
@@ -203,6 +234,16 @@ export function Collection({
 							<SheetDescription>
 								{matching.length} bản nhạc phù hợp
 							</SheetDescription>
+							{tab === "built" &&
+								field(
+									"mood",
+									"Sắc thái",
+									Object.fromEntries(
+										["Trầm lắng", "Phiêu lưu", "Hùng tráng", "Cao trào"].map(
+											(s) => [s, s],
+										),
+									),
+								)}
 							{field("level", "Độ khó")}
 							{field("style", "Phong cách")}
 							{field("skill", "Kỹ thuật")}
@@ -254,7 +295,8 @@ export function Collection({
 								<article key={c.id}>
 									<div className="row">
 										<span className="eyebrow">
-											{String(i + 1).padStart(2, "0")} · {c.style}
+											{String(i + 1).padStart(2, "0")} · {c.style}{" "}
+											{c.mood && `· ${c.mood}`}
 										</span>
 										<Button
 											variant="ghost"
@@ -295,6 +337,11 @@ export function Collection({
 												: "Chưa tập"}
 										</span>
 									</div>
+									<Button variant="ghost" onClick={() => aim(c)}>
+										{goal?.piece === c.id
+											? "Sửa mục tiêu"
+											: "Chọn làm mục tiêu"}
+									</Button>
 									<Accordion type="single" collapsible>
 										<AccordionItem value="details">
 											<AccordionTrigger>

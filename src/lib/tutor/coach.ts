@@ -140,7 +140,8 @@ export function advise(attempts: Attempt[], target: number) {
 export function choosePiece(cards: Card[], completed: number) {
 	const levels = ["Nhập môn", "Cơ bản", "Trung cấp", "Nâng cao"];
 	const eligible = cards.filter(
-		(c) => levels.indexOf(c.level) <= (completed < 24 ? 1 : 2),
+		(c) =>
+			levels.indexOf(c.level) <= (completed < 24 ? 1 : completed < 92 ? 2 : 3),
 	);
 	return eligible.sort(
 		(a, b) =>

@@ -157,6 +157,22 @@ try {
 	await button(page, "Vào bài tập").click();
 	await synced(page);
 	await capture("middle-keys");
+	const guide = page.getByRole("switch", { name: "Chỉ phím" });
+	for (const width of [1366, 1024, 768, 390]) {
+		await page.setViewportSize({ width, height: 768 });
+		for (const checked of [true, false]) {
+			await page.waitForTimeout(230);
+			const [left, right] = await guide.evaluate((el) => {
+				const track = el.getBoundingClientRect();
+				const knob = el.firstElementChild?.getBoundingClientRect();
+				if (!knob) throw Error("Thiếu nút gạt");
+				return [knob.left - track.left, track.right - knob.right];
+			});
+			assert.deepEqual([left, right], checked ? [20, 4] : [4, 20]);
+			await guide.click();
+		}
+	}
+	await page.setViewportSize({ width: 1024, height: 768 });
 	await button(page, "Bắt đầu").click();
 	await play(page, 0);
 	await page.getByText(/khác quãng tám/).waitFor();
@@ -196,6 +212,39 @@ try {
 		await history.click();
 	await page.locator(".history .row").first().waitFor();
 	assert.equal(await page.locator(".history .row").count(), 2);
+	await page.goto("/learn/113");
+	await page.locator(".study-score svg").waitFor();
+	await capture("cinematic");
+	await button(page, "Vào bài tập").click();
+	await page.locator(".drill .study-score svg").waitFor();
+	await synced(page);
+	await capture("arpeggio");
+	await page.goto("/learn/168");
+	await page.locator(".study-score svg").waitFor();
+	await page.goto("/library");
+	const urls = await page
+		.locator(".pieces a[href^='/practice/']")
+		.evaluateAll((links) => links.map((l) => l.getAttribute("href")));
+	assert.equal(urls.length, 32);
+	await page
+		.locator("article")
+		.filter({ hasText: "Vệt sao" })
+		.getByRole("button", { name: "Chọn làm mục tiêu" })
+		.click();
+	await page.getByRole("combobox", { name: "Kết thúc đoạn khó" }).click();
+	await page.getByRole("option", { name: "Ô 3", exact: true }).click();
+	await button(page, "Lưu mục tiêu").click();
+	await page.waitForURL("**/tutor");
+	await page.getByRole("link", { name: /Mục tiêu · Vệt sao/ }).waitFor();
+	await page.locator('a[href="/practice/vet-sao?a=1&b=3"]').click();
+	await page.getByText(/Ô 1 \/ 3/).waitFor();
+	for (const url of urls) {
+		if (!url) throw Error();
+		await page.goto(url);
+		await page.locator(".score-strip svg").waitFor();
+		assert.ok(await page.locator(".score-strip").isVisible(), url);
+	}
+	console.log("OK · 32 khuông, Switch, bài 113, 168 và mục tiêu");
 	await page.addInitScript(() => {
 		const port = {
 			id: "virtual",

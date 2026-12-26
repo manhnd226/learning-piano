@@ -1,8 +1,18 @@
+import { Notation } from "./notation";
 import { center } from "@/lib/music/geometry";
 import type { Lesson } from "@/lib/learn/course";
 import { note } from "@/lib/midi";
 export function Diagram({ lesson: l }: { lesson: Lesson }) {
 	const id = Number(l.id);
+	if (id > 24)
+		return (
+			<figure className="diagram">
+				<Notation task={l.exercises[0]} />
+				<figcaption>
+					Đọc từ trái sang phải · Các nốt thẳng hàng đánh cùng lúc
+				</figcaption>
+			</figure>
+		);
 	const caption =
 		id === 1
 			? "USB-B vào đàn · USB-C vào máy"

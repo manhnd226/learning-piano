@@ -4,7 +4,7 @@ import { learningEvents } from "./schema";
 import { course, versions } from "../lib/learn/course";
 import type { Entry } from "../lib/learn/progress";
 export function activeLessons() {
-	return process.env.COURSE_RELEASE === "1" ? versions[0] : course;
+	return versions[Number(process.env.COURSE_RELEASE) - 1] ?? course;
 }
 export function records(db: Db, userId: string): Entry[] {
 	return db

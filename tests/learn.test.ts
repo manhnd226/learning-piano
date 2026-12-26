@@ -8,7 +8,7 @@ import {
 	today,
 	type Entry,
 } from "../src/lib/learn/progress";
-import { Sequence, Timed, direction } from "../src/lib/learn/trainer";
+import { Sequence, Timed, direction, targets } from "../src/lib/learn/trainer";
 import type { InputEvent } from "../src/lib/midi";
 import { append, records } from "../src/server/learning";
 import { openDatabase } from "../src/server/database";
@@ -34,14 +34,14 @@ function done(n: number, step: number, version = course[n - 1].version): Entry {
 		hints: false,
 		bpm: task?.kind === "pulse" ? 60 : null,
 		source: !step ? "read" : measured ? "midi" : "self",
-		hits: measured ? task.pattern.filter((p) => p > 0).length : null,
+		hits: measured ? targets(task).length : null,
 		errors: measured ? 0 : null,
 		passed: true,
 	});
 }
-test("24 lessons, 48 unique tasks, prerequisite order and release fallback", () => {
+test("168 lessons, 336 unique tasks, prerequisite order and release fallback", () => {
 	const tasks = validate(course).flatMap((l) => l.exercises);
-	assert.equal(new Set(tasks.map((t) => t.id)).size, 48);
+	assert.equal(new Set(tasks.map((t) => t.id)).size, 336);
 	const broken = structuredClone(course);
 	broken[2].requires = ["04"];
 	assert.throws(() => validate(broken));
@@ -60,15 +60,23 @@ test("every exercise can be completed and its outcome passes validation", () => 
 			const row = done(i + 1, j + 1);
 			if (t.kind === "pulse") {
 				const run = new Timed(t, 60);
-				for (const [beat, key] of t.pattern.entries()) {
+				const notes = targets(t);
+				const events = notes
+					.flatMap((n) => [
+						{ at: (n.tick / 480) * 1000, e: event(n.pitch) },
+						{ at: (n.end / 480) * 1000 - 40, e: event(n.pitch, "up") },
+					])
+					.sort((a, b) => a.at - b.at);
+				for (let beat = 0; beat < t.pattern.length; beat++) {
 					run.beat(beat);
-					if (key <= 0) continue;
-					run.input(event(key), beat * 1000);
-					run.input(
-						event(key, "up"),
-						beat * 1000 + (t.pattern[beat + 1] === -1 ? 1980 : 600),
-					);
+					for (const item of events.filter(
+						(x) => Math.floor(x.at / 1000) === beat,
+					))
+						run.input(item.e, item.at);
 				}
+				const wrong = new Timed(t, 60);
+				wrong.input(event(21), 0);
+				assert.equal(wrong.finish().passed, false);
 				assert.deepEqual(run.finish(), {
 					hits: row.hits,
 					errors: 0,
@@ -91,7 +99,7 @@ test("every exercise can be completed and its outcome passes validation", () => 
 			rows.push(row);
 		}
 	}
-	assert.equal(today(rows).completed, 24);
+	assert.equal(today(rows).completed, 168);
 });
 test("octave feedback, release, pedal order, and timed rest", () => {
 	assert.match(direction(60, 48), /quãng tám.*sang phải/);

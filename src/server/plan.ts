@@ -1,3 +1,4 @@
+import { getGoal } from "./goal";
 import { eq, and, desc, sql } from "drizzle-orm";
 import { z } from "zod";
 import { dailyPlans, owner, attempts } from "./schema";
@@ -24,7 +25,11 @@ export const update = z.union([
 			z.literal(60),
 		]),
 	}),
-	z.strictObject({ focus: z.string().regex(/^(auto|0[1-9]|1\d|2[0-4])$/) }),
+	z.strictObject({
+		focus: z
+			.string()
+			.refine((v) => v === "auto" || activeLessons().some((l) => l.id === v)),
+	}),
 	z.strictObject({
 		slot: z.int().min(0).max(4),
 		state: z.enum(["done", "skip", "open"]),
@@ -52,18 +57,21 @@ export function plan(
 	const events = records(db, userId),
 		lessons = activeLessons();
 	const cards = library(db, userId);
-	const piece = choosePiece(
-		cards,
-		lessons.filter((l) =>
-			events.some(
-				(e) =>
-					e.lesson === l.id &&
-					e.version === l.version &&
-					e.step === 2 &&
-					e.passed,
-			),
-		).length,
-	);
+	const goal = getGoal(db, userId);
+	const piece =
+		cards.find((c) => c.id === goal?.piece) ??
+		choosePiece(
+			cards,
+			lessons.filter((l) =>
+				events.some(
+					(e) =>
+						e.lesson === l.id &&
+						e.version === l.version &&
+						e.step === 2 &&
+						e.passed,
+				),
+			).length,
+		);
 	const music = findPiece(db, userId, piece.id)?.music;
 	if (!music) throw Error("Thiếu bản phối");
 	const history = db
@@ -80,14 +88,37 @@ export function plan(
 		.all()
 		.map((r) => JSON.parse(r.payload) as Attempt)
 		.filter((a) => a.version === piece.version);
-	const proposed = advise(history, Math.round(music.measures[0].bpm));
+	const proposed = advise(
+		goal
+			? history.filter(
+					(t) => t.settings.a === goal.a && t.settings.b === goal.b,
+				)
+			: history,
+		Math.round(music.measures[0].bpm),
+	);
 	const advice =
 		proposed &&
 		preferencesFor(timeline(music)).safeParse(proposed.settings).success
 			? proposed
 			: null;
-	const generate = () =>
-		composePlan(events, lessons, prefs, now, zone, piece, advice);
+	const generate = () => {
+		const result = composePlan(
+			events,
+			lessons,
+			goal && prefs.focus === "auto" ? { ...prefs, focus: goal.lesson } : prefs,
+			now,
+			zone,
+			piece,
+			advice,
+		);
+		if (goal && !prefs.locked[3]) {
+			const item = result.items[3];
+			item.reason = `Mục tiêu của bạn · Ô ${goal.a}–${goal.b}. ${item.reason}`;
+			if (!advice)
+				item.href = `/practice/${goal.piece}?a=${goal.a}&b=${goal.b}`;
+		}
+		return result;
+	};
 	if (change) {
 		if ("minutes" in change) {
 			if (!Object.keys(prefs.locked).length) prefs.minutes = change.minutes;
@@ -111,6 +142,7 @@ export function plan(
 		...generate(),
 		minutes: prefs.minutes,
 		focus: prefs.focus,
+		goalPiece: goal,
 		piece: piece.id,
 		advice,
 		pieceTitle: piece.title,

@@ -10,6 +10,7 @@ import {
 	AccordionContent,
 } from "@/components/ui/accordion";
 import { status, type Entry } from "@/lib/learn/progress";
+import { assignment, ends } from "@/lib/learn/repertoire";
 import { type Lesson, lookup } from "@/lib/learn/course";
 import { useMidi } from "@/components/piano/use-midi";
 import { History } from "./history";
@@ -17,15 +18,23 @@ import { Diagram } from "./diagram";
 import { Drill } from "./drill";
 export function LessonRoom({
 	lesson: l,
+	total,
 	events,
 	sync,
 	nextId,
 }: {
 	lesson: Lesson;
+	total: number;
 	events: Entry[];
 	sync: (event: Entry) => void;
 	nextId?: string;
 }) {
+	const n = Number(l.id),
+		piece = assignment(n);
+	const link =
+		n === 168
+			? `/practice/${piece.id}?full=1`
+			: `/practice/${piece.id}?a=${piece.a}&b=${piece.b}`;
 	const midi = useMidi();
 	const { history, step: saved, done } = status(l, events);
 	const [review, preview] = useState(false);
@@ -66,7 +75,9 @@ export function LessonRoom({
 		<>
 			<div className="row lesson-heading">
 				<h1>{l.title}</h1>
-				<span>Bài {l.id} / 24</span>
+				<span>
+					Bài {l.id} / {total}
+				</span>
 			</div>
 			<ol className="steps">
 				{["Tìm hiểu", "Bài tập 1", "Bài tập 2", "Kết quả"].map((name, i) => (
@@ -89,7 +100,26 @@ export function LessonRoom({
 						<p className="lead">
 							{review || step === 0 ? l.explain : task.criterion}
 						</p>
-						<p className="example">{l.example}</p>
+						<p className="example">
+							{task?.kind === "self" && n > 24 && !review ? l.goal : l.example}
+						</p>
+						{piece.group && (
+							<p>
+								{piece.group} · Nếu quãng rộng, chia cho hai tay hoặc tập lần
+								lượt trước khi ghép.
+							</p>
+						)}
+						{ends.includes(n) && (
+							<p>
+								Tự kiểm tra cuối chương. Thử lại không chỉ phím, sau đó ôn bài
+								nền nếu còn vấp.
+							</p>
+						)}
+						{task?.kind === "self" && n > 24 && !review && (
+							<Link href={link} className="lesson-link">
+								Mở {piece.title} để thực hành <ArrowRight size={16} />
+							</Link>
+						)}
 						<Button onClick={review ? () => preview(false) : confirm}>
 							{review
 								? "Trở lại bài tập"
@@ -119,14 +149,14 @@ export function LessonRoom({
 							Bạn đã đạt cả hai bài tập.{" "}
 							{nextId
 								? `Tiếp theo là ${lookup(nextId, 1)?.title}.`
-								: "Bạn đã hoàn thành bài cuối. Thử áp dụng kỹ năng vừa học vào bài Bình minh."}
+								: "Bạn đã hoàn thành bài cuối. Chọn một tác phẩm để biểu diễn trọn vẹn."}
 						</p>
 						<div className="flex flex-wrap gap-3">
 							<Link
 								className={variants()}
-								href={nextId ? `/learn/${nextId}` : "/practice/binh-minh"}
+								href={nextId ? `/learn/${nextId}` : link}
 							>
-								{nextId ? "Bài tiếp theo" : "Luyện Bình minh"}
+								{nextId ? "Bài tiếp theo" : "Luyện tác phẩm"}
 								<ArrowRight size={17} />
 							</Link>
 							<Button variant="outline" onClick={() => go(0)}>
@@ -139,6 +169,10 @@ export function LessonRoom({
 				</section>
 			)}
 			<div className="row lesson-nav">
+				<Link href={link}>
+					Áp dụng · {piece.title} ·{" "}
+					{n === 168 ? "Trọn bài" : `Ô ${piece.a}–${piece.b}`} · {piece.bpm} BPM
+				</Link>
 				{!review && step > 0 && step < 3 ? (
 					<Button variant="ghost" onClick={() => preview(true)}>
 						Xem lại ví dụ

@@ -1,16 +1,14 @@
-export const chapters = [
-	"Làm quen với đàn",
-	"Bản đồ phím đàn",
-	"Đôi tay và pedal",
-	"Đọc nốt đầu tiên",
-	"Chơi đúng nhịp",
-	"Ghép câu nhạc",
-];
+import type { Target } from "../practice/score";
+import { advanced } from "./advanced";
+import { ends, chapterOf } from "./repertoire";
+export { chapters } from "./repertoire";
 export type Exercise = {
 	id: string;
 	prompt: string;
 	kind: "self" | "keys" | "pulse" | "pedal";
 	pattern: number[];
+	chords?: number[][];
+	part?: Target[];
 	blind: boolean;
 	hand: "T" | "P" | "TP";
 	criterion: string;
@@ -74,7 +72,7 @@ function lesson(
 		mistake,
 		fix,
 		version: 1,
-		chapter: Math.floor((n - 1) / 4),
+		chapter: chapterOf(n),
 		skill: `piano-${id}`,
 		requires: n > 1 ? [String(n - 1).padStart(2, "0")] : [],
 		exercises: [first, second].map(
@@ -435,7 +433,8 @@ const revised = initial.map((l) =>
 		: l,
 );
 export function validate(course: Lesson[]) {
-	if (course.length !== 24) throw Error("Cần đúng 24 bài");
+	if (!ends.slice(1).includes(course.length))
+		throw Error("Thiếu bài trong chương");
 	const seen = new Set<string>(),
 		ids = new Set<string>();
 	for (const [index, l] of course.entries()) {
@@ -448,7 +447,7 @@ export function validate(course: Lesson[]) {
 				(t) => !t.trim(),
 			) ||
 			l.exercises.length !== 2 ||
-			l.chapter !== Math.floor(index / 4)
+			l.chapter !== chapterOf(index + 1)
 		)
 			throw Error(`Bài lỗi ${l.id}`);
 		seen.add(l.id);
@@ -461,15 +460,16 @@ export function validate(course: Lesson[]) {
 				(e.kind === "self"
 					? e.pattern.length !== 0
 					: !e.pattern.some((p) => p > 0)) ||
-				e.pattern.some(
-					(p, j) =>
-						!Number.isInteger(p) ||
-						!(
-							(p >= 48 && p <= 72) ||
-							(e.kind === "pulse" &&
-								(p === 0 || (p === -1 && e.pattern[j - 1] > 0)))
-						),
-				)
+				(!e.part &&
+					e.pattern.some(
+						(p, j) =>
+							!Number.isInteger(p) ||
+							!(
+								(p >= 48 && p <= 72) ||
+								(e.kind === "pulse" &&
+									(p === 0 || (p === -1 && e.pattern[j - 1] > 0)))
+							),
+					))
 			)
 				throw Error(`Bài tập lỗi ${e.id}`);
 			ids.add(e.id);
@@ -484,8 +484,17 @@ export function release(candidate: Lesson[], previous: Lesson[]) {
 		return validate(previous);
 	}
 }
-export const versions = [initial, revised];
-export const course = release(revised, initial);
+const expanded = [...revised, ...advanced()];
+export const versions = [
+	initial,
+	revised,
+	...ends.slice(2).map((end) => expanded.slice(0, end)),
+];
+export const course = validate(versions[versions.length - 1]);
+
 export function lookup(id: string, version: number) {
-	return versions.flat().find((l) => l.id === id && l.version === version);
+	for (const release of versions) {
+		const l = release[Number(id) - 1];
+		if (l?.id === id && l.version === version) return l;
+	}
 }

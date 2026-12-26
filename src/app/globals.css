@@ -794,7 +794,7 @@ progress {
 .drill .keys {
 	margin: 12px 0;
 }
-.school .tools button {
+.school .tools [data-slot="button"] {
 	padding-inline: 12px;
 }
 .sequence {
@@ -1128,4 +1128,26 @@ progress {
 	.school nav {
 		flex-wrap: wrap;
 	}
+}
+
+.study-score {
+	overflow: auto;
+	width: 100%;
+	min-width: 0;
+	background: var(--color-background);
+	border-radius: var(--radius-md);
+	margin-block: 12px;
+}
+.school .study-score svg {
+	display: block;
+	filter: invert(1);
+	width: 100%;
+	height: auto;
+	max-height: 180px;
+}
+.drill .study-score svg {
+	min-width: 360px;
+}
+.chapter-card .diagram {
+	min-width: 0;
 }

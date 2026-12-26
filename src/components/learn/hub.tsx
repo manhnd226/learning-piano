@@ -20,6 +20,7 @@ import {
 	AccordionTrigger,
 	AccordionContent,
 } from "@/components/ui/accordion";
+import { ends, groups } from "@/lib/learn/repertoire";
 import { chapters, versions } from "@/lib/learn/course";
 import { type Entry, status, today } from "@/lib/learn/progress";
 import { useLearning } from "./use-learning";
@@ -44,6 +45,8 @@ export function Hub({
 }) {
 	const { events, sync, message } = useLearning(initial, partition);
 	const lessons = versions[revision - 1];
+	const count = lessons.length;
+	const visible = chapters.slice(0, lessons[count - 1].chapter + 1);
 	const rec = today(events, lessons);
 	const next = lessons.find((l) => l.id === rec.id) ?? lessons[0];
 	const selected = lessons.find((l) => l.id === id);
@@ -51,12 +54,14 @@ export function Hub({
 	const progress = (
 		<div className="course-progress">
 			<div className="row">
-				<span>{view === "home" ? "Nhập môn piano" : "Tiến độ"}</span>
-				<span>{rec.completed} / 24 bài</span>
+				<span>{view === "home" ? "Giáo trình piano" : "Tiến độ"}</span>
+				<span>
+					{rec.completed} / {count} bài
+				</span>
 			</div>
 			<Progress
 				aria-label="Tiến độ giáo trình"
-				value={(rec.completed / 24) * 100}
+				value={(rec.completed / count) * 100}
 			/>
 		</div>
 	);
@@ -117,6 +122,7 @@ export function Hub({
 			{selected ? (
 				<LessonRoom
 					lesson={selected}
+					total={count}
 					events={events}
 					sync={sync}
 					nextId={lessons[Number(selected.id)]?.id}
@@ -147,7 +153,7 @@ export function Hub({
 					<div className="row overview">
 						{progress}
 						<Link className={variants({ variant: "outline" })} href="/learn">
-							Xem 24 bài
+							Xem {count} bài
 							<ChevronRight size={17} />
 						</Link>
 						<Link
@@ -181,19 +187,25 @@ export function Hub({
 			) : (
 				<>
 					<div className="row course-title">
-						<h1>Nhập môn piano</h1>
+						<h1>Giáo trình piano</h1>
 						{progress}
 					</div>
 					<p className="lead">
-						6 chương · 24 bài · 48 bài tập. Bạn có thể mở bất kỳ bài nào và học
-						lại khi cần.
+						{visible.length} chương · {count} bài · {count * 2} bài tập. Bạn có
+						thể mở bất kỳ bài nào và học lại khi cần.
 					</p>
+					{count > 24 && (
+						<p className="text-muted">
+							Chương {visible.length === 3 ? "3" : `3–${visible.length}`} đang
+							thử nghiệm, chờ kiểm tra trên đàn thật.
+						</p>
+					)}
 					<Accordion
 						type="multiple"
 						defaultValue={[String(next.chapter)]}
 						className="chapters"
 					>
-						{chapters.map((name, index) => {
+						{visible.map((name, index) => {
 							const items = lessons.filter((l) => l.chapter === index);
 							return (
 								<AccordionItem key={name} value={String(index)}>
@@ -201,7 +213,8 @@ export function Hub({
 										<span className="chapter-index">0{index + 1}</span>
 										<span className="chapter-name">{name}</span>
 										<span className="text-muted">
-											{items.filter((l) => status(l, events).done).length} / 4
+											{items.filter((l) => status(l, events).done).length} /{" "}
+											{items.length}
 										</span>
 									</AccordionTrigger>
 									<AccordionContent>
@@ -215,7 +228,17 @@ export function Hub({
 												>
 													<span>{l.id}</span>
 													<div>
-														<strong>{l.title}</strong>
+														{index === 6 && (Number(l.id) - 113) % 8 === 0 && (
+															<p className="eyebrow">
+																{groups[(Number(l.id) - 113) / 8]}
+															</p>
+														)}
+														<strong>
+															{ends.includes(Number(l.id))
+																? "Tự kiểm tra · "
+																: ""}
+															{l.title}
+														</strong>
 														<p>{l.goal}</p>
 													</div>
 													{state.done ? (

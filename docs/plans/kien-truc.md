@@ -81,3 +81,9 @@ Nội dung, kỹ năng, điều kiện nền và bài tập được quản lý 
 - Bộ gợi ý dùng tối đa 100 lượt mới nhất của bản phù hợp. So sánh trong cùng phiên bản, chế độ, tay, nguồn phím, đoạn, phần đệm và gợi ý hiển thị, chênh tốc độ tối đa 5%. Lưu trung vị độ lệch giữa lần bấm đúng đầu tiên của hai bè T và P có cùng tick. Trường này tùy chọn để lịch sử cũ vẫn hợp lệ. MIDI không xác nhận tay thật.
 - `POST /api/tutor/chat` và `POST /api/tutor/live-token` kiểm tra phiên, chủ sở hữu, Origin, X-Practice-Scope và đồng ý. `ai_usage` chỉ lưu người dùng, tác vụ, model và thời điểm. Giao dịch SQLite giới hạn theo cửa sổ 24 giờ. Khoảng chờ là 5 giây cho Chat, 180 giây cho Live.
 - Chat gửi một câu hỏi, mục tiêu bài kỹ thuật và số liệu tổng hợp nếu có. Live dùng [token ngắn hạn](https://ai.google.dev/gemini-api/docs/ephemeral-tokens) một lần cho BidiGenerateContent, 60 giây để mở và 180 giây đến hạn. Trình duyệt tự ngắt khi hết thời gian. AudioWorklet chuyển PCM16 mono 16 kHz tới Google, âm trả về phát ở 24 kHz. Lệnh dựa trên bản chép lời đầu vào, kiểm tra tại máy rồi yêu cầu xác nhận khi đang dừng. Không ghi âm hay lưu bản chép lời.
+
+## Giáo trình và mục tiêu Phase 07
+
+`COURSE_RELEASE` chọn tập bài khả dụng. Các bản đọc chung lịch sử theo mã bài và phiên bản. `units.ts` cung cấp bài kỹ thuật, `repertoire.ts` ánh xạ bài và đoạn nhạc, `advanced.ts` tạo bài áp dụng từ bản phối. Dùng chung nốt đích cho khuông, âm mẫu và bộ chấm.
+
+`POST /api/library` nhận `{goal: {piece, lesson, a, b}}` hoặc `{goal: null}` để bỏ mục tiêu. Server xác thực phiên, phạm vi tài khoản, bản phối, bài đang mở và đoạn có nốt. Bảng `music_goal` giữ một mục tiêu mỗi tài khoản kèm phiên bản bản phối. Gia sư chỉ dùng mục tiêu còn hợp lệ, giữ lựa chọn kỹ năng thủ công và các mục đã chốt trong ngày. `/practice/[id]?a=1&b=2` mở đoạn theo số ô tính từ 1. `?full=1` mở toàn bản ở chế độ biểu diễn.

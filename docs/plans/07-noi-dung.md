@@ -26,7 +26,17 @@
 
 ## Nghiệm thu
 
-- [ ] Đếm 168 bài và 336 bài tập riêng, 32 tác phẩm theo mục tiêu đề xuất. Không trùng mã, không thiếu bản phối, không có chu trình kỹ năng.
+- [x] Đếm 168 bài và 336 bài tập riêng, 32 tác phẩm theo mục tiêu đề xuất. Không trùng mã, không thiếu bản phối, không có chu trình kỹ năng.
 - [ ] Tất cả bài tương tác chạy được dữ liệu thử. Từng tác phẩm được đối chiếu khuông và tiếng mẫu. Thử trên đàn thật ít nhất đầu, giữa và cuối mỗi chương.
-- [ ] Mỗi chương có mốc tự kiểm tra, hướng dẫn sửa sai và đường ôn. Học viên có thể tắt gợi ý và chọn bài tự do.
+- [x] Mỗi chương có mốc tự kiểm tra, hướng dẫn sửa sai và đường ôn. Học viên có thể tắt gợi ý và chọn bài tự do.
 - [ ] Chỉ đưa vào danh sách đã phát hành nội dung qua rà soát. Ghi riêng nội dung chờ nguồn hoặc chưa xác minh.
+
+## Bản thử nghiệm ngày 26/12/2026
+
+[Ma trận 168 bài](ma-tran-07.md) ghi kỹ năng, bài nền, cách chấm, đoạn áp dụng và BPM. Bản 2 giữ 24 bài nhập môn. Bản 3–8 mở lần lượt từng chương. Local mở hết để thử, Compose production mặc định bản 2.
+
+- Đã thêm 27 tiểu phẩm luyện tập nguyên bản vào 5 bản hiện có. Không bao gồm nhạc phim thương mại. Các bản tự nhập tách riêng theo người dùng.
+- Kiểm tra tự động đọc lại MusicXML và so sánh cao độ, thời điểm bắt đầu, kết thúc với dữ liệu phát. Kiểm tra 32 khuông trên trình duyệt. Phần sắc thái, pedal và độ nổi của giai điệu có bước tự nghe, không suy ra chỉ từ phím đúng.
+- Trước khi phát hành từng chương, cần nghe từng bản, duyệt nguồn, ngón tay, thuật ngữ và thử bài đầu, giữa, cuối trên YDP-105. Ghi nhận riêng kết quả iPad thật. Chưa xác nhận các bước này.
+
+Tiếp theo là [Phase 08](08-van-hanh.md).

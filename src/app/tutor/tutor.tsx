@@ -179,6 +179,12 @@ export function Tutor({ initial, partition, topics, services }: Props) {
 			<a href="#support" className="lesson-link tutor-jump">
 				Hỏi gia sư <ChevronRight size={16} />
 			</a>
+			{plan.goalPiece && (
+				<Link className="lesson-link" href="/library">
+					Mục tiêu · {plan.goalPiece.title} · Ô {plan.goalPiece.a}–
+					{plan.goalPiece.b} · Bài bổ trợ {plan.goalPiece.lesson}
+				</Link>
+			)}
 			<div className="tutor-grid">
 				<section aria-label="Kế hoạch luyện tập">
 					<fieldset disabled={saving} className="tutor-selects">
@@ -206,6 +212,7 @@ export function Tutor({ initial, partition, topics, services }: Props) {
 								<p>{plan.items[2].title}</p>
 							) : (
 								<Choice
+									numericOrder
 									title="Kỹ năng trọng tâm"
 									options={{ auto: "Tự điều chỉnh", ...topics }}
 									value={plan.focus}

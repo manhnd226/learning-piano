@@ -64,5 +64,11 @@ Trang /tutor ưu tiên buổi tập. Trên màn hình rộng, đặt kế hoạc
 
 Dùng Select cho thời lượng và kỹ năng. Tách hướng dẫn tại máy, Chat và Live bằng Tabs. Dùng Accordion cho ví dụ và lỗi thường gặp. Đặt Switch đồng ý sau thông báo về dữ liệu. Khi đang thu, luôn có trạng thái bằng chữ và nút Tắt mic. Trong phòng luyện, mở Sheet để tạm dừng và xác nhận từng lệnh trước khi áp dụng.
 
+## Khuông bài học và mục tiêu
+
+Đặt khuông cạnh mục tiêu trên màn hình rộng, đưa lên trước phần giải thích khi màn hình hẹp. Đi kèm tên nốt bằng chữ. Ký hiệu T và P cùng màu tay trái và tay phải giúp phân biệt các nốt cùng phách. Chọn tác phẩm mục tiêu bằng Sheet với Select cho bài bổ trợ và hai mốc ô nhịp.
+
+Trong thanh công cụ, chỉ áp dụng khoảng đệm ngang của Button cho `[data-slot="button"]`. Giữ nút tròn của Switch cách mép trái 4 px khi tắt và cách mép phải 4 px khi bật. Kiểm tra cả hai trạng thái sau khi đổi CSS.
+
 ## Kiểm tra
 Giữ chữ có dấu, tương phản 4,5:1, thứ tự Tab và thao tác cảm ứng. Tránh chuyển động nền trong lúc luyện, hỗ trợ giảm chuyển động. Không hardcode bảng màu trong component. Đối chiếu [màn hình](docs/plans/giao-dien.md) sau khi xoay iPad.

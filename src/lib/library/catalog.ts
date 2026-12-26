@@ -115,3 +115,38 @@ export const catalog: Piece[] = [
 		music: data(compile(bach)),
 	},
 ];
+
+import { studies, notesOf, moods } from "../learn/repertoire";
+function part(code: string, base: number): Bar["P"] {
+	return [...code].map((d) => [
+		4 / code.length,
+		d === "0" ? [] : notesOf(d, base),
+	]);
+}
+for (const [index, [id, title, skill, bpm, right, left]] of studies.entries()) {
+	if (right) {
+		const bass = left.split(" ");
+		const bars = right
+			.split(" ")
+			.map((bar, i) => ({ P: part(bar, 60), T: part(bass[i], 48), bpm }));
+		catalog.push({
+			...original,
+			id,
+			title,
+			skill,
+			level:
+				index < 8
+					? "Nhập môn"
+					: index < 16
+						? "Cơ bản"
+						: index < 28
+							? "Trung cấp"
+							: "Nâng cao",
+			evidence: "src/lib/learn/repertoire.ts",
+			music: data(compile(bars)),
+		});
+	}
+	const piece = catalog.find((c) => c.id === id);
+	if (!piece) throw Error(id);
+	piece.mood = moods[index % 4];
+}

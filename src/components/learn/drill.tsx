@@ -16,11 +16,18 @@ import { usePiano } from "@/components/piano/use-piano";
 import type { useMidi } from "@/components/piano/use-midi";
 import type { Lesson, Exercise } from "@/lib/learn/course";
 import type { Entry } from "@/lib/learn/progress";
-import { Sequence, Timed, targets, type Outcome } from "@/lib/learn/trainer";
+import {
+	Sequence,
+	Timed,
+	targets,
+	studyNote,
+	type Outcome,
+} from "@/lib/learn/trainer";
 import { voice } from "@/lib/music/sound";
 import { ClickTrack } from "@/lib/music/clock";
 import { offsetKey } from "@/lib/music/calibration";
 import { note } from "@/lib/midi";
+import { Notation } from "./notation";
 import { ppq } from "@/lib/practice/score";
 
 export function Drill({
@@ -55,8 +62,12 @@ export function Drill({
 	const cancel = useRef<() => void>(() => {});
 	const timed = task.kind === "pulse";
 	const busy = running || playing;
-	const beats = task.pattern.map((pitch, i) => ({ pitch, tick: i * ppq }));
-	const marker = task.pattern[Math.max(index, 0)];
+	const notes = targets(task);
+	const beats = task.pattern.map((pitch, i) => ({
+		pitch,
+		tick: i * ppq,
+		keys: notes.filter((n) => n.tick === i * ppq).map((n) => n.pitch),
+	}));
 	const pedal = task.kind === "pedal" || lesson.id === "12";
 	useEffect(() => {
 		function interrupt() {
@@ -197,9 +208,7 @@ export function Drill({
 		? []
 		: lesson.id === "07"
 			? [61, 63]
-			: marker > 0
-				? [marker]
-				: [];
+			: (beats[Math.max(index, 0)]?.keys ?? []);
 	return (
 		<section className="drill">
 			<div className="row">
@@ -308,31 +317,26 @@ export function Drill({
 					Tiếp tục nhận phím
 				</Button>
 			)}
-			{(hint || timed) && (
+			{Number(lesson.id) > 24 && <Notation task={task} />}
+			{(hint || (timed && Number(lesson.id) <= 24)) && (
 				<div className="sequence">
-					{beats.map(({ pitch, tick }, i) => (
+					{beats.map(({ pitch, tick, keys }, i) => (
 						<span
 							key={tick}
 							data-current={i === index && running && !task.blind}
 						>
-							{pitch <= 0 ? (
-								pitch === 0 ? (
-									"Nghỉ"
-								) : (
-									"Giữ"
-								)
-							) : (
-								<>
-									<b
-										className={
-											pitch < 60 ? "text-left-hand" : "text-right-hand"
-										}
-									>
-										{pitch < 60 ? "T" : "P"}
-									</b>{" "}
-									{note(pitch)}
-								</>
-							)}
+							{pitch <= 0
+								? pitch === 0
+									? "Nghỉ"
+									: "Giữ"
+								: keys.map((k) => (
+										<b
+											key={k}
+											className={k < 60 ? "text-left-hand" : "text-right-hand"}
+										>
+											{k < 60 ? "T" : "P"} {studyNote(k)}{" "}
+										</b>
+									))}
 						</span>
 					))}
 				</div>
@@ -340,7 +344,7 @@ export function Drill({
 			<Keyboard
 				key={piano.generation}
 				state={piano.state}
-				zoom
+				zoom={notes.every((n) => n.pitch >= 48 && n.pitch <= 72)}
 				play={piano.touch}
 				painted={piano.painted}
 				markers={marks}

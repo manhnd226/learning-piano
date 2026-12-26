@@ -1,6 +1,6 @@
 # Aria Piano
 
-Phòng tập piano tiếng Việt cho Yamaha YDP-105. Phase 06 có gia sư cá nhân, thư viện nhạc riêng, 24 bài nhập môn, 48 bài tập và phòng luyện với khuông nhạc, nốt rơi và chấm điểm. Xem [kế hoạch](docs/plans/README.md), [quy chuẩn giao diện](DESIGN.md) và [hướng dẫn agent](AGENTS.md).
+Phòng tập piano tiếng Việt cho Yamaha YDP-105. Phase 07 có gia sư cá nhân, 32 bản nhạc tích hợp, 168 bài học, 336 bài tập và phòng luyện với khuông nhạc, nốt rơi và chấm điểm. Xem [kế hoạch](docs/plans/README.md), [quy chuẩn giao diện](DESIGN.md) và [hướng dẫn agent](AGENTS.md).
 
 ## Mở trên máy cá nhân
 
@@ -19,12 +19,14 @@ Mở [localhost:3100](http://localhost:3100) bằng Chrome hoặc Edge. Local ch
 
 ## Học từ đầu
 
-Sau khi đăng nhập, [trang chủ](http://localhost:3100/) đề xuất bài tiếp theo. Mở [giáo trình](http://localhost:3100/learn) để chọn một trong 24 bài hoặc học lại. Bắt đầu với [bài 01](http://localhost:3100/learn/01) để thử kết nối, [bài 07](http://localhost:3100/learn/07) để tìm Đô giữa và [bài 24](http://localhost:3100/learn/24) để thử chơi tám phách.
+Sau khi đăng nhập, [trang chủ](http://localhost:3100/) đề xuất bài tiếp theo. Mở [giáo trình](http://localhost:3100/learn) để chọn bài hoặc học lại. Bắt đầu với [bài 01](http://localhost:3100/learn/01) để thử kết nối, [bài 07](http://localhost:3100/learn/07) để tìm Đô giữa và [bài 24](http://localhost:3100/learn/24) để thử chơi tám phách.
 
 - Đọc ví dụ, chọn **Vào bài tập**. Tự kiểm tra tư thế theo hình. Khi thấy bàn phím, chọn **Kết nối đàn** để dùng USB hoặc chạm phím mô phỏng. Bật **Tiếng web** khi cần. Chọn **Bắt đầu** trước khi chơi.
 - Bài theo nhịp có bốn tiếng đếm vào. Mỗi ô trên màn hình ứng với một phách. T chỉ tay trái, P chỉ tay phải. Mở **Lỗi thường gặp và cách sửa** nếu chưa đạt.
 - Nếu mất mạng sau khi đã tải bài, có thể hoàn thành bài trong trang đang mở. Giữ dữ liệu trình duyệt. Chờ trạng thái **Đã đồng bộ** trước khi chuyển thiết bị. Đăng nhập cùng tài khoản trên cùng máy chủ để tiếp tục. Localhost của hai máy có hai cơ sở dữ liệu riêng.
-- Đặt `COURSE_RELEASE=1` rồi khởi động lại để dùng bản giáo trình đầu tiên. Bỏ biến này để trở lại bản hiện hành. Lịch sử của cả hai bản vẫn còn trong SQLite.
+- Từ [bài 113](http://localhost:3100/learn/113), tập hợp âm rải, mẫu lặp, giai điệu nổi và cao trào. Trong bài học, mở **Áp dụng** để tập đúng đoạn nhạc. Đến [bài 168](http://localhost:3100/learn/168), thử chơi trọn bài ở chế độ Biểu diễn.
+- Trong [thư viện](http://localhost:3100/library), chọn **Chọn làm mục tiêu**, chọn bài bổ trợ và ô đầu, ô cuối. Với nhạc tự nhập, tự chọn kỹ năng. Mở [Gia sư](http://localhost:3100/tutor) để luyện đoạn này. Nếu đã chọn thủ công một kỹ năng cho hôm nay, chuyển về tự động để dùng bài bổ trợ.
+- Local mặc định dùng `COURSE_RELEASE=8`. Compose production vẫn mặc định bản 2. Đặt biến này trong môi trường và khởi động lại hoặc tạo lại container để chọn phiên bản. Bản 1 và 2 gồm 24 bài, bản 3–8 lần lượt mở đến bài 44, 68, 92, 112, 144 và 168. Đổi phiên bản giữ nguyên lịch sử SQLite. Mục tiêu cần bài chưa mở sẽ tạm ẩn. Biến này chỉ giới hạn giáo trình, thư viện vẫn có 32 bản.
 
 ## Thử YDP-105
 
@@ -48,7 +50,7 @@ Sau khi đăng nhập, vào [phòng đàn](http://localhost:3100/setup) và ch�
 ## Kiểm thử
 
 - `pnpm check` kiểm tra TypeScript, Biome, định dạng DESIGN.md, màu theme, chủ sở hữu và sự kiện MIDI.
-- `pnpm test:learn` kiểm tra gia sư với Gemini và mic mô phỏng, thư viện, nhập nhạc, lưu đoạn A–B và bài 01, 07, 24 trên cổng 3199, dùng SQLite tạm và bộ nhớ đệm pnpm sau khi cài phụ thuộc. Cần Chrome và WebKit của Playwright.
+- `pnpm test:learn` kiểm tra gia sư với Gemini và mic mô phỏng, thư viện, nhập nhạc, lưu đoạn A–B và bài 01, 07, 24, 113, 168 cùng 32 khuông trên cổng 3199, dùng SQLite tạm và bộ nhớ đệm pnpm sau khi cài phụ thuộc. Cần Chrome và WebKit của Playwright.
 - `pnpm test:practice` thử phòng luyện tại localhost bằng Chrome với MIDI mô phỏng. Đặt `PRACTICE_BROWSER=webkit` để chạy bằng WebKit. Bài thử chặn yêu cầu ghi lượt để tránh đưa dữ liệu thử vào lịch sử cá nhân.
 - `pnpm smoke` trong terminal thứ hai khi dev đang mở. Dùng Chrome đã cài, tài khoản local, MIDI và micro giả lập. Ảnh 4 kích thước lưu ở test-results. Có thể dùng Chromium qua `pnpm exec playwright install chromium` rồi `CHROME_CHANNEL=chromium pnpm smoke`.
 - `pnpm exec playwright install webkit` rồi `pnpm test:touch` để kiểm tra thao tác chạm và xoay màn hình trên WebKit khi local đang chạy.
@@ -75,7 +77,7 @@ Sau khi đăng nhập, vào [phòng đàn](http://localhost:3100/setup) và ch�
 
 ## Giới hạn hiện tại
 
-Giáo trình hiện có sáu chương nhập môn. Gia sư dùng được khi chưa cấu hình Gemini. Cầu nối iPad là phương án dự phòng sau kiểm tra thiết bị. Xem [Phase 01](docs/plans/01-nen-tang.md), [Phase 02](docs/plans/02-dan.md), [Phase 03](docs/plans/03-luyen-tap.md), [Phase 04](docs/plans/04-giao-trinh.md), [Phase 05](docs/plans/05-thu-vien.md) và [Phase 06](docs/plans/06-gia-su.md).
+Giáo trình có tám chương, trong đó chương 3–8 đang thử nghiệm. Gia sư dùng được khi chưa cấu hình Gemini. Cầu nối iPad là phương án dự phòng sau kiểm tra thiết bị. Xem [Phase 01](docs/plans/01-nen-tang.md), [Phase 02](docs/plans/02-dan.md), [Phase 03](docs/plans/03-luyen-tap.md), [Phase 04](docs/plans/04-giao-trinh.md), [Phase 05](docs/plans/05-thu-vien.md), [Phase 06](docs/plans/06-gia-su.md) và [Phase 07](docs/plans/07-noi-dung.md).
 
 ## Tập một bản nhạc riêng
 
