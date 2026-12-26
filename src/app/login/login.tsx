@@ -35,14 +35,14 @@ export function Login({
 					})
 				: await client.signIn.social({
 						provider: "google",
-						callbackURL: "/setup",
+						callbackURL: "/",
 						errorCallbackURL: "/login?error=denied",
 					});
 			if (result.error)
 				setError(
 					"Đăng nhập chưa thành công. Kiểm tra lại tài khoản và thử lại.",
 				);
-			else if (data) window.location.assign("/setup");
+			else if (data) window.location.assign("/");
 		} catch {
 			setError("Không thể kết nối máy chủ. Vui lòng thử lại.");
 		} finally {

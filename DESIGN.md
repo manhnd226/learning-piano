@@ -46,5 +46,11 @@ Canvas dùng màu foreground cho phím trắng, background và card cho phím đ
 
 Khuông SVG trên nền background dùng vạch primary. Nốt rơi canh theo hình học phím, ghi T trên nền left và P trên nền right với chữ background. Thời lượng quyết định chiều dài thanh. Giữ tên nốt đích bằng chữ trong Chờ đúng nốt. Biểu diễn ẩn vạch, nốt rơi và phản hồi tức thời.
 
+## Giáo trình
+
+Trang chủ ưu tiên bài đang học và giải thích lý do đề xuất. Hiển thị số bài đã hoàn thành kèm Progress của shadcn. Dùng Accordion cho từng chương, lỗi thường gặp và lịch sử. Mỗi bài có bốn bước rõ ràng, đánh dấu bước hiện tại bằng chữ và viền primary, bước đã qua bằng dấu kiểm và success.
+
+Phần giải thích có hình minh họa cạnh ví dụ, chuyển hình lên trên ở màn hình dọc. Đặt điều khiển và phản hồi sát bàn phím. Khi tự tìm nốt, bỏ chấm chỉ phím và nhãn quãng tám. Phân biệt tự đánh giá, mô phỏng và MIDI bằng chữ. Luôn hiển thị trạng thái đồng bộ.
+
 ## Kiểm tra
 Giữ chữ có dấu, tương phản 4,5:1, thứ tự Tab và thao tác cảm ứng. Tránh chuyển động nền trong lúc luyện, hỗ trợ giảm chuyển động. Không hardcode bảng màu trong component. Đối chiếu [màn hình](docs/plans/giao-dien.md) sau khi xoay iPad.

@@ -1,0 +1,375 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { Cable, Play, Square, Volume2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Slider } from "@/components/ui/slider";
+import { Switch } from "@/components/ui/switch";
+import {
+	Select,
+	SelectTrigger,
+	SelectValue,
+	SelectContent,
+	SelectItem,
+} from "@/components/ui/select";
+import { Keyboard } from "@/components/piano/keyboard";
+import { usePiano } from "@/components/piano/use-piano";
+import type { useMidi } from "@/components/piano/use-midi";
+import type { Lesson, Exercise } from "@/lib/learn/course";
+import type { Entry } from "@/lib/learn/progress";
+import { Sequence, Timed, targets, type Outcome } from "@/lib/learn/trainer";
+import { voice } from "@/lib/music/sound";
+import { ClickTrack } from "@/lib/music/clock";
+import { offsetKey } from "@/lib/music/calibration";
+import { note } from "@/lib/midi";
+import { ppq } from "@/lib/practice/score";
+
+export function Drill({
+	lesson,
+	task,
+	midi,
+	last,
+	record,
+}: {
+	lesson: Lesson;
+	task: Exercise;
+	midi: ReturnType<typeof useMidi>;
+	last?: Entry;
+	record: (
+		result: Pick<
+			Entry,
+			"source" | "hits" | "errors" | "bpm" | "hints" | "passed"
+		>,
+	) => void;
+}) {
+	const { selected, ports, id, choose, loading, connect, message } = midi;
+	const piano = usePiano(selected, true);
+	const { onPause, onInput, release } = piano;
+	const [running, run] = useState(false);
+	const [playing, demo] = useState(false);
+	const [index, point] = useState(0);
+	const [hint, toggle] = useState(!task.blind && (last?.hints ?? true));
+	const [bpm, tempo] = useState(last?.bpm ?? 60);
+	const [feedback, say] = useState(
+		last && !last.passed ? "Lượt trước chưa đạt. Hãy thử lại." : "",
+	);
+	const cancel = useRef<() => void>(() => {});
+	const timed = task.kind === "pulse";
+	const busy = running || playing;
+	const beats = task.pattern.map((pitch, i) => ({ pitch, tick: i * ppq }));
+	const marker = task.pattern[Math.max(index, 0)];
+	const pedal = task.kind === "pedal" || lesson.id === "12";
+	useEffect(() => {
+		function interrupt() {
+			cancel.current();
+			onInput.current = null;
+			run(false);
+			demo(false);
+			point(0);
+			say("Lượt tập đã dừng. Nhả phím rồi bắt đầu lại.");
+		}
+		onPause.current = interrupt;
+		return () => {
+			cancel.current();
+			onInput.current = null;
+			onPause.current = null;
+		};
+	}, [onPause, onInput]);
+	useEffect(() => {
+		if (busy && selected !== source.current) onPause.current?.();
+	}, [busy, selected, onPause]);
+	const source = useRef(selected);
+	function stop() {
+		cancel.current();
+		cancel.current = () => {};
+		onInput.current = null;
+		run(false);
+		demo(false);
+		point(0);
+		release();
+	}
+	function sample() {
+		const ctx = piano.audioContext();
+		if (!ctx) return;
+		source.current = selected;
+		demo(true);
+		say("Đang phát mẫu");
+		const start = ctx.currentTime + 0.06;
+		const duration = 60 / bpm;
+		const stops = targets(task).map((n) =>
+			voice(
+				ctx,
+				n.pitch,
+				88,
+				start + (n.tick / ppq) * duration,
+				start + (n.end / ppq) * duration - 0.04,
+			),
+		);
+		const timer = setTimeout(
+			() => {
+				demo(false);
+				say("Đến lượt bạn.");
+			},
+			task.pattern.length * duration * 1000 + 100,
+		);
+		cancel.current = () => {
+			clearTimeout(timer);
+			for (const off of stops) off(true);
+		};
+	}
+	function begin() {
+		stop();
+		source.current = selected;
+		run(true);
+		say("Mời bạn chơi.");
+		function finish(result: Outcome, text: string) {
+			stop();
+			if (!result.passed) say(`${text} ${lesson.fix}`);
+			record({
+				...result,
+				source: selected ? "midi" : "touch",
+				bpm: timed ? bpm : null,
+				hints: hint,
+			});
+		}
+		if (!timed) {
+			const seq = new Sequence(task);
+			onInput.current = (e) => {
+				const result = seq.input(e);
+				if (typeof result === "string") {
+					if (result) say(result);
+					if (task.blind && seq.errors) {
+						finish(
+							{ passed: false, hits: seq.index, errors: seq.errors },
+							result,
+						);
+						return;
+					}
+					if (task.kind !== "pedal") point(seq.index);
+				} else finish(result, "Thứ tự pedal chưa đúng.");
+			};
+			return;
+		}
+		const audio = piano.audioContext();
+		if (!audio) {
+			run(false);
+			return;
+		}
+		let offset = 0;
+		try {
+			offset =
+				Number(localStorage.getItem(offsetKey(selected?.id ?? "touch"))) || 0;
+		} catch {}
+		const test = new Timed(task, bpm);
+		let zero: number | undefined;
+		let alive = true;
+		point(-4);
+		const track = new ClickTrack(audio, (p) => {
+			if (!alive) return;
+			zero = p.time - (p.index * 60) / bpm;
+			if (p.index < 0) {
+				say(`Đếm vào · ${p.index + 5} / 4`);
+				return;
+			}
+			test.beat(p.index);
+			if (p.index >= task.pattern.length) {
+				queueMicrotask(() => {
+					if (alive) finish(test.finish(), "Chưa khớp đủ phách.");
+				});
+				return;
+			}
+			point(p.index);
+			if (p.index === 0) say("Bắt đầu chơi");
+		});
+		track.bpm = bpm;
+		onInput.current = (e) => {
+			if (zero === undefined) return;
+			const reply = test.input(e, (audio.currentTime - zero) * 1000 - offset);
+			if (reply && !task.blind) say(reply);
+		};
+		cancel.current = () => {
+			alive = false;
+			track.stop();
+		};
+		track.start(true);
+	}
+	const paused = piano.paused;
+	const marks = !hint
+		? []
+		: lesson.id === "07"
+			? [61, 63]
+			: marker > 0
+				? [marker]
+				: [];
+	return (
+		<section className="drill">
+			<div className="row">
+				<h2>{task.prompt}</h2>
+				<span className="source">
+					{selected ? "Đã kết nối MIDI" : "Đàn mô phỏng"}
+				</span>
+			</div>
+			<p className="criterion">{task.criterion}</p>
+			<div className="row tools">
+				<div className="flex flex-wrap items-center gap-2">
+					{busy ? (
+						<Button
+							onClick={() => {
+								stop();
+								say("Đã dừng. Bạn có thể bắt đầu lại.");
+							}}
+						>
+							<Square size={16} />
+							Dừng
+						</Button>
+					) : (
+						<Button disabled={paused || loading} onClick={begin}>
+							<Play size={16} />
+							{feedback ? "Thử lại" : "Bắt đầu"}
+						</Button>
+					)}
+					{!task.blind && !pedal && (
+						<Button
+							variant="outline"
+							onClick={sample}
+							disabled={busy || paused}
+						>
+							<Volume2 size={17} />
+							Nghe mẫu
+						</Button>
+					)}
+					{!selected ? (
+						<Button
+							variant="outline"
+							disabled={busy || loading}
+							onClick={connect}
+						>
+							<Cable size={16} />
+							Kết nối đàn
+						</Button>
+					) : (
+						<div className="max-w-48">
+							<Select value={id} onValueChange={choose} disabled={busy}>
+								<SelectTrigger size="sm" aria-label="Cổng đàn">
+									<SelectValue />
+								</SelectTrigger>
+								<SelectContent>
+									{ports.map((p) => (
+										<SelectItem key={p.id} value={p.id}>
+											{p.name || p.id}
+										</SelectItem>
+									))}
+								</SelectContent>
+							</Select>
+						</div>
+					)}
+				</div>
+				<div className="flex flex-wrap items-center gap-4">
+					{timed && (
+						<div className="option">
+							<Slider
+								aria-label="Tốc độ bài tập"
+								className="w-24"
+								min={40}
+								max={80}
+								step={5}
+								disabled={busy}
+								value={[bpm]}
+								onValueChange={([v]) => tempo(v)}
+							/>
+							{bpm} BPM
+						</div>
+					)}
+					{!task.blind && (
+						<div className="option">
+							<label htmlFor="guide">Chỉ phím</label>
+							<Switch
+								id="guide"
+								disabled={busy}
+								checked={hint}
+								onCheckedChange={toggle}
+							/>
+						</div>
+					)}
+					<div className="option">
+						<label htmlFor="monitor">Tiếng web</label>
+						<Switch
+							id="monitor"
+							disabled={paused}
+							checked={piano.listening}
+							onCheckedChange={piano.toggleMonitor}
+						/>
+					</div>
+				</div>
+			</div>
+			{message && <p role="alert">{message}</p>}
+			{piano.error && <p role="alert">{piano.error}</p>}
+			{paused && (
+				<Button variant="outline" onClick={piano.resume}>
+					Tiếp tục nhận phím
+				</Button>
+			)}
+			{(hint || timed) && (
+				<div className="sequence">
+					{beats.map(({ pitch, tick }, i) => (
+						<span
+							key={tick}
+							data-current={i === index && running && !task.blind}
+						>
+							{pitch <= 0 ? (
+								pitch === 0 ? (
+									"Nghỉ"
+								) : (
+									"Giữ"
+								)
+							) : (
+								<>
+									<b
+										className={
+											pitch < 60 ? "text-left-hand" : "text-right-hand"
+										}
+									>
+										{pitch < 60 ? "T" : "P"}
+									</b>{" "}
+									{note(pitch)}
+								</>
+							)}
+						</span>
+					))}
+				</div>
+			)}
+			<Keyboard
+				key={piano.generation}
+				state={piano.state}
+				zoom
+				play={piano.touch}
+				painted={piano.painted}
+				markers={marks}
+				hideLabels={!hint}
+			/>
+			<div className="row response">
+				<p role="status">
+					{feedback ||
+						(timed
+							? "Nghe 4 phách đếm vào trước khi chơi."
+							: "Nhấn Bắt đầu trước khi chơi.")}
+				</p>
+				{pedal && !selected ? (
+					<Button
+						variant="outline"
+						aria-pressed={piano.state.pedal}
+						onClick={() =>
+							piano.touch?.([176, 64, piano.state.pedal ? 0 : 127])
+						}
+					>
+						{piano.state.pedal ? "Nhả pedal" : "Đạp pedal"}
+					</Button>
+				) : (
+					<span>
+						{piano.state.held.map(note).join(" · ") ||
+							(piano.state.pedal ? "Đang đạp pedal" : "Đã nhả phím")}
+					</span>
+				)}
+			</div>
+		</section>
+	);
+}

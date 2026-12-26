@@ -539,3 +539,378 @@ progress {
 		display: none;
 	}
 }
+
+/* Classroom */
+.school header {
+	padding: 16px 0;
+	margin-bottom: 20px;
+}
+.school nav,
+.school :where(nav) a,
+.lesson-link,
+.lesson-nav a,
+.sync,
+.lesson-row,
+.lesson-row > span,
+.sequence,
+.steps,
+.steps li {
+	display: flex;
+	align-items: center;
+}
+.school nav {
+	gap: 26px;
+}
+.school :where(nav) a,
+.lesson-link,
+.lesson-nav a {
+	min-height: 44px;
+	gap: 9px;
+	font-size: 14px;
+	color: var(--color-muted);
+}
+.school :where(nav) a:hover,
+.lesson-link:hover,
+.lesson-nav a:hover,
+.school nav [aria-current],
+.eyebrow,
+.chapter-index,
+.lesson-heading > span,
+.example,
+.lesson-row:where(:hover) strong {
+	color: var(--color-primary);
+}
+.school :where(nav) button {
+	padding-inline: 13px;
+}
+.breadcrumb {
+	font-size: 14px;
+	color: var(--color-muted);
+	margin-bottom: 14px;
+}
+.sync {
+	font-size: 13px;
+	gap: 6px;
+}
+.eyebrow {
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+	font-size: 13px;
+	font-weight: 500;
+}
+.overture,
+.chapter-card,
+.drill {
+	background: var(--color-card);
+	border: 1px solid var(--color-border);
+	border-radius: 20px;
+}
+.overture {
+	isolation: isolate;
+	position: relative;
+	overflow: hidden;
+}
+.vista {
+	position: absolute;
+	inset: 0 0 0 45%;
+	z-index: -1;
+	mask-image: linear-gradient(to right, transparent, black 38%);
+}
+.feature {
+	padding: clamp(26px, 4vw, 52px);
+	max-width: 61%;
+}
+.school h1 {
+	font-size: clamp(36px, 4vw, 52px);
+}
+.feature h1,
+.chapter-card h2 {
+	margin: 12px 0;
+}
+.lead,
+.example,
+.criterion,
+.history,
+.support p,
+.lesson-row p,
+.diagram figcaption,
+.response {
+	line-height: 1.65;
+}
+.lead,
+.criterion,
+.history,
+.support :where(p:first-child),
+.lesson-row p,
+.diagram figcaption,
+.response span,
+.course-progress,
+.reason,
+.source {
+	color: var(--color-muted);
+}
+.reason {
+	margin: 8px 0 24px;
+	font-size: 14px;
+	line-height: 1.6;
+}
+.overview {
+	padding: 22px 0;
+	margin-bottom: 22px;
+	border-bottom: 1px solid var(--color-border);
+}
+.course-progress {
+	min-width: 240px;
+	max-width: 420px;
+	flex: 1;
+	margin-right: auto;
+	font-size: 14px;
+}
+.course-progress .row {
+	margin-bottom: 12px;
+}
+.course-title {
+	margin-bottom: 12px;
+}
+.course-title .course-progress {
+	margin: 0;
+}
+.history {
+	font-size: 14px;
+}
+.history .row {
+	padding: 16px 0;
+	border-bottom: 1px solid var(--color-border);
+}
+.school .history a {
+	color: var(--color-foreground);
+	font-size: 16px;
+}
+.chapters {
+	margin-top: 26px;
+}
+.chapters [data-slot="accordion-trigger"] {
+	padding: 18px 8px;
+}
+.chapter-name {
+	font-family: var(--font-serif);
+	font-size: 23px;
+	flex: 1;
+}
+.lesson-row {
+	gap: 16px;
+	padding: 15px 20px;
+	margin-top: 6px;
+	background: var(--color-card);
+	border-radius: 12px;
+}
+.school .lesson-row > div {
+	flex: 1;
+}
+.lesson-row strong {
+	font-weight: 500;
+	font-size: 16px;
+}
+.lesson-row > span {
+	gap: 6px;
+}
+.steps {
+	margin: 18px 0;
+	gap: 8px;
+	font-size: 14px;
+}
+.steps li {
+	gap: 8px;
+	flex: 1;
+	color: var(--color-muted);
+	border-top: 2px solid var(--color-border);
+	padding-top: 12px;
+}
+.steps li[aria-current] {
+	border-color: var(--color-primary);
+	color: var(--color-primary);
+}
+.steps li[data-finished="true"] {
+	color: var(--color-success);
+	border-color: var(--color-success);
+}
+.chapter-card {
+	display: grid;
+	grid-template-columns: 1.3fr 1fr;
+	align-items: center;
+	gap: 5%;
+	padding: clamp(22px, 3vw, 40px);
+}
+.chapter-card h2 {
+	font-size: clamp(24px, 2.4vw, 32px);
+	line-height: 1.3;
+}
+.example {
+	margin: 16px 0 22px;
+	padding-left: 16px;
+	border-left: 2px solid var(--color-primary);
+	font-size: 15px;
+}
+.diagram {
+	padding: 18px;
+	background: var(--color-background);
+	border-radius: 14px;
+	color: var(--color-primary);
+}
+.diagram figcaption {
+	text-align: center;
+	font-size: 14px;
+}
+.diagram figcaption span {
+	display: block;
+	margin-top: 6px;
+	color: var(--color-foreground);
+}
+.lesson-nav {
+	margin: 6px 0;
+}
+.support {
+	border-top: 1px solid var(--color-border);
+}
+.support p {
+	font-size: 15px;
+}
+.drill {
+	padding: 22px;
+}
+.drill h2 {
+	flex: 1;
+	line-height: 1.35;
+}
+.source,
+.criterion,
+.tools,
+.response {
+	font-size: 14px;
+}
+.criterion {
+	margin: 6px 0 14px;
+}
+.drill .keys {
+	margin: 12px 0;
+}
+.school .tools button {
+	padding-inline: 12px;
+}
+.sequence {
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-top: 14px;
+}
+.school .sequence span {
+	font-size: 14px;
+	border: 1px solid var(--color-border);
+	border-radius: 8px;
+	padding: 7px 10px;
+	background: var(--color-background);
+}
+.sequence [data-current="true"] {
+	border-color: var(--color-primary);
+}
+.text-left-hand {
+	color: var(--color-left);
+}
+.text-right-hand {
+	color: var(--color-right);
+}
+.school .response p {
+	color: var(--color-primary);
+	flex: 1;
+}
+@media (max-width: 900px) {
+	.feature {
+		max-width: 65%;
+	}
+	.overview .course-progress {
+		min-width: 100%;
+		margin-bottom: 8px;
+	}
+	.chapter-card {
+		grid-template-columns: 1fr;
+		gap: 20px;
+	}
+	.diagram {
+		grid-row: 1;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		align-items: center;
+		gap: 18px;
+	}
+	.school nav {
+		gap: 15px;
+	}
+	.tools {
+		gap: 4px;
+	}
+}
+@media (max-width: 630px) {
+	.school header {
+		gap: 0;
+	}
+	.school nav {
+		width: 100%;
+		justify-content: space-between;
+	}
+	.school :where(nav) button {
+		position: absolute;
+		top: 12px;
+		right: 5%;
+	}
+	.chapter-name {
+		font-size: 19px;
+	}
+	.feature {
+		max-width: 100%;
+		padding: 154px 20px 24px;
+	}
+	.vista {
+		inset: 0 0 auto;
+		height: 180px;
+		mask-image: linear-gradient(black 56%, transparent);
+	}
+	.steps,
+	.breadcrumb,
+	.sync {
+		font-size: 12px;
+	}
+	.steps li {
+		gap: 3px;
+		align-self: stretch;
+		flex-wrap: wrap;
+	}
+	.lesson-row {
+		padding: 12px;
+		gap: 6px;
+	}
+	.lesson-row p {
+		display: none;
+	}
+	.diagram {
+		display: block;
+		padding: 8px;
+	}
+	.drill {
+		padding: 14px;
+	}
+	.drill .row {
+		align-items: start;
+		flex-direction: column;
+	}
+	.drill .tools {
+		align-items: stretch;
+	}
+	.drill .option {
+		gap: 6px;
+	}
+	.lesson-link {
+		order: 2;
+	}
+	.overview {
+		justify-content: start;
+	}
+}

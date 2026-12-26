@@ -1,6 +1,6 @@
 # Learning Piano
 
-Đọc [kế hoạch](docs/plans/README.md) và [Phase 03](docs/plans/03-luyen-tap.md) trước khi sửa. Xem [kiến trúc](docs/plans/kien-truc.md) khi đổi hợp đồng. Cập nhật liên kết phase khi bàn giao.
+Đọc [kế hoạch](docs/plans/README.md) và [Phase 04](docs/plans/04-giao-trinh.md) trước khi sửa. Xem [kiến trúc](docs/plans/kien-truc.md) khi đổi hợp đồng. Cập nhật liên kết phase khi bàn giao.
 
 - Đọc [DESIGN.md](DESIGN.md) trước khi sửa UI. Tái dùng shadcn/ui và token ngữ nghĩa. Đổi chuẩn thì cập nhật thiết kế, theme và kiểm thử cùng lúc.
 - Giữ giao diện tiếng Việt. Không đưa khóa, dữ liệu tài khoản hoặc quyền quản trị vào client. Kiểm tra chủ sở hữu phía server cho trang và API riêng.
@@ -9,3 +9,4 @@
 - Local dùng pnpm dev trên localhost:3100, không cần Docker. Chạy pnpm smoke và pnpm test:practice khi dev server đang mở. Chỉ production dùng npm_network và Google OAuth bắt buộc.
 - Dùng chung hình học phím trong `src/lib/music/geometry.ts`. Mỗi lần đổi bộ lập lịch nhịp, chạy `pnpm test:clock` để đo 10 phút bằng Web Audio. Giữ riêng số đo khung hình MIDI và độ lệch khi gõ.
 - Khi sửa phòng luyện, giữ chung tick cho khuông, nốt rơi và âm mẫu. Kiểm tra điểm, lặp A–B, mất kết nối và hàng đợi theo tài khoản. Xem [Phase 04](docs/plans/04-giao-trinh.md) trước khi nối giáo trình.
+- Khi thay đổi giáo trình, giữ mã và phiên bản cũ để đọc lịch sử. Chạy `pnpm test:learn` bằng Chrome và WebKit. Kiểm tra [Phase 05](docs/plans/05-thu-vien.md) trước khi triển khai thư viện.

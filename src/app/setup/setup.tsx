@@ -19,6 +19,8 @@ import {
 	SelectItem,
 } from "@/components/ui/select";
 import { Practice } from "@/components/practice/practice";
+import Link from "next/link";
+import { useMidi } from "@/components/piano/use-midi";
 import { Brand } from "@/components/brand";
 import { client } from "@/lib/client";
 import { note } from "@/lib/midi";
@@ -40,14 +42,10 @@ export function Setup({
 	const practice = tab === "practice";
 	const playing = tab !== "setup";
 	const [zoom, setZoom] = useState(initial === "practice");
-	const [ports, setPorts] = useState<MIDIInput[]>([]);
-	const [id, choose] = useState("");
-	const selected = ports.find((p) => p.id === id);
+	const { ports, id, choose, selected, message, setMessage, loading, connect } =
+		useMidi();
 	const piano = usePiano(selected, playing);
 	const { state, metrics } = piano;
-	const [message, setMessage] = useState("");
-	const [loading, setLoading] = useState(false);
-	const access = useRef<MIDIAccess | null>(null);
 	const [mic, setMic] = useState("Chưa thử");
 	const [level, setLevel] = useState(-1);
 	const cleanup = useRef(() => {});
@@ -66,53 +64,8 @@ export function Setup({
 			active.current = false;
 			document.removeEventListener("visibilitychange", pause);
 			cleanup.current();
-			if (access.current) access.current.onstatechange = null;
 		};
 	}, []);
-	async function connect() {
-		if (!navigator.requestMIDIAccess) {
-			setMessage(
-				"Trình duyệt chưa hỗ trợ Web MIDI. Thử Chrome, Edge hoặc MIDIWeb Browser trên iPad và mở trang qua HTTPS hoặc localhost.",
-			);
-			return;
-		}
-		setLoading(true);
-		try {
-			const midi = await navigator.requestMIDIAccess({ sysex: false });
-			if (!active.current) return;
-			if (access.current) access.current.onstatechange = null;
-			access.current = midi;
-			const refresh = () => {
-				const list = Array.from(midi.inputs.values()).filter(
-					(x) => x.state === "connected",
-				);
-				setPorts(list);
-				choose((old) =>
-					list.some((x) => x.id === old)
-						? old
-						: ((
-								list.find((x) =>
-									/yamaha|ydp|arius|digital piano/i.test(x.name ?? ""),
-								) ?? list[0]
-							)?.id ?? ""),
-				);
-				setMessage(
-					list.length
-						? ""
-						: "Chưa thấy cổng MIDI. Hãy bật đàn, kiểm tra cáp USB rồi cắm lại.",
-				);
-			};
-			midi.onstatechange = refresh;
-			refresh();
-		} catch {
-			setMessage(
-				"Không mở được MIDI. Cho phép trang truy cập thiết bị MIDI trong cài đặt trình duyệt rồi thử lại.",
-			);
-		} finally {
-			setLoading(false);
-		}
-	}
-
 	async function microphone() {
 		if (level >= 0) {
 			cleanup.current();
@@ -192,7 +145,12 @@ export function Setup({
 	return (
 		<main className={practice ? "studio rehearsing" : "studio"}>
 			<header>
-				<Brand />
+				<Link href="/" aria-label="Trang chủ">
+					<Brand />
+				</Link>
+				<Link className="lesson-link" href="/learn">
+					Giáo trình
+				</Link>
 				<Button
 					variant="ghost"
 					onClick={async () => {

@@ -1,0 +1,228 @@
+import { chromium, webkit, type Page } from "playwright";
+import { randomUUID } from "node:crypto";
+import { tmpdir } from "node:os";
+import { realpathSync, cpSync, mkdtempSync, mkdirSync, rmSync } from "node:fs";
+
+import { join } from "node:path";
+import { spawn, execFileSync } from "node:child_process";
+import assert from "node:assert/strict";
+const baseURL = "http://localhost:3199";
+mkdirSync("test-results", { recursive: true });
+const cwd = mkdtempSync(join(realpathSync(tmpdir()), "aria-lessons-"));
+const email = "learner@localhost.test",
+	password = randomUUID();
+const env = {
+	...process.env,
+	PWD: cwd,
+	APP_ENV: "test",
+	DATABASE_PATH: join(cwd, "test.db"),
+	BETTER_AUTH_URL: baseURL,
+	BETTER_AUTH_SECRET: randomUUID(),
+	ALLOWED_EMAIL: email,
+	LOCAL_PASSWORD: password,
+	NEXT_TELEMETRY_DISABLED: "1",
+};
+const browsers = [];
+let server: ReturnType<typeof spawn> | undefined;
+try {
+	if (
+		await fetch(baseURL)
+			.then(() => true)
+			.catch(() => false)
+	)
+		throw Error("Cổng 3199 đang bận");
+	for (const name of [
+		"src",
+		"scripts",
+		"public",
+		"drizzle",
+		"package.json",
+		"pnpm-lock.yaml",
+		"pnpm-workspace.yaml",
+		"next.config.ts",
+		"postcss.config.mjs",
+		"tsconfig.json",
+	])
+		cpSync(name, join(cwd, name), { recursive: true });
+	execFileSync("pnpm", ["install", "--offline", "--frozen-lockfile"], {
+		cwd,
+		env,
+	});
+	execFileSync("pnpm", ["seed"], { cwd, env });
+	server = spawn(
+		"node",
+		["node_modules/next/dist/bin/next", "dev", "-H", "127.0.0.1", "-p", "3199"],
+		{ cwd, env, stdio: "inherit", detached: true },
+	);
+	for (let n = 0; n < 24; n++) {
+		if (
+			await fetch(`${baseURL}/login`)
+				.then((r) => r.ok)
+				.catch(() => false)
+		)
+			break;
+		await new Promise((resolve) => setTimeout(resolve, 500));
+	}
+	const browser = await chromium.launch({
+		channel: process.env.CHROME_CHANNEL || "chrome",
+		args: ["--mute-audio"],
+	});
+	browsers.push(browser);
+	const errors: string[] = [];
+	const page = await browser.newPage({ baseURL });
+	async function login(p: Page) {
+		p.setDefaultTimeout(10000);
+		p.on("pageerror", (e) => errors.push(e.message));
+		await p.goto("/login");
+		await p.locator('button[type="submit"]:enabled').waitFor();
+		await p.fill("#email", email);
+		await p.fill("#password", password);
+		await p.getByRole("button", { name: "Đăng nhập" }).click();
+		await p.waitForURL(`${baseURL}/`);
+		await p.getByText("Đã đồng bộ", { exact: true }).waitFor();
+	}
+	assert.equal((await page.request.get("/api/today")).status(), 401);
+	await login(page);
+	const button = (p: Page, name: string) =>
+		p.getByRole("button", { name, exact: true });
+	const synced = (p: Page) =>
+		p.getByText("Đã đồng bộ", { exact: true }).waitFor();
+	const capture = async (name: string) => {
+		for (const [width, height] of [
+			[1366, 768],
+			[1024, 768],
+			[768, 1024],
+			[390, 844],
+		]) {
+			await page.setViewportSize({ width, height });
+			await page.waitForTimeout(120);
+			await page.screenshot({
+				path: `test-results/${name}-${width}.png`,
+				fullPage: true,
+			});
+			assert.ok(
+				await page.evaluate(
+					() => document.documentElement.scrollWidth <= innerWidth,
+				),
+				`${name} overflows at ${width}`,
+			);
+		}
+		await page.setViewportSize({ width: 1024, height: 768 });
+	};
+	mkdirSync("test-results", { recursive: true });
+	await capture("today");
+	await page.getByRole("link", { name: "Bắt đầu học" }).click();
+	await button(page, "Vào bài tập").click();
+	await button(page, "Tôi đã làm được").click();
+	await synced(page);
+	const play = async (p: Page, key: number) => {
+		const board = p.locator(".keys");
+		const box = await board.boundingBox();
+		assert.ok(box);
+		await board.click({
+			position: { x: ((key + 0.5) * box.width) / 15, y: box.height * 0.87 },
+		});
+	};
+	await button(page, "Bắt đầu").click();
+	await play(page, 7);
+	await page.getByText("Hoàn thành bài 01").waitFor();
+	await synced(page);
+	assert.equal((await (await page.request.get("/api/today")).json()).id, "02");
+	await page.goto("/learn");
+	await synced(page);
+	await capture("catalog");
+	await page.goto("/learn/07");
+	await synced(page);
+	await capture("middle-c");
+	await button(page, "Vào bài tập").click();
+	await synced(page);
+	await capture("middle-keys");
+	await button(page, "Bắt đầu").click();
+	await play(page, 0);
+	await page.getByText(/khác quãng tám/).waitFor();
+	await play(page, 7);
+	await page.getByText(/Tự tìm Đô giữa và nhả/).waitFor();
+	await synced(page);
+	const tablet = await webkit.launch();
+	browsers.push(tablet);
+	const second = await tablet.newPage({
+		baseURL,
+		viewport: { width: 768, height: 1024 },
+		hasTouch: true,
+	});
+	await login(second);
+	await second.goto("/learn/07");
+	await synced(second);
+	await second.getByText(/Tự tìm Đô giữa và nhả/).waitFor();
+	assert.equal(
+		await second.getByRole("switch", { name: "Chỉ phím" }).count(),
+		0,
+	);
+	await second.context().setOffline(true);
+	await button(second, "Bắt đầu").click();
+	await play(second, 7);
+	await second.getByText("Hoàn thành bài 07").waitFor();
+	await second.getByText(/Chưa đồng bộ/).waitFor();
+	await second.context().setOffline(false);
+	await synced(second);
+	await page.reload();
+	await synced(page);
+	await page.getByText("Hoàn thành bài 07").waitFor();
+	await button(page, "Học lại").click();
+	await button(page, "Vào bài tập").click();
+	await synced(page);
+	const history = button(page, "Lịch sử bài này · Đã đạt");
+	if ((await history.getAttribute("aria-expanded")) === "false")
+		await history.click();
+	await page.locator(".history .row").first().waitFor();
+	assert.equal(await page.locator(".history .row").count(), 2);
+	await page.addInitScript(() => {
+		const port = {
+			id: "virtual",
+			name: "Yamaha mô phỏng",
+			state: "connected",
+			onmidimessage: null as null | ((e: { data: number[] }) => void),
+			close: async () => {},
+		};
+		Object.defineProperty(navigator, "requestMIDIAccess", {
+			value: async () => ({ inputs: new Map([["virtual", port]]) }),
+		});
+		const original = OscillatorNode.prototype.start;
+		let count = 0;
+		OscillatorNode.prototype.start = function (when = 0) {
+			original.call(this, when);
+			const key = [48, 55, 64, 67, 52, 55, 62, 60][count++ - 4];
+			if (key)
+				for (const [status, delay] of [
+					[144, 0],
+					[128, 200],
+				])
+					setTimeout(
+						() => port.onmidimessage?.({ data: [status, key, 80] }),
+						(when - this.context.currentTime) * 1000 + delay,
+					);
+		};
+	});
+	await page.goto("/learn/24");
+	await synced(page);
+	await button(page, "Vào bài tập").click();
+	await synced(page);
+	await button(page, "Bắt đầu").click();
+	for (const n of [0, 4, 9, 11, 2, 4, 8, 7]) await play(page, n);
+	await page.getByText(/Chơi liền tám phách/).waitFor();
+	await synced(page);
+	await capture("finale");
+	await button(page, "Kết nối đàn").click();
+	await page.getByRole("combobox", { name: "Cổng đàn" }).waitFor();
+	await button(page, "Bắt đầu").click();
+	await page.getByText("Hoàn thành bài 24").waitFor({ timeout: 17000 });
+	await synced(page);
+	await page.getByText(/8 đúng · 0 lỗi · Ẩn gợi ý · 60 BPM/).waitFor();
+	assert.deepEqual(errors, []);
+	console.log("OK · Bài 01, 07, 24 · Chrome → WebKit · ngoại tuyến và học lại");
+} finally {
+	for (const browser of browsers) await browser.close();
+	if (server?.pid && server.exitCode === null)
+		process.kill(-server.pid, "SIGTERM");
+	rmSync(cwd, { recursive: true, force: true });
+}

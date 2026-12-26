@@ -42,11 +42,12 @@
   },
   "scripts": {
     "dev": "tsx scripts/dev.ts && next dev -H 127.0.0.1 -p 3100",
-    "build": "next build",
+    "build": "tsx scripts/course.ts && next build",
     "start": "next start",
     "check": "tsc --noEmit && biome lint src scripts tests && designmd lint DESIGN.md && tsx --test tests/*.test.ts",
     "test:touch": "node --experimental-strip-types scripts/touch.mts",
     "test:practice": "node --experimental-strip-types scripts/practice.mts",
+    "test:learn": "node --experimental-strip-types scripts/learn.mts",
     "test:clock": "node --experimental-strip-types scripts/clock-check.mts",
     "smoke": "node --experimental-strip-types scripts/smoke.mts",
     "migrate": "tsx scripts/migrate.ts",

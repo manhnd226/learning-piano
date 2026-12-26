@@ -1,6 +1,5 @@
-import { redirect } from "next/navigation";
-import { currentUser } from "@/server/auth";
+import { School } from "@/components/learn/school";
 export const dynamic = "force-dynamic";
-export default async function Page() {
-	redirect((await currentUser()) ? "/setup" : "/login");
+export default function Page() {
+	return <School view="home" />;
 }

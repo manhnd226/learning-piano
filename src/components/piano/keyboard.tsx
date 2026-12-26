@@ -5,11 +5,20 @@ import { note, type PianoState } from "@/lib/midi";
 
 type Props = {
 	state: PianoState;
+	markers?: number[];
+	hideLabels?: boolean;
 	zoom: boolean;
 	play?: (data: number[]) => void;
 	painted: () => void;
 };
-export function Keyboard({ state, zoom, play, painted }: Props) {
+export function Keyboard({
+	state,
+	zoom,
+	play,
+	painted,
+	markers,
+	hideLabels,
+}: Props) {
 	const canvas = useRef<HTMLCanvasElement>(null);
 	const redraw = useRef<() => void>(() => {});
 	const pointers = useRef(new Map<number, number>());
@@ -81,7 +90,23 @@ export function Keyboard({ state, zoom, play, painted }: Props) {
 					ctx.lineWidth = 1;
 					ctx.stroke();
 				}
-				if (key.pitch % 12 === 0 && (unit > 15 || key.pitch === 60)) {
+				if (markers?.includes(key.pitch)) {
+					ctx.fillStyle = key.black ? gold : bg;
+					ctx.beginPath();
+					ctx.arc(
+						x + width / 2,
+						height * 0.77,
+						Math.min(7, width * 0.26),
+						0,
+						Math.PI * 2,
+					);
+					ctx.fill();
+				}
+				if (
+					!hideLabels &&
+					key.pitch % 12 === 0 &&
+					(unit > 15 || key.pitch === 60)
+				) {
 					ctx.fillStyle = bg;
 					ctx.font = `bold ${Math.max(8, Math.min(unit * 0.68, 13))}px sans-serif`;
 					ctx.textAlign = "center";
@@ -101,7 +126,7 @@ export function Keyboard({ state, zoom, play, painted }: Props) {
 		}
 		redraw.current = draw;
 		draw();
-	}, [state, board, cursor, focused, painted]);
+	}, [state, board, cursor, focused, painted, markers, hideLabels]);
 	useLayoutEffect(() => {
 		const el = canvas.current;
 		if (!el) return;

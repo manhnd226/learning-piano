@@ -50,6 +50,8 @@ try {
 	await page.fill("#email", process.env.ALLOWED_EMAIL ?? "");
 	await page.fill("#password", process.env.LOCAL_PASSWORD ?? "");
 	await page.getByRole("button", { name: "Đăng nhập" }).click();
+	await page.waitForURL("http://localhost:3100/");
+	await page.getByRole("link", { name: "Phòng đàn", exact: true }).click();
 	await page.waitForURL("**/setup");
 	await page.getByRole("tab", { name: "Luyện tập" }).click();
 	await page.locator(".score-strip svg").waitFor();

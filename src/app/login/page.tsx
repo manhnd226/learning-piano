@@ -10,7 +10,7 @@ export default async function Page({
 }: {
 	searchParams: Promise<{ error?: string }>;
 }) {
-	if (await currentUser()) redirect("/setup");
+	if (await currentUser()) redirect("/");
 	return (
 		<main className="welcome">
 			<div className="scene">

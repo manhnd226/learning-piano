@@ -138,3 +138,22 @@ export const attempts = sqliteTable(
 		index("attempt_history").on(t.userId, t.createdAt),
 	],
 );
+
+export const learningEvents = sqliteTable(
+	"learning_events",
+	{
+		id: integer("id").primaryKey(),
+		userId: text("user_id")
+			.notNull()
+			.references(() => user.id),
+		clientId: text("client_id").notNull(),
+		lesson: text("lesson").notNull(),
+		revision: integer("revision").notNull(),
+		createdAt: integer("created_at").notNull(),
+		payload: text("payload").notNull(),
+	},
+	(t) => [
+		uniqueIndex("learning_once").on(t.userId, t.clientId),
+		index("learning_history").on(t.userId, t.lesson, t.revision, t.createdAt),
+	],
+);

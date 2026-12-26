@@ -25,7 +25,23 @@
 
 ## Nghiệm thu
 
-- [ ] Có 24 mã bài và 48 bài tập riêng, đủ hướng dẫn tiếng Việt. Mỗi thuật ngữ có giải thích khi xuất hiện lần đầu.
-- [ ] Có thể học lại không mất kết quả trước. Tắt mạng sau khi tải bài, hoàn tất lượt rồi kết nối lại chỉ tạo một bản ghi.
+- [x] Có 24 mã bài và 48 bài tập riêng, đủ hướng dẫn tiếng Việt. Mỗi thuật ngữ có giải thích khi xuất hiện lần đầu.
+- [x] Có thể học lại không mất kết quả trước. Tắt mạng sau khi tải bài, hoàn tất lượt rồi kết nối lại chỉ tạo một bản ghi.
 - [ ] Chuyển Mac sang iPad thấy đúng bài, bước và lịch sử. Mất mạng hiển thị rõ trạng thái chưa đồng bộ.
-- [ ] Khi phiên bản nội dung lỗi, quay về bản trước và giữ lịch sử của cả hai phiên bản.
+- [x] Khi phiên bản nội dung lỗi, quay về bản trước và giữ lịch sử của cả hai phiên bản.
+
+## Bàn giao ngày 26/12/2026
+
+Mốc Phase 03 là `bec5c9c`. Mở [trang chủ](http://localhost:3100/) để học tiếp hoặc [giáo trình](http://localhost:3100/learn) để chọn bài. Trang chủ ưu tiên bài chưa đạt có đủ điều kiện nền. Học lại tạo lượt mới và giữ bằng chứng đã đạt. Hoàn thành từng bài chỉ được tính một lần trong tổng số 24 bài.
+
+- [Nội dung](../../src/lib/learn/course.ts) gồm sáu chương, 24 mã bài và 48 mã bài tập. Bài cuối dùng câu nhạc nguyên bản Chân trời mở ra. `pnpm build` kiểm tra thứ tự, điều kiện nền, mã, mô tả và dữ liệu phím trước khi đóng gói.
+- [Phòng học](../../src/components/learn/room.tsx) có hình minh họa, ví dụ, hai bài tập và kết quả. Tự đánh giá không có điểm phím. Khi chơi tự do theo chỉ dẫn, nhấn và nhả đúng nốt để tiến. Lượt tự tìm phải đúng từ đầu. Bài theo nhịp dùng bộ đếm và bộ ghép nốt của phòng luyện với bốn phách đếm vào. Bài 12 kiểm tra thứ tự nhấn, đạp, nhả phím và nhả pedal. Kết quả mô phỏng luôn ghi riêng.
+- [Tiến độ](../../src/lib/learn/progress.ts) tính từ lịch sử trong bảng `learning_events` theo tài khoản, bài và phiên bản. Mỗi bước có UUID. Gửi trùng nội dung trả 204, xung đột trả 409. Trang giữ lượt chờ trong IndexedDB theo tài khoản, thử lại khi có mạng, trở lại cửa sổ hoặc mở bài. Phạm vi ngoại tuyến là bài đã tải.
+- Bản 2 làm rõ minh họa bằng lời ở bài 07. Đặt `COURSE_RELEASE=1` để quay lại bản 1. Khi dùng Compose, tạo lại dịch vụ với cấu hình mới và giữ nguyên volume. Đổi phiên bản giữ lịch sử của cả hai bản và xét tiêu chí của bản đang chọn.
+- `pnpm test:learn` mở máy chủ thử riêng trên cổng 3199. Kiểm tra bài 01, 07 và 24, đồng bộ qua Chrome và WebKit, mất mạng, học lại và MIDI mô phỏng. Ảnh ở test-results cho 1366×768, 1024×768, 768×1024 và 390×844. `pnpm check` kiểm tra riêng 48 bài tập, gửi trùng, lịch sử theo tài khoản và quay lại phiên bản trước.
+
+### Cần kiểm tra trên thiết bị và với người mới
+
+Chạy cùng tài khoản trên MacBook và iPad thật qua HTTPS. Tập một nửa bài 07 trên Mac, chờ đồng bộ rồi tiếp tục ở iPad. Kiểm tra cáp USB và pedal trên YDP-105. Quan sát người mới tự đi qua bài 01, 07 và 24. Ghi lại từ khó hiểu, thao tác cần nhắc và những lần phải mở lại ví dụ. Chưa có kết quả quan sát người học thật.
+
+Giai đoạn tiếp theo là [Phase 05 · Thư viện](05-thu-vien.md).

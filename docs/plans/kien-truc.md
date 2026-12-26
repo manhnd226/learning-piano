@@ -59,3 +59,10 @@ Lập chỉ mục cho lịch sử theo người và ngày, lịch ôn đến h�
 - POST /api/imports nhận tệp và trả bản xem trước hoặc lỗi có vị trí. POST /api/imports/{id}/confirm lưu lựa chọn track và bản phối.
 - POST /api/tutor/chat và POST /api/tutor/live-token yêu cầu phiên hợp lệ, kiểm tra nguồn yêu cầu và hạn mức. POST /api/bridge/pair chỉ dùng khi cần cầu nối.
 - Quy ước lỗi gồm mã, thông báo tiếng Việt và hành động thử lại. Phân biệt chưa đăng nhập, sai quyền, dữ liệu lỗi, quá hạn mức và mất dịch vụ. Không trả lỗi thô chứa bí mật.
+
+## Triển khai giáo trình Phase 04
+
+Nội dung, kỹ năng, điều kiện nền và bài tập được quản lý phiên bản trong `src/lib/learn/course.ts`. Bảng SQLite `learning_events` ghi từng bước bất biến. Tiến độ là kết quả tổng hợp theo tài khoản và phiên bản từ các bước này. Bảng `attempts` tiếp tục chứa lượt trong phòng luyện. Bằng chứng tự đánh giá tách riêng với tín hiệu phím. Trạng thái kỹ năng thích ứng và lịch ôn thuộc Phase 06.
+
+- `GET /api/today` trả mã bài, bước, lý do và số bài hoàn thành.
+- `GET /api/learning` trả lịch sử theo chủ tài khoản. `POST /api/learning` kiểm tra phiên, phân vùng đồng bộ, mã bài, phiên bản, bước và kết quả. Mã lượt là UUID duy nhất trong từng tài khoản. Lượt ngoại tuyến giữ thời điểm tạo tại máy học, do đó cần đồng hồ thiết bị chính xác.

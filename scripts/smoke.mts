@@ -98,6 +98,8 @@ async function smoke() {
 		await page.fill("#email", process.env.ALLOWED_EMAIL ?? "");
 		await page.fill("#password", process.env.LOCAL_PASSWORD ?? "");
 		await page.getByRole("button", { name: "Đăng nhập" }).click();
+		await page.waitForURL("http://localhost:3100/");
+		await page.getByRole("link", { name: "Phòng đàn", exact: true }).click();
 		await page.waitForURL("**/setup");
 		const free = page.getByRole("tab", { name: "Chơi tự do" });
 		const setup = page.getByRole("tab", { name: "Thiết lập" });
@@ -141,10 +143,12 @@ async function smoke() {
 		await page.getByText("Ô nhịp 1", { exact: true }).waitFor();
 		const tap = page.getByRole("button", { name: /Gõ theo nhịp/ });
 		for (let i = 0; i < 8; i++) {
-			await page
-				.locator(".beat[data-current=true]")
-				.filter({ hasText: String(1 + (i % 4)) })
-				.waitFor();
+			await page.waitForFunction(
+				(beat) =>
+					document.querySelector(".beat[data-current=true]")?.textContent ===
+					String(beat),
+				1 + (i % 4),
+			);
 			await tap.click();
 		}
 		await page.getByText(/Gõ muộn|Gõ sớm|Đúng nhịp/).waitFor();
