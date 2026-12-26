@@ -327,7 +327,27 @@ try {
 		await page.getByRole("link", { name: "Thư viện", exact: true }).click();
 		await page.getByRole("heading", { name: "Thư viện nhạc" }).waitFor();
 	}
-	console.log("OK · MIDI giữ kết nối khi chuyển qua nhiều bài");
+	const midiPermission = async (state: string) =>
+		page.addInitScript((state) => {
+			const query = navigator.permissions.query.bind(navigator.permissions);
+			navigator.permissions.query = async (d) =>
+				(d.name as string) === "midi"
+					? ({ state } as PermissionStatus)
+					: query(d);
+		}, state);
+	await page.goto("/practice/binh-minh");
+	await button(page, "Kết nối đàn").waitFor();
+	await midiPermission("granted");
+	await page.reload();
+	await page.getByRole("heading", { name: "Yamaha mô phỏng" }).waitFor();
+	await page.evaluate(() => Reflect.get(window, "pressGuide")(60));
+	await page.getByText("Đã nhả phím", { exact: true }).waitFor();
+	await midiPermission("prompt");
+	await page.reload();
+	await page.locator(".score-strip svg").waitFor();
+	await page.waitForTimeout(300);
+	assert.equal(await button(page, "Kết nối đàn").count(), 1);
+	console.log("OK · MIDI giữ kết nối khi chuyển bài và tải lại trang");
 
 	function savedSteps() {
 		const db = new DatabaseSync(env.DATABASE_PATH, { readOnly: true });

@@ -52,7 +52,7 @@ Sau khi đăng nhập, [trang chủ](http://localhost:3100/) đề xuất bài t
 
 ## Thử YDP-105
 
-1. Bật đàn, cắm đầu USB-B vào USB TO HOST, đầu USB-C vào máy. Chọn **Phòng đàn** sau đăng nhập. Chọn **Kết nối đàn** và cấp quyền MIDI. Nếu có nhiều cổng, chọn cổng của đàn.
+1. Bật đàn, cắm đầu USB-B vào USB TO HOST, đầu USB-C vào máy. Chọn **Phòng đàn** sau đăng nhập. Chọn **Kết nối đàn** và cấp quyền MIDI. Nếu có nhiều cổng, chọn cổng của đàn. Các lần sau, kể cả khi tải lại trang, ứng dụng tự nối lại cổng này nếu trình duyệt còn giữ quyền.
 2. Tìm Đô giữa C4, nhấn và nhả 30 lần, thử 5 hợp âm ba phím và 5 lần đạp rồi nhả pedal phải. Xem nốt, lực nhấn, số lượt và trạng thái pedal. Trang chỉ quan sát tín hiệu, hãy nghe loa đàn.
 3. Chọn **Thử micro** nếu muốn. Nói thử, quan sát thanh âm lượng. Dừng thủ công hoặc chờ 10 giây. Tải báo cáo JSON trước khi đổi cổng, rút cáp hay đặt lại. Ghi thêm loại cáp và phiên bản hệ điều hành thực tế.
 4. Rút cáp, cắm lại và kiểm tra mỗi lần bấm chỉ ghi một lượt. Khi không thấy thiết bị, kiểm tra quyền MIDI, cáp dữ liệu và cổng đang chọn.

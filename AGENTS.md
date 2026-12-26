@@ -4,7 +4,7 @@
 
 - Đọc [DESIGN.md](DESIGN.md) trước khi sửa UI. Tái dùng shadcn/ui và token ngữ nghĩa. Đổi chuẩn thì cập nhật thiết kế, theme và kiểm thử cùng lúc.
 - Giữ giao diện tiếng Việt. Không đưa khóa, dữ liệu tài khoản hoặc quyền quản trị vào client. Kiểm tra chủ sở hữu phía server cho trang và API riêng.
-- MIDI và mic chỉ mở sau thao tác người học. Dọn listener và track khi rời trang. Tách kết quả mô phỏng và thiết bị thật.
+- MIDI và mic chỉ mở sau thao tác người học. Riêng MIDI được tự nối lại khi tải trang nếu người học từng kết nối và trình duyệt còn giữ quyền, không tự hiện hộp thoại xin quyền. Dọn listener và track khi rời trang. Tách kết quả mô phỏng và thiết bị thật.
 - Node 24, pnpm install --frozen-lockfile. Chạy pnpm check, pnpm build và pnpm smoke. Kiểm tra UI ở 1366×768, 1024×768 và 768×1024. Ghi giới hạn chưa kiểm chứng khi bàn giao.
 - Local dùng pnpm dev trên localhost:3100, không cần Docker. Chạy pnpm smoke và pnpm test:practice khi dev server đang mở. Chỉ production dùng npm_network và Google OAuth bắt buộc.
 - Dùng chung hình học phím trong `src/lib/music/geometry.ts`. Mỗi lần đổi bộ lập lịch nhịp, chạy `pnpm test:clock` để đo 10 phút bằng Web Audio. Giữ riêng số đo khung hình MIDI và độ lệch khi gõ.

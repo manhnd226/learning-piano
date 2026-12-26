@@ -36,7 +36,7 @@
 ## Bớt thao tác lặp · bổ sung 26/12/2026
 
 - Đồng ý gửi dữ liệu một lần cho mỗi tài khoản trên trình duyệt. Sau đó **Hỏi AI** và **Hướng dẫn cùng Live** bật mic ngay. Rút lại trong tab Chat. Trợ lý nổi chờ người học hỏi, không chào và không tự giới thiệu.
-- MIDI trước đây nằm trong từng trang nên mất khi chuyển bài. Nay giữ ở layout chung. Lưu mục tiêu và nhập nhạc cũng chuyển trang trong ứng dụng. Tải lại trang vẫn cần chọn **Kết nối đàn**.
+- MIDI trước đây nằm trong từng trang nên mất khi chuyển bài. Nay giữ ở layout chung. Lưu mục tiêu và nhập nhạc cũng chuyển trang trong ứng dụng. Khi tải lại trang, ứng dụng tự nối lại cổng đã chọn nếu trình duyệt còn giữ quyền MIDI. Trình duyệt không cho kiểm tra quyền thì vẫn cần chọn **Kết nối đàn**.
 - Đã thử bằng MIDI mô phỏng qua nhiều bài. Chưa xác nhận trên YDP-105.
 
 ## Nghiệm thu thủ công còn lại
