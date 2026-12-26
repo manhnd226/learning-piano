@@ -10,6 +10,7 @@ import {
 } from "../src/lib/learn/progress";
 import { Sequence, Timed, direction, targets } from "../src/lib/learn/trainer";
 import type { InputEvent } from "../src/lib/midi";
+import { key, motions, pose, span, whites } from "../src/lib/learn/hands";
 import { append, records } from "../src/server/learning";
 import { openDatabase } from "../src/server/database";
 import { user } from "../src/server/schema";
@@ -158,4 +159,42 @@ test("distinct devices, retries, history and account isolation in SQLite", () =>
 	} finally {
 		db.$client.close();
 	}
+});
+
+test("Hoạt hình bàn tay nhấn đúng nốt của bài và luôn nằm trong khung nhìn", () => {
+	// Lesson 21 gives each hand its own exercise.
+	const notes = (id: string, hand: string) => {
+		const l = course[Number(id) - 1];
+		const task = id === "21" && hand === "T" ? l.exercises[1] : l.exercises[0];
+		return targets(task)
+			.filter((n) => task.hand !== "TP" || n.hand === hand)
+			.map((n) => n.pitch);
+	};
+	let shown = 0;
+	for (const l of course)
+		for (const m of motions(l.id)) {
+			shown++;
+			const pressed: number[] = [];
+			let held = -1;
+			m.steps.forEach((s, i) => {
+				const finger = s.press.indexOf(1) + 1;
+				const at = finger ? key(m.hand, s, finger) : -1;
+				// A key kept down while the hand travels sounds only once.
+				if (at >= 0 && at !== held) pressed.push(whites[at].pitch);
+				held = at;
+				for (const ms of [0, s.move / 2, s.move]) {
+					const p = pose(m.steps, i, ms);
+					assert.ok(
+						p.base >= m.from && p.base + 5 <= m.from + span,
+						`${l.id} ${m.id} ra ngoài khung`,
+					);
+				}
+				if (s.lift || s.away) assert.equal(finger, 0);
+			});
+			assert.ok(m.from + span <= whites.length);
+			if (m.id === "far")
+				assert.equal(Math.abs(pressed[1] - pressed[0]), 12, l.id);
+			else assert.deepEqual(pressed, notes(l.id, m.hand), `${l.id} ${m.id}`);
+		}
+	assert.equal(shown, 16);
 });

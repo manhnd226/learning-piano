@@ -170,6 +170,27 @@ try {
 	await page.goto("/learn");
 	await synced(page);
 	await capture("catalog");
+	await page.goto("/learn/54");
+	const caption = page.locator(".hand-motion figcaption");
+	await caption.getByText(/Đặt ngón 1 lên Đô/).waitFor();
+	await button(page, "Dừng hình").click();
+	const frozen = await page.locator(".hand-scene").innerHTML();
+	await page.waitForTimeout(400);
+	assert.equal(await page.locator(".hand-scene").innerHTML(), frozen);
+	await button(page, "Xa một quãng tám").click();
+	await button(page, "Dừng hình").click();
+	await button(page, "Động tác trước").click();
+	await caption.getByText("Ngón 1 nhấn Đô.").waitFor();
+	await button(page, "Động tác trước").click();
+	await caption.getByText(/Hạ tay, chạm ngón 1/).waitFor();
+	await capture("hands");
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await page.goto("/learn/09");
+	await button(page, "Xem động tác").waitFor();
+	await caption.getByText(/Đặt ngón 1 lên Đô/).waitFor();
+	await page.waitForTimeout(400);
+	assert.equal(await button(page, "Dừng hình").count(), 0);
+	await page.emulateMedia({ reducedMotion: "no-preference" });
 	await page.goto("/learn/07");
 	await synced(page);
 	await capture("middle-c");
@@ -206,6 +227,8 @@ try {
 		hasTouch: true,
 	});
 	await login(second);
+	await second.goto("/learn/70");
+	await second.getByText(/xuống dưới lòng bàn tay sang Fa/).waitFor();
 	await second.goto("/learn/07");
 	await synced(second);
 	await second.getByText(/Tự tìm Đô giữa và nhả/).waitFor();

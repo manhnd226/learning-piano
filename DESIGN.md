@@ -12,6 +12,9 @@ colors:
   right: "#FBBF24"
   success: "#8EDAC2"
   destructive: "#FF9D91"
+  skin: "#E8B38D"
+  skin-line: "#A9694A"
+  nail: "#FBE3D8"
 typography:
   headline:
     fontFamily: Lora
@@ -51,6 +54,8 @@ Khuông SVG trên nền background dùng vạch primary. Nốt rơi canh theo h�
 Trang chủ ưu tiên bài đang học và giải thích lý do đề xuất. Hiển thị số bài đã hoàn thành kèm Progress của shadcn. Dùng Accordion cho từng chương, lỗi thường gặp và lịch sử. Mỗi bài có bốn bước rõ ràng, đánh dấu bước hiện tại bằng chữ và viền primary, bước đã qua bằng dấu kiểm và success.
 
 Phần giải thích có hình minh họa cạnh ví dụ, chuyển hình lên trên ở màn hình dọc. Đặt điều khiển và phản hồi sát bàn phím. Khi tự tìm nốt, bỏ chấm chỉ phím và nhãn quãng tám. Phân biệt tự đánh giá, mô phỏng và MIDI bằng chữ. Luôn hiển thị trạng thái đồng bộ.
+
+Bài về đặt ngón, luồn ngón và dời tay dùng bàn tay động nhìn từ trên xuống. Bàn tay dùng skin, skin-line và nail. Cổ tay áo và vùng tay sắp đến dùng right cho tay phải, left cho tay trái. Phím đang nhấn dùng primary. Ngón cái dưới lòng bàn tay vẽ bằng nét đứt. Luôn kèm câu mô tả động tác, nút dừng và nút xem từng động tác. Không tự chạy khi thiết bị yêu cầu giảm chuyển động.
 
 Nút Hướng dẫn dùng Button viền, mở Sheet từ dưới để bàn phím nằm trong tầm nhìn. Progress đi cùng số bước bằng chữ. Trong lượt thử 05–06, chấm màu primary chỉ cả cụm rồi từng phím. Ghi rõ tay, hướng đi và trạng thái không tính điểm. Đóng bảng phải dừng giọng đọc và trả lại bài đang học. Khi đang chơi hoặc phát mẫu, dừng trước khi mở hướng dẫn.
 

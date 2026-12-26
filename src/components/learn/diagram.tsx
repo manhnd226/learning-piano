@@ -2,17 +2,19 @@ import { Notation } from "./notation";
 import { center } from "@/lib/music/geometry";
 import type { Lesson } from "@/lib/learn/course";
 import { note } from "@/lib/midi";
+import { motions } from "@/lib/learn/hands";
+import { HandMotion } from "./hands";
 export function Diagram({ lesson: l }: { lesson: Lesson }) {
 	const id = Number(l.id);
-	if (id > 24)
+	const hands = motions(l.id);
+	if (hands.length)
 		return (
-			<figure className="diagram">
-				<Notation task={l.exercises[0]} />
-				<figcaption>
-					Đọc từ trái sang phải · Các nốt thẳng hàng đánh cùng lúc
-				</figcaption>
-			</figure>
+			<div className="hand-lesson grid min-w-0 gap-3">
+				<HandMotion key={l.id} motions={hands} />
+				{id > 24 && <Score lesson={l} />}
+			</div>
 		);
+	if (id > 24) return <Score lesson={l} />;
 	const caption =
 		id === 1
 			? "USB-B vào đàn · USB-C vào máy"
@@ -142,6 +144,16 @@ export function Diagram({ lesson: l }: { lesson: Lesson }) {
 							.join(" · ")}
 					</span>
 				)}
+			</figcaption>
+		</figure>
+	);
+}
+function Score({ lesson: l }: { lesson: Lesson }) {
+	return (
+		<figure className="diagram">
+			<Notation task={l.exercises[0]} />
+			<figcaption>
+				Đọc từ trái sang phải · Các nốt thẳng hàng đánh cùng lúc
 			</figcaption>
 		</figure>
 	);

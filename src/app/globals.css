@@ -10,6 +10,9 @@
 	--color-right: #fbbf24;
 	--color-success: #8edac2;
 	--color-destructive: #ff9d91;
+	--color-skin: #e8b38d;
+	--color-skin-line: #a9694a;
+	--color-nail: #fbe3d8;
 	--font-sans: "Be Vietnam Pro", sans-serif;
 	--font-serif: "Lora Variable", serif;
 	--radius-md: 12px;
@@ -767,6 +770,20 @@ progress {
 	margin-top: 6px;
 	color: var(--color-foreground);
 }
+.diagram.hand-motion {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 12px;
+}
+.hand-motion figcaption {
+	min-height: 3.3em;
+}
+.hand-scene {
+	display: block;
+	width: 100%;
+	max-width: 440px;
+	margin-inline: auto;
+}
 .lesson-nav {
 	margin: 6px 0;
 }
@@ -836,8 +853,11 @@ progress {
 		grid-template-columns: 1fr;
 		gap: 20px;
 	}
-	.diagram {
+	.hand-lesson,
+	.chapter-card > .diagram {
 		grid-row: 1;
+	}
+	.diagram {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
 		align-items: center;

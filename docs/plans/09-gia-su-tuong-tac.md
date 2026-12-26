@@ -39,8 +39,15 @@
 - MIDI trước đây nằm trong từng trang nên mất khi chuyển bài. Nay giữ ở layout chung. Lưu mục tiêu và nhập nhạc cũng chuyển trang trong ứng dụng. Khi tải lại trang, ứng dụng tự nối lại cổng đã chọn nếu trình duyệt còn giữ quyền MIDI. Trình duyệt không cho kiểm tra quyền thì vẫn cần chọn **Kết nối đàn**.
 - Đã thử bằng MIDI mô phỏng qua nhiều bài. Chưa xác nhận trên YDP-105.
 
+## Bàn tay động · bổ sung 26/12/2026
+
+- Phần Tìm hiểu và Xem lại ví dụ của bài 09, 10, 21, 53–56 và 69–72 có hoạt hình bàn tay. Dữ liệu động tác nằm trong `src/lib/learn/hands.ts`, hình vẽ trong `src/components/learn/hands.tsx`. Không đổi nốt, mã hoặc phiên bản giáo trình.
+- Kiểm thử đối chiếu nốt mà bàn tay nhấn với bài tập, trừ bài 53 và 54 có thêm ví dụ dời một quãng tám. Số ngón do ứng dụng soạn, chưa được giáo viên piano duyệt.
+- Chưa có góc nhìn ngang cho độ cong ngón và cổ tay. Phòng luyện chưa báo trước lúc dời tay vì thư viện còn thiếu số ngón.
+
 ## Nghiệm thu thủ công còn lại
 
 1. Trên thiết bị thật, nhấn và nhả đúng cụm bài 05 và 06, thử đổi cổng hoặc rút cáp khi nghe mẫu. Đóng bảng và xác nhận bài chính không bị nhảy bước.
 2. Thử một hợp âm thật và pedal. Đối chiếu lời hướng dẫn, vị trí phím và âm loa. Xác nhận không kẹt tiếng khi đổi tab.
-3. Sau khi kiểm tra hạn mức Gemini, thử hội thoại tiếng Việt, để Gemini chỉ phím và phát mẫu, bỏ qua một đề nghị, đồng ý một đề nghị khác và tắt mic. Ngắt mạng rồi tiếp tục tập tại máy. Không dùng kết quả mô phỏng thay bằng chứng thiết bị thật.
+3. Nhờ giáo viên piano xem 11 bài có bàn tay động, nhất là động tác luồn và vắt ngón ở bài 69–72.
+4. Sau khi kiểm tra hạn mức Gemini, thử hội thoại tiếng Việt, để Gemini chỉ phím và phát mẫu, bỏ qua một đề nghị, đồng ý một đề nghị khác và tắt mic. Ngắt mạng rồi tiếp tục tập tại máy. Không dùng kết quả mô phỏng thay bằng chứng thiết bị thật.
