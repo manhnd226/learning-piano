@@ -1,10 +1,14 @@
 import { ppq, score as original, type Target } from "./score";
 export const modes = {
 	wait: "Chờ đúng nốt",
+	flow: "Chờ nốt theo nhịp",
 	listen: "Nghe mẫu",
 	tempo: "Theo nhịp",
 	stage: "Biểu diễn",
 };
+// Both modes stop for the learner and never score timing.
+export const patient = (mode: keyof typeof modes) =>
+	mode === "wait" || mode === "flow";
 export const hands = { both: "Hai tay", P: "Tay phải", T: "Tay trái" };
 export const names = { vi: "Đô – Rê – Mi", abc: "C – D – E", none: "Ẩn tên" };
 export type Settings = {
@@ -65,6 +69,7 @@ export function section(s: Settings, score = original) {
 export class Transport {
 	private anchor = 0;
 	private position: number;
+	private limit = Infinity;
 	running = false;
 	constructor(
 		start: number,
@@ -74,7 +79,16 @@ export class Transport {
 		this.position = score.milliseconds(start);
 	}
 	time(now: number) {
-		return this.position + (this.running ? (now - this.anchor) * this.rate : 0);
+		return Math.min(
+			this.limit,
+			this.position + (this.running ? (now - this.anchor) * this.rate : 0),
+		);
+	}
+	// Run up to this point, then stand still until the limit moves.
+	until(now: number, limit: number) {
+		this.position = this.time(now);
+		this.anchor = now;
+		this.limit = limit;
 	}
 	start(now: number) {
 		this.anchor = now;
@@ -140,6 +154,14 @@ export class Judge {
 		return this.pending
 			.filter((t) => t.note.tick === this.next)
 			.map((t) => t.note);
+	}
+	early(pitch: number, time: number, rate: number) {
+		return this.pending.some(
+			(t) =>
+				t.note.tick === this.next &&
+				t.note.pitch === pitch &&
+				time < t.time - t.window(rate),
+		);
 	}
 	private error(bar: number) {
 		this.errors.set(bar, (this.errors.get(bar) ?? 0) + 1);
@@ -232,7 +254,7 @@ export class Round {
 		this.segment = section(settings, score);
 		this.judge = new Judge(
 			this.segment.targets,
-			settings.mode === "wait",
+			patient(settings.mode),
 			score,
 		);
 		const lead = settings.mode === "tempo" || settings.mode === "stage" ? 2 : 0;
@@ -241,11 +263,26 @@ export class Round {
 			settings.bpm / Math.round(score.measures[0].bpm),
 			score,
 		);
+		this.advance(0);
 	}
 	get waiting() {
 		return this.settings.mode === "wait";
 	}
+	get flowing() {
+		return this.settings.mode === "flow";
+	}
+	private get gate() {
+		const next = this.judge.next;
+		return next === undefined ? Infinity : this.score.milliseconds(next);
+	}
+	advance(now: number) {
+		if (this.flowing) this.clock.until(now, this.gate);
+	}
+	holding(now: number) {
+		return this.flowing && this.clock.time(now) >= this.gate;
+	}
 	tick(now: number) {
+		if (this.holding(now)) return this.judge.next ?? this.segment.end;
 		return this.waiting
 			? (this.judge.next ?? this.segment.end)
 			: Math.min(this.segment.end, this.score.position(this.clock.time(now)));

@@ -90,7 +90,7 @@ Làm theo [hướng dẫn triển khai, cập nhật và phục hồi](docs/van-
 ## Tập bài Bình minh
 
 1. Sau khi đăng nhập, mở **Luyện tập** hoặc [phòng luyện](http://localhost:3100/practice/binh-minh). Chọn **Kết nối đàn** nếu dùng USB. Nếu chưa có đàn, chạm phím trên màn hình và bật **Tiếng web**. Trên YDP-105, tắt tiếng web khi đã nghe loa đàn.
-2. Chọn **Nghe mẫu** để nghe cả hai tay. Chọn **Chờ đúng nốt** và **Tay phải** để tập theo từng nhóm. Chữ P chỉ tay phải, T chỉ tay trái. Số sau chữ là ngón gợi ý, từ ngón cái số 1 đến ngón út số 5.
+2. Chọn **Nghe mẫu** để nghe cả hai tay. Chọn **Chờ đúng nốt** và **Tay phải** để tập theo từng nhóm. Chọn **Chờ nốt theo nhịp** để quen nốt dài, nốt ngắn: vạch chạy theo BPM, dừng ở từng nốt và chạy tiếp khi bạn nhấn đúng. Chữ P chỉ tay phải, T chỉ tay trái. Số sau chữ là ngón gợi ý, từ ngón cái số 1 đến ngón út số 5.
 3. Trong **Tùy chỉnh**, chọn ô đầu A và ô cuối B. Chọn cùng một ô để tập riêng. Khi lặp, ứng dụng tính từng lượt độc lập. Mở bảng sẽ tạm dừng. Đổi đoạn, tay, phần đệm hoặc chế độ sẽ bắt đầu lượt mới.
 4. Chọn **Theo nhịp** ở 40 BPM rồi tăng dần đến 80 BPM. Chờ hai tiếng đếm trước khi vào bài. Chọn **Biểu diễn** khi muốn tự đọc khuông. Xem kết quả dưới bàn phím và chọn ô có nhiều lỗi nhất để tập lại.
 5. Lựa chọn hiển thị được giữ trên trình duyệt. SQLite lưu thông số và kết quả từng lượt đã chấm. Khi mất mạng, giữ dữ liệu trình duyệt và mở lại phòng bằng đúng tài khoản để đồng bộ.

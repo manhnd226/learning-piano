@@ -44,7 +44,7 @@ Canvas dùng màu foreground cho phím trắng, background và card cho phím đ
 
 Đặt phát và tạm dừng cùng hàng với lựa chọn chế độ và tay. Dùng Sheet của shadcn cho đoạn A–B, lặp và các lớp gợi ý. Khi mở bảng, tạm dừng để người học có thời gian đọc. Trên màn hình hẹp, tách hai Select xuống hàng thứ hai.
 
-Khuông SVG trên nền background dùng vạch primary. Nốt rơi canh theo hình học phím, ghi T trên nền left và P trên nền right với chữ background. Thời lượng quyết định chiều dài thanh. Giữ tên nốt đích bằng chữ trong Chờ đúng nốt. Biểu diễn ẩn vạch, nốt rơi và phản hồi tức thời.
+Khuông SVG trên nền background dùng vạch primary. Nốt rơi canh theo hình học phím, ghi T trên nền left và P trên nền right với chữ background. Thời lượng quyết định chiều dài thanh. Giữ tên nốt đích bằng chữ trong Chờ đúng nốt và Chờ nốt theo nhịp. Biểu diễn ẩn vạch, nốt rơi và phản hồi tức thời.
 
 ## Giáo trình
 

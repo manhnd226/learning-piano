@@ -65,6 +65,42 @@ test("reverse-order chord in wait mode, repeated A–B and independent accompani
 		assert.equal(r.judge.summary().timing, null);
 	}
 });
+test("flow mode runs in time, stops at a missing note and continues from it", () => {
+	const settings = { ...defaults, mode: "flow" as const, b: 1 };
+	const r = new Round(settings);
+	r.clock.start(1000);
+	assert.equal(r.tick(9000), 0);
+	r.judge.down(60, 0, 1, 1);
+	r.advance(9000);
+	assert.equal(r.tick(9375), ppq / 2);
+	assert.equal(r.judge.early(62, r.clock.time(9375), 1), true);
+	assert.equal(r.judge.early(62, r.clock.time(9650), 1), false);
+	assert.equal(r.holding(9700), false);
+	assert.equal(r.holding(9750), true);
+	assert.equal(r.tick(20000), ppq);
+	r.clock.pause(20000);
+	r.clock.start(30000);
+	assert.equal(r.tick(31000), ppq);
+	r.judge.down(62, 0, 1, 1);
+	r.advance(31000);
+	assert.equal(r.tick(31375), 1.5 * ppq);
+	r.judge.down(64, 0, 1, 1);
+	r.advance(31750);
+	assert.equal(r.tick(33250), 4 * ppq);
+	const result = r.judge.summary();
+	assert.equal(result.accuracy, 100);
+	assert.equal(result.timing, null);
+	assert.ok(
+		attempt.safeParse({
+			settings,
+			result,
+			source: "touch",
+			clientId: crypto.randomUUID(),
+			version: 1,
+			arrangement: "binh-minh",
+		}).success,
+	);
+});
 test("pause and resume, 50 to 100 percent preserves position", () => {
 	const t = new Transport(0, 0.5);
 	t.start(100);

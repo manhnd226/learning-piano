@@ -60,15 +60,25 @@ export class Player {
 		if (
 			event.kind !== "down" ||
 			(!r.waiting &&
+				!r.flowing &&
 				time < this.score.milliseconds(r.segment.start) - 150 * rate)
 		)
 			return;
+		if (
+			r.flowing &&
+			!r.holding(now) &&
+			r.judge.early(event.key, time, rate)
+		) {
+			this.feedback("Hơi sớm · Nhấn lại khi vạch tới nốt", tick);
+			return;
+		}
 		const delta = r.judge.down(event.key, time, rate, r.bar(tick));
+		r.advance(now);
 		if (r.settings.mode !== "stage") {
 			const hint =
 				delta === null
 					? "Chưa đúng · Thử lại"
-					: r.waiting || Math.abs(delta) < 35
+					: r.waiting || r.flowing || Math.abs(delta) < 35
 						? "Đúng nốt"
 						: (delta < 0 ? "Sớm " : "Muộn ") +
 							Math.round(Math.abs(delta)) +
@@ -123,6 +133,8 @@ export class Player {
 		const horizon = this.score.position(time + (r.waiting ? 0 : 110 * rate));
 		for (const n of r.segment.audio) {
 			if (n.tick > horizon + 0.0001) break;
+			// The accompaniment enters together with the learner's note.
+			if (r.flowing && n.tick >= (r.judge.next ?? Infinity)) break;
 			if (this.voices.has(n.id)) {
 				// Waiting can skip forward after a chord. Cut the previous accompaniment
 				// at its score boundary even when the learner plays ahead of the sample.

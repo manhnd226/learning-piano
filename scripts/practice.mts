@@ -147,6 +147,35 @@ try {
 	assert.equal(saved.length, 1);
 	assert.equal(saved[0].source, "midi");
 	assert.equal(saved[0].result.accuracy, 100);
+	await choose("Chế độ luyện", "Chờ nốt theo nhịp");
+	const bar = () =>
+		page
+			.locator(".playhead")
+			.evaluate((e) => e.getBoundingClientRect().left);
+	await button("Bắt đầu").click();
+	const first = await bar();
+	await page.waitForTimeout(300);
+	assert.equal(await bar(), first);
+	await press(60);
+	await page.waitForTimeout(250);
+	const moving = await bar();
+	assert.ok(moving > first && moving < second, "Vạch phải chạy, không nhảy");
+	await press(62);
+	await page.getByText(/Hơi sớm/).waitFor();
+	await page.waitForTimeout(900);
+	const held = await bar();
+	assert.ok(Math.abs(held - second) < 1, "Vạch phải dừng tại nốt kế tiếp");
+	await page.waitForTimeout(300);
+	assert.equal(await bar(), held);
+	await page.screenshot({
+		path: `test-results/${touch ? "webkit-" : ""}practice-flow.png`,
+	});
+	await press(62);
+	await page.waitForTimeout(1000);
+	await press(64);
+	await page.getByText(/100% chính xác/).waitFor();
+	await page.getByText("Đã lưu").waitFor();
+	assert.equal(saved.length, 2);
 	await choose("Chế độ luyện", "Nghe mẫu");
 	const line = page.locator(".playhead");
 	const left = () => line.evaluate((e) => e.getBoundingClientRect().left);
@@ -205,7 +234,7 @@ try {
 		gaps[Math.floor(gaps.length * 0.95)].toFixed(1),
 	);
 	await button("Chơi lại").waitFor();
-	assert.equal(saved.length, 1);
+	assert.equal(saved.length, 2);
 	for (const mode of ["Theo nhịp", "Biểu diễn"]) {
 		await choose("Chế độ luyện", mode);
 		await button("Bắt đầu").click();
@@ -237,7 +266,7 @@ try {
 	await page.getByText(/Lặp 1–1/).waitFor();
 	assert.deepEqual(errors, []);
 	console.log(
-		"OK · bốn chế độ, bố cục, MIDI mô phỏng, mất kết nối, đồng bộ và lặp",
+		"OK · năm chế độ, bố cục, MIDI mô phỏng, mất kết nối, đồng bộ và lặp",
 	);
 } finally {
 	await browser.close();

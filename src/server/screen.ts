@@ -47,7 +47,7 @@ const pages: Record<string, string> = {
 		"Phòng đàn. Kết nối đàn qua USB rồi bấm Kết nối đàn, hoặc chạm phím trên màn hình. Bật Tiếng web nếu muốn nghe bằng loa máy.",
 };
 const practiceHelp =
-	"Phòng luyện. Bấm Bắt đầu để chơi. Chế độ luyện gồm Nghe mẫu, Chờ đúng nốt, Theo nhịp, Biểu diễn. Trong Tùy chỉnh có đoạn A–B, lặp, khuông nhạc, nốt rơi và số ngón. T là tay trái, P là tay phải.";
+	"Phòng luyện. Bấm Bắt đầu để chơi. Chế độ luyện gồm Nghe mẫu, Chờ đúng nốt, Chờ nốt theo nhịp (vạch chạy theo nhịp và dừng ở nốt chưa bấm), Theo nhịp, Biểu diễn. Trong Tùy chỉnh có đoạn A–B, lặp, khuông nhạc, nốt rơi và số ngón. T là tay trái, P là tay phải.";
 
 const spell = (n: Target) =>
 	n.spelling

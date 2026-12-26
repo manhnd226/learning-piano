@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { hands, modes, names, section } from "./engine";
+import { hands, modes, names, patient, section } from "./engine";
 import { available } from "../library/model";
 import { score as original } from "./score";
 const bar = z.int().min(1).max(256);
@@ -66,13 +66,13 @@ export function attemptFor(score = original, id = "binh-minh", version = 1) {
 			return (
 				n === r.hits + r.misses &&
 				(r.coordination == null ||
-					(s.hand === "both" && s.mode !== "wait" && r.hits >= 2)) &&
+					(s.hand === "both" && !patient(s.mode) && r.hits >= 2)) &&
 				r.accuracy ===
 					(n ? Math.round((100 * r.hits) / (n + r.extras)) : null) &&
 				r.early + r.late <= r.hits &&
 				(r.hits > 0 || r.release === null) &&
-				(s.mode === "wait" || r.hits > 0 === (r.timing !== null)) &&
-				(s.mode !== "wait" ||
+				(patient(s.mode) || r.hits > 0 === (r.timing !== null)) &&
+				(!patient(s.mode) ||
 					(!r.misses &&
 						!r.early &&
 						!r.late &&

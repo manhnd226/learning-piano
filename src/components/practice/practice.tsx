@@ -33,6 +33,7 @@ import {
 	modes,
 	names,
 	hands,
+	patient,
 	Round,
 	type Settings,
 } from "@/lib/practice/engine";
@@ -44,6 +45,7 @@ import { useReportPosition, useReportScreen } from "@/components/tutor/screen";
 import { Choice } from "@/components/ui/choice";
 const tips = {
 	wait: "Nhấn các nốt ở sát phím. Khi có nhiều nốt cùng lúc, hãy chơi đủ nhóm để đi tiếp.",
+	flow: "Vạch chạy theo nhịp và dừng ở từng nốt chờ bạn. Nhấn đúng để vạch chạy tiếp, giữ phím đến hết thanh.",
 	listen:
 		"Nghe trọn hai tay và theo dõi từng ô nhịp. Chế độ này không tính điểm.",
 	tempo:
@@ -109,7 +111,7 @@ export function Practice({
 		from: s.a,
 		to: s.b,
 		bar,
-		busy: playing && s.mode !== "wait",
+		busy: playing && !patient(s.mode),
 	});
 	const at = useRef(0);
 	const wrong = useRef<number>(undefined);
@@ -121,7 +123,7 @@ export function Practice({
 				Math.round(round ? at.current : score.measures[s.a - 1].start),
 			),
 			hand: s.hand,
-			wanted: round?.waiting ? round.judge.group.map((n) => n.pitch) : undefined,
+			wanted: round && patient(s.mode) ? round.judge.group.map((n) => n.pitch) : undefined,
 			wrong: wrong.current,
 			keys: piano.state.held,
 			said: message || undefined,
@@ -280,7 +282,7 @@ export function Practice({
 				at.current = tick;
 				const current = p.round;
 				mark(current.bar(tick));
-				if (current.waiting)
+				if (patient(current.settings.mode))
 					suggest(
 						current.judge.group
 							.map(
@@ -445,7 +447,7 @@ export function Practice({
 					Ô {bar} / {s.b} · {s.loop ? "Lặp " : ""}
 					{s.a}–{s.b}{" "}
 					<span className="text-primary" aria-live="polite">
-						{s.mode === "wait" && s.names !== "none" && state !== "done"
+						{patient(s.mode) && s.names !== "none" && state !== "done"
 							? hint
 							: ""}{" "}
 						{s.mode === "stage" && playing ? "" : message}
@@ -554,6 +556,10 @@ export function Practice({
 							Chơi nốt sát vạch dưới. Số sau chữ P hoặc T chỉ ngón tay, từ 1 ở
 							ngón cái đến 5 ở ngón út. Thanh càng dài thì giữ phím càng lâu.
 							Chơi các nốt thẳng hàng cùng lúc.
+						</li>
+						<li>
+							Chọn Chờ nốt theo nhịp để quen nốt dài, nốt ngắn. Vạch chạy đều
+							rồi dừng tại nốt kế tiếp cho đến khi bạn nhấn đúng.
 						</li>
 						<li>
 							Thử riêng tay trái, đặt ngón út lên C3. Khi đã quen, chọn Hai tay
