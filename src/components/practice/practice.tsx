@@ -1,4 +1,6 @@
 "use client";
+import Link from "next/link";
+import { Control } from "@/components/tutor/control";
 import { useEffect, useRef, useState, useMemo } from "react";
 import {
 	Play,
@@ -49,6 +51,7 @@ const tips = {
 		"Sau hai tiếng đếm, chơi từ đầu đến cuối đoạn. Xem kết quả khi hoàn thành.",
 };
 export function Practice({
+	liveDisabled,
 	piece,
 	updated,
 	resume,
@@ -57,6 +60,7 @@ export function Practice({
 	partition,
 	device,
 }: {
+	liveDisabled: string;
 	piece?: Piece;
 	resume?: Settings;
 	updated?: number;
@@ -484,6 +488,18 @@ export function Practice({
 					)}
 				</div>
 			)}
+			<div className="flex flex-wrap items-center gap-4">
+				<Link href="/tutor" className="lesson-link">
+					Kế hoạch hôm nay
+				</Link>
+				<Control
+					disabled={liveDisabled}
+					partition={partition}
+					limits={{ bars: score.measures.length, max, hands: allowed }}
+					pause={() => onPause.current?.()}
+					apply={(patch) => change(patch, true)}
+				/>
+			</div>
 			{id === "binh-minh" ? (
 				<details className="text-sm leading-6">
 					<summary className="cursor-pointer py-3 text-primary">

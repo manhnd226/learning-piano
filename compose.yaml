@@ -4,6 +4,10 @@ services:
     restart: unless-stopped
     environment:
       APP_ENV: production
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_FREE_CONFIRMED: "${GEMINI_FREE_CONFIRMED:-false}"
+      GEMINI_CHAT_MODEL: ${GEMINI_CHAT_MODEL:-}
+      GEMINI_LIVE_MODEL: ${GEMINI_LIVE_MODEL:-}
       COURSE_RELEASE: ${COURSE_RELEASE:-2}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?required}
       BETTER_AUTH_URL: ${BETTER_AUTH_URL:?required}

@@ -1,3 +1,4 @@
+import { testTutor } from "./tutor.mts";
 import { testLibrary } from "./library.mts";
 import { chromium, webkit, type Page } from "playwright";
 import { randomUUID } from "node:crypto";
@@ -15,6 +16,10 @@ const email = "learner@localhost.test",
 const env = {
 	...process.env,
 	PWD: cwd,
+	GEMINI_API_KEY: "test-only-fake-key",
+	GEMINI_CHAT_MODEL: "gemini-test-chat",
+	GEMINI_LIVE_MODEL: "gemini-test-live",
+	GEMINI_FREE_CONFIRMED: "true",
 	APP_ENV: "test",
 	DATABASE_PATH: join(cwd, "test.db"),
 	BETTER_AUTH_URL: baseURL,
@@ -52,7 +57,14 @@ try {
 	execFileSync("pnpm", ["seed"], { cwd, env });
 	server = spawn(
 		"node",
-		["node_modules/next/dist/bin/next", "dev", "-H", "127.0.0.1", "-p", "3199"],
+		[
+			realpathSync(join(cwd, "node_modules/next/dist/bin/next")),
+			"dev",
+			"-H",
+			"127.0.0.1",
+			"-p",
+			"3199",
+		],
 		{ cwd, env, stdio: "inherit", detached: true },
 	);
 	for (let n = 0; n < 24; n++) {
@@ -87,6 +99,7 @@ try {
 		(await page.request.get("/api/arrangements/test?original=1")).status(),
 		401,
 	);
+	assert.equal((await page.request.get("/api/tutor/plan")).status(), 401);
 	await login(page);
 	const button = (p: Page, name: string) =>
 		p.getByRole("button", { name, exact: true });
@@ -116,6 +129,7 @@ try {
 	};
 	mkdirSync("test-results", { recursive: true });
 	await capture("today");
+	await testTutor(page, capture);
 	await testLibrary(page, capture);
 	await page.getByRole("link", { name: "Bắt đầu học" }).click();
 	await button(page, "Vào bài tập").click();

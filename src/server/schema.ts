@@ -188,3 +188,28 @@ export const librarySettings = sqliteTable(
 	},
 	(t) => [uniqueIndex("owner_piece").on(t.owner, t.piece)],
 );
+
+export const dailyPlans = sqliteTable(
+	"daily_plans",
+	{
+		userId: text("user_id")
+			.notNull()
+			.references(() => user.id),
+		day: text("day").notNull(),
+		payload: text("payload").notNull(),
+	},
+	(t) => [uniqueIndex("plan_day").on(t.userId, t.day)],
+);
+export const aiUsage = sqliteTable(
+	"ai_usage",
+	{
+		id: integer("id").primaryKey(),
+		userId: text("user_id")
+			.notNull()
+			.references(() => user.id),
+		kind: text("kind").notNull(),
+		model: text("model").notNull(),
+		at: integer("at").notNull(),
+	},
+	(t) => [index("usage_window").on(t.userId, t.kind, t.at)],
+);

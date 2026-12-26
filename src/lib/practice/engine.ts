@@ -104,6 +104,9 @@ export class Judge {
 	private errors = new Map<number, number>();
 	private deviations: number[] = [];
 	private lengths: number[] = [];
+	// Compare the first correct attack of each written part at a shared onset.
+	private onsets = new Map<number, { P?: number; T?: number }>();
+	private spreads: number[] = [];
 	hits = 0;
 	extras = 0;
 	constructor(
@@ -171,6 +174,16 @@ export class Judge {
 		const delta = (time - candidate.time) / rate;
 		if (!this.wait) {
 			this.deviations.push(delta);
+			const { hand, tick } = candidate.note;
+			if (hand !== "?") {
+				const pair = this.onsets.get(tick) ?? {};
+				if (pair[hand] === undefined) {
+					pair[hand] = delta;
+					if (pair.P !== undefined && pair.T !== undefined)
+						this.spreads.push(pair.P - pair.T);
+					this.onsets.set(tick, pair);
+				}
+			}
 			this.held.set(pitch, { note: candidate.note, down: time });
 		}
 		return delta;
@@ -203,6 +216,7 @@ export class Judge {
 			late: this.deviations.filter((d) => d > 0).length,
 			timing: median(this.deviations),
 			release: median(this.lengths),
+			...(this.spreads.length ? { coordination: median(this.spreads) } : {}),
 			worst,
 		};
 	}

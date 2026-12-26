@@ -998,3 +998,134 @@ progress {
 		gap: 5px;
 	}
 }
+
+.tutor-progress {
+	display: grid;
+	gap: 10px;
+	color: var(--color-muted);
+	font-size: 14px;
+	min-width: 220px;
+}
+.tutor-grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1.6fr) minmax(335px, 1fr);
+	gap: 32px;
+	margin-block: 30px;
+}
+.tutor-selects {
+	display: grid;
+	grid-template-columns: 140px minmax(0, 1fr);
+	gap: 16px;
+	font-size: 14px;
+	margin-bottom: 12px;
+}
+.tutor .tutor-selects > div {
+	min-width: 0;
+	display: grid;
+	gap: 8px;
+}
+.tutor .tutor-selects button {
+	width: 100%;
+	min-width: 0;
+}
+.itinerary li {
+	display: grid;
+	grid-template-columns: 36px minmax(0, 1fr);
+	padding: 24px 16px;
+	gap: 12px;
+	border-bottom: 1px solid var(--color-border);
+	overflow-wrap: anywhere;
+}
+.tutor .itinerary [aria-current] {
+	border: 1px solid var(--color-border);
+	border-radius: 18px;
+	background:
+		linear-gradient(
+			125deg,
+			color-mix(in srgb, var(--color-primary) 10%, transparent),
+			transparent 75%
+		),
+		var(--color-card);
+}
+.itinerary .number {
+	color: var(--color-primary);
+	font-family: var(--font-serif);
+	font-size: 20px;
+}
+.tutor .itinerary h2 {
+	margin-block: 5px;
+}
+.tutor .eyebrow {
+	font-size: 12px;
+}
+.itinerary p:not(.eyebrow),
+.mentor {
+	color: var(--color-muted);
+	font-size: 14px;
+	line-height: 1.75;
+}
+.mentor {
+	border-radius: 18px;
+	padding: 22px;
+	background: var(--color-card);
+	border: 1px solid var(--color-border);
+	overflow-wrap: anywhere;
+}
+.tutor .mentor h2,
+.mentor dd {
+	color: var(--color-foreground);
+}
+.tutor .mentor h2 {
+	margin-bottom: 16px;
+}
+.mentor [data-slot="tabs-list"] {
+	background: var(--color-background);
+	width: 100%;
+}
+.mentor .eyebrow,
+.mentor .lesson-link,
+.mentor dl {
+	margin-top: 14px;
+}
+.mentor dl {
+	margin-bottom: 14px;
+}
+.mentor dl .row {
+	padding-block: 6px;
+	border-bottom: 1px solid var(--color-border);
+}
+.tutor .tutor-jump {
+	display: none;
+}
+@media (max-width: 930px) {
+	.tutor .tutor-jump {
+		display: inline-flex;
+	}
+	.tutor-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.tutor-progress {
+		margin-top: 12px;
+	}
+	.tutor-grid aside {
+		scroll-margin-top: 20px;
+	}
+	.mentor {
+		padding: 16px;
+	}
+}
+@media (max-width: 550px) {
+	.tutor-selects {
+		grid-template-columns: 1fr;
+	}
+	.itinerary li {
+		padding-inline: 10px;
+		grid-template-columns: 24px minmax(0, 1fr);
+	}
+	.tutor-grid {
+		gap: 18px;
+	}
+	.school nav {
+		flex-wrap: wrap;
+	}
+}

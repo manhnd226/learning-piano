@@ -33,12 +33,14 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 
 export function Setup({
+	liveDisabled,
 	piece,
 	updated,
 	resume,
 	initial = "setup",
 	partition,
 }: {
+	liveDisabled: string;
 	piece?: Piece;
 	resume?: Settings;
 	updated?: number;
@@ -313,6 +315,7 @@ export function Setup({
 					{practice ? (
 						<TabsContent value="practice">
 							<Practice
+								liveDisabled={liveDisabled}
 								piece={piece}
 								resume={resume}
 								updated={updated}

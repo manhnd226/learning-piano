@@ -1,3 +1,4 @@
+import { availability } from "@/server/gemini";
 import { scope } from "@/server/practice";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/server/auth";
@@ -6,5 +7,7 @@ export const dynamic = "force-dynamic";
 export default async function Page() {
 	const user = await currentUser();
 	if (!user) redirect("/login");
-	return <Setup partition={scope(user.id)} />;
+	return (
+		<Setup liveDisabled={availability().live} partition={scope(user.id)} />
+	);
 }

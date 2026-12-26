@@ -1,6 +1,6 @@
 # Learning Piano
 
-Đọc [kế hoạch](docs/plans/README.md) và [Phase 05](docs/plans/05-thu-vien.md) trước khi sửa. Xem [kiến trúc](docs/plans/kien-truc.md) khi đổi hợp đồng. Cập nhật liên kết phase khi bàn giao.
+Đọc [kế hoạch](docs/plans/README.md) và [Phase 06](docs/plans/06-gia-su.md) trước khi sửa. Xem [kiến trúc](docs/plans/kien-truc.md) khi đổi hợp đồng. Cập nhật liên kết phase khi bàn giao.
 
 - Đọc [DESIGN.md](DESIGN.md) trước khi sửa UI. Tái dùng shadcn/ui và token ngữ nghĩa. Đổi chuẩn thì cập nhật thiết kế, theme và kiểm thử cùng lúc.
 - Giữ giao diện tiếng Việt. Không đưa khóa, dữ liệu tài khoản hoặc quyền quản trị vào client. Kiểm tra chủ sở hữu phía server cho trang và API riêng.
@@ -11,3 +11,4 @@
 - Khi sửa phòng luyện, giữ chung tick cho khuông, nốt rơi và âm mẫu. Kiểm tra điểm, lặp A–B, mất kết nối và hàng đợi theo tài khoản. Xem [Phase 04](docs/plans/04-giao-trinh.md) trước khi nối giáo trình.
 - Khi thay đổi giáo trình, giữ mã và phiên bản cũ để đọc lịch sử. Chạy `pnpm test:learn` bằng Chrome và WebKit. Kiểm tra [Phase 05](docs/plans/05-thu-vien.md) trước khi triển khai thư viện.
 - Khi đổi thư viện, chạy `pnpm test:learn` với SQLite tạm. Dùng thời điểm gốc để phát và chấm MIDI. Giữ bản riêng trong SQLite, chỉ dựng khuông từ dữ liệu đã kiểm tra. Đọc [Phase 06](docs/plans/06-gia-su.md) trước khi nối gia sư. Không tự gửi tệp sang Gemini.
+- Khi đổi gia sư, giữ kế hoạch dùng được khi thiếu Gemini. Chạy `pnpm test:learn` với mic và Gemini mô phỏng, kiểm tra dữ liệu gửi đi, lệnh ngoài phạm vi và dọn mic. Không xem ca mô phỏng là xác nhận Free Tier thật. Đọc [Phase 07](docs/plans/07-noi-dung.md) trước khi mở rộng giáo trình.

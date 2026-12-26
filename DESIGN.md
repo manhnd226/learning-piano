@@ -58,5 +58,11 @@ Dùng Tabs của shadcn cho Có sẵn và Của tôi. Giữ ô tìm kiếm, Yêu
 
 Mở bộ lọc và nhập tệp trong Sheet. Dùng Input, Select và Switch có tên tiếng Việt. Hiện cảnh báo trước xác nhận. Dấu ? trên nốt màu primary chỉ tay chưa xác định. Luôn kèm chữ giải thích khi khuông là bản ước lượng.
 
+## Gia sư
+
+Trang /tutor ưu tiên buổi tập. Trên màn hình rộng, đặt kế hoạch bên trái và khung hỗ trợ bên phải. Ở chiều rộng tối đa 930 px, xếp thành một cột với liên kết Hỏi gia sư ở đầu trang. Progress ghi rõ số mục đã hoàn thành. Mục tiếp theo dùng viền border, nền card pha primary và nút chính. Mục đã xong và bỏ qua có nhãn riêng, cho mở lại.
+
+Dùng Select cho thời lượng và kỹ năng. Tách hướng dẫn tại máy, Chat và Live bằng Tabs. Dùng Accordion cho ví dụ và lỗi thường gặp. Đặt Switch đồng ý sau thông báo về dữ liệu. Khi đang thu, luôn có trạng thái bằng chữ và nút Tắt mic. Trong phòng luyện, mở Sheet để tạm dừng và xác nhận từng lệnh trước khi áp dụng.
+
 ## Kiểm tra
 Giữ chữ có dấu, tương phản 4,5:1, thứ tự Tab và thao tác cảm ứng. Tránh chuyển động nền trong lúc luyện, hỗ trợ giảm chuyển động. Không hardcode bảng màu trong component. Đối chiếu [màn hình](docs/plans/giao-dien.md) sau khi xoay iPad.

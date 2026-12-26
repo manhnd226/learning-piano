@@ -74,6 +74,7 @@ export function Hub({
 						<BookOpen size={17} />
 						Giáo trình
 					</Link>
+					<Link href="/tutor">Gia sư</Link>
 					<Link href="/library">Thư viện</Link>
 					<Link href="/setup">
 						<Piano size={18} />
@@ -156,6 +157,13 @@ export function Hub({
 							Luyện bài Bình minh
 						</Link>
 					</div>
+					<Link href="/tutor" className="lesson-row mb-5">
+						<div>
+							<strong>Kế hoạch luyện hôm nay</strong>
+							<p>Chọn thời lượng, ôn kỹ năng và hỏi gia sư</p>
+						</div>
+						<ChevronRight size={17} />
+					</Link>
 					{recent && (
 						<Link href={`/practice/${recent.id}`} className="lesson-row mb-5">
 							<div>
@@ -167,7 +175,7 @@ export function Hub({
 							<ChevronRight size={17} />
 						</Link>
 					)}
-					<h2>Lịch sử học</h2>
+					<h2 id="history">Lịch sử học</h2>
 					<History data={events} />
 				</>
 			) : (

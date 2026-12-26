@@ -74,3 +74,10 @@ Nội dung, kỹ năng, điều kiện nền và bài tập được quản lý 
 - `GET /api/arrangements/{id}` trả bản phối. Thêm `?original=1` để tải tệp riêng dưới dạng đính kèm. Mọi lần đọc đều kiểm tra phiên và chủ sở hữu. Khuông dựng từ trường nhạc đã kiểm tra. XML gốc không đưa vào DOM.
 - `POST /api/library` cập nhật yêu thích hoặc thiết lập tập trong `library_settings`. Trang chủ chọn đoạn gần nhất từ thiết lập và lượt đã lưu. API lượt tập đối chiếu mã, phiên bản và số nốt của đoạn theo bản phối phía máy chủ.
 - Timeline chuẩn 480 tick mỗi nốt đen. Tick phát và chấm giữ nguyên độ chính xác khi quy đổi. Khuông MIDI dùng displayTick riêng. Các bè trùng cao độ cùng lúc chỉ yêu cầu một lần bấm phím.
+
+## Gia sư Phase 06
+
+- Migration `0004_tutor` tạo `daily_plans` theo chủ sở hữu và ngày địa phương. Lưu thời lượng, kỹ năng đã chọn và nội dung từng mục đã đánh dấu. `GET /api/tutor/plan` dựng lại phần còn lại từ kết quả đã đồng bộ. `POST` nhận thay đổi và dựng lại mục cần lưu ở máy chủ. Trang làm mới khi mở hoặc quay lại.
+- Bộ gợi ý dùng tối đa 100 lượt mới nhất của bản phù hợp. So sánh trong cùng phiên bản, chế độ, tay, nguồn phím, đoạn, phần đệm và gợi ý hiển thị, chênh tốc độ tối đa 5%. Lưu trung vị độ lệch giữa lần bấm đúng đầu tiên của hai bè T và P có cùng tick. Trường này tùy chọn để lịch sử cũ vẫn hợp lệ. MIDI không xác nhận tay thật.
+- `POST /api/tutor/chat` và `POST /api/tutor/live-token` kiểm tra phiên, chủ sở hữu, Origin, X-Practice-Scope và đồng ý. `ai_usage` chỉ lưu người dùng, tác vụ, model và thời điểm. Giao dịch SQLite giới hạn theo cửa sổ 24 giờ. Khoảng chờ là 5 giây cho Chat, 180 giây cho Live.
+- Chat gửi một câu hỏi, mục tiêu bài kỹ thuật và số liệu tổng hợp nếu có. Live dùng [token ngắn hạn](https://ai.google.dev/gemini-api/docs/ephemeral-tokens) một lần cho BidiGenerateContent, 60 giây để mở và 180 giây đến hạn. Trình duyệt tự ngắt khi hết thời gian. AudioWorklet chuyển PCM16 mono 16 kHz tới Google, âm trả về phát ở 24 kHz. Lệnh dựa trên bản chép lời đầu vào, kiểm tra tại máy rồi yêu cầu xác nhận khi đang dừng. Không ghi âm hay lưu bản chép lời.

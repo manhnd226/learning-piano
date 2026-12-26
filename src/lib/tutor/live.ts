@@ -1,0 +1,192 @@
+type LiveOptions = {
+	partition: string;
+	signal: AbortSignal;
+	status: (msg: string) => void;
+	transcript?: (line: string) => void;
+};
+type Content = {
+	interrupted?: boolean;
+	turnComplete?: boolean;
+	inputTranscription?: { text?: string; finished?: boolean };
+	modelTurn?: { parts?: { inlineData?: { data: string; mimeType: string } }[] };
+};
+export async function connect({
+	partition,
+	signal,
+	status,
+	transcript,
+}: LiveOptions) {
+	let ctx: AudioContext | undefined,
+		socket: WebSocket | undefined,
+		mic: MediaStream | undefined,
+		node: AudioWorkletNode | undefined;
+	let stopped = false,
+		next = 0,
+		line = "";
+	const sources = new Set<AudioBufferSourceNode>();
+	const interrupt = () => {
+		for (const src of sources) src.stop();
+		sources.clear();
+		next = 0;
+	};
+	let timeout = setTimeout(() => end("Kết nối quá lâu. Hãy thử lại."), 30000);
+	function end(message: string) {
+		if (stopped) return;
+		stopped = true;
+		clearTimeout(timeout);
+		signal.removeEventListener("abort", cancel);
+		document.removeEventListener("visibilitychange", hide);
+		window.removeEventListener("pagehide", cancel);
+		if (node) {
+			node.port.onmessage = null;
+			node.disconnect();
+		}
+		mic?.getTracks().forEach((track) => {
+			track.stop();
+		});
+		socket?.close();
+		interrupt();
+		void ctx?.close();
+		if (!signal.aborted) status(message);
+	}
+	const cancel = () => end("Đã tắt mic.");
+	const hide = () => {
+		if (document.hidden) cancel();
+	};
+	signal.addEventListener("abort", cancel);
+	document.addEventListener("visibilitychange", hide);
+	window.addEventListener("pagehide", cancel);
+	function receive(content: Content, audio: AudioContext) {
+		if (content.interrupted) interrupt();
+		if (content.inputTranscription?.text)
+			line = (line + content.inputTranscription.text).slice(0, 500);
+		if (
+			(content.turnComplete || content.inputTranscription?.finished) &&
+			line
+		) {
+			transcript?.(line.trim());
+			line = "";
+		}
+		for (const part of content.modelTurn?.parts ?? []) {
+			const blob = part.inlineData;
+			if (!blob?.mimeType.startsWith("audio/pcm")) continue;
+			const raw = Uint8Array.from(atob(blob.data), (ch) => ch.charCodeAt(0));
+			const samples = new Int16Array(raw.buffer);
+			const buffer = audio.createBuffer(1, samples.length, 24000);
+			buffer.copyToChannel(
+				Float32Array.from(samples, (v) => v / 32768),
+				0,
+			);
+			const src = audio.createBufferSource();
+			src.buffer = buffer;
+			src.connect(audio.destination);
+			sources.add(src);
+			src.onended = () => sources.delete(src);
+			next = Math.max(next, audio.currentTime);
+			src.start(next);
+			next += buffer.duration;
+		}
+	}
+	try {
+		const audio = new AudioContext({ sampleRate: 16000 });
+		ctx = audio;
+		await audio.resume();
+		if (stopped) return;
+		await audio.audioWorklet.addModule("/tutor-mic.js");
+		if (stopped) return;
+		const res = await fetch("/api/tutor/live-token", {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+				"X-Practice-Scope": partition,
+			},
+			body: JSON.stringify({ consent: true }),
+			signal,
+		});
+		const data = await res.json();
+		if (stopped) return;
+		if (!res.ok || !data.token?.startsWith("auth_tokens/"))
+			return end(data.error ?? "Không cấp được phiên Live.");
+		const expires = Date.now() + data.seconds * 1000;
+		const ws = new WebSocket(
+			`wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=${encodeURIComponent(data.token)}`,
+		);
+		socket = ws;
+		ws.binaryType = "arraybuffer";
+		ws.onopen = () => {
+			if (!stopped)
+				ws.send(
+					JSON.stringify({
+						setup: {
+							model: `models/${data.model}`,
+							generationConfig: { responseModalities: ["AUDIO"] },
+						},
+					}),
+				);
+		};
+		ws.onclose = ws.onerror = () =>
+			end("Live đã ngắt hoặc token hết hạn. Mic đã tắt. Bạn có thể tập tiếp.");
+		ws.onmessage = async (event) => {
+			if (stopped) return;
+			try {
+				const message = JSON.parse(
+					typeof event.data === "string"
+						? event.data
+						: new TextDecoder().decode(event.data),
+				);
+				if (message.goAway || message.error)
+					return end("Phiên đã hết hạn. Mic đã tắt.");
+				if (message.serverContent) receive(message.serverContent, audio);
+				if (!message.setupComplete || mic) return;
+				status("Đang chờ quyền mic…");
+				const stream = await navigator.mediaDevices.getUserMedia({
+					audio: { echoCancellation: true, channelCount: 1 },
+				});
+				if (stopped) {
+					stream.getTracks().forEach((t) => {
+						t.stop();
+					});
+					return;
+				}
+				mic = stream;
+				for (const t of stream.getTracks()) t.onended = cancel;
+				const processor = new AudioWorkletNode(audio, "tutor-mic");
+				node = processor;
+				processor.port.onmessage = ({ data }) => {
+					if (
+						stopped ||
+						ws.readyState !== WebSocket.OPEN ||
+						ws.bufferedAmount > 64000
+					)
+						return;
+					const encoded = btoa(String.fromCharCode(...new Uint8Array(data)));
+					ws.send(
+						JSON.stringify({
+							realtimeInput: {
+								audio: { data: encoded, mimeType: "audio/pcm;rate=16000" },
+							},
+						}),
+					);
+				};
+				audio.createMediaStreamSource(stream).connect(processor);
+				processor.connect(audio.destination);
+				clearTimeout(timeout);
+				timeout = setTimeout(
+					() => end("Đã hết thời gian Live. Mic đã tắt."),
+					Math.max(0, expires - Date.now()),
+				);
+				status("Đang thu âm · Live");
+			} catch (e) {
+				end(
+					e instanceof Error && e.name === "NotAllowedError"
+						? "Bạn chưa cho phép dùng mic. Hãy kiểm tra quyền trình duyệt."
+						: "Không thể nhận âm thanh. Mic đã tắt.",
+				);
+			}
+		};
+	} catch {
+		end(
+			"Không mở được Live. Kiểm tra mạng và hỗ trợ âm thanh của trình duyệt.",
+		);
+	}
+}

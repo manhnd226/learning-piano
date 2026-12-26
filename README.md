@@ -1,6 +1,6 @@
 # Aria Piano
 
-Phòng tập piano tiếng Việt cho Yamaha YDP-105. Phase 05 có thư viện nhạc riêng, 24 bài nhập môn, 48 bài tập và phòng luyện với khuông nhạc, nốt rơi và chấm điểm. Xem [kế hoạch](docs/plans/README.md), [quy chuẩn giao diện](DESIGN.md) và [hướng dẫn agent](AGENTS.md).
+Phòng tập piano tiếng Việt cho Yamaha YDP-105. Phase 06 có gia sư cá nhân, thư viện nhạc riêng, 24 bài nhập môn, 48 bài tập và phòng luyện với khuông nhạc, nốt rơi và chấm điểm. Xem [kế hoạch](docs/plans/README.md), [quy chuẩn giao diện](DESIGN.md) và [hướng dẫn agent](AGENTS.md).
 
 ## Mở trên máy cá nhân
 
@@ -48,7 +48,7 @@ Sau khi đăng nhập, vào [phòng đàn](http://localhost:3100/setup) và ch�
 ## Kiểm thử
 
 - `pnpm check` kiểm tra TypeScript, Biome, định dạng DESIGN.md, màu theme, chủ sở hữu và sự kiện MIDI.
-- `pnpm test:learn` kiểm tra thư viện, nhập nhạc, lưu đoạn A–B và bài 01, 07, 24 trên cổng 3199, dùng SQLite tạm và bộ nhớ đệm pnpm sau khi cài phụ thuộc. Cần Chrome và WebKit của Playwright.
+- `pnpm test:learn` kiểm tra gia sư với Gemini và mic mô phỏng, thư viện, nhập nhạc, lưu đoạn A–B và bài 01, 07, 24 trên cổng 3199, dùng SQLite tạm và bộ nhớ đệm pnpm sau khi cài phụ thuộc. Cần Chrome và WebKit của Playwright.
 - `pnpm test:practice` thử phòng luyện tại localhost bằng Chrome với MIDI mô phỏng. Đặt `PRACTICE_BROWSER=webkit` để chạy bằng WebKit. Bài thử chặn yêu cầu ghi lượt để tránh đưa dữ liệu thử vào lịch sử cá nhân.
 - `pnpm smoke` trong terminal thứ hai khi dev đang mở. Dùng Chrome đã cài, tài khoản local, MIDI và micro giả lập. Ảnh 4 kích thước lưu ở test-results. Có thể dùng Chromium qua `pnpm exec playwright install chromium` rồi `CHROME_CHANNEL=chromium pnpm smoke`.
 - `pnpm exec playwright install webkit` rồi `pnpm test:touch` để kiểm tra thao tác chạm và xoay màn hình trên WebKit khi local đang chạy.
@@ -75,7 +75,7 @@ Sau khi đăng nhập, vào [phòng đàn](http://localhost:3100/setup) và ch�
 
 ## Giới hạn hiện tại
 
-Giáo trình hiện có sáu chương nhập môn. Gemini thuộc Phase 06. Cầu nối iPad là phương án dự phòng sau kiểm tra thiết bị. Xem [Phase 01](docs/plans/01-nen-tang.md), [Phase 02](docs/plans/02-dan.md), [Phase 03](docs/plans/03-luyen-tap.md), [Phase 04](docs/plans/04-giao-trinh.md) và [Phase 05](docs/plans/05-thu-vien.md).
+Giáo trình hiện có sáu chương nhập môn. Gia sư dùng được khi chưa cấu hình Gemini. Cầu nối iPad là phương án dự phòng sau kiểm tra thiết bị. Xem [Phase 01](docs/plans/01-nen-tang.md), [Phase 02](docs/plans/02-dan.md), [Phase 03](docs/plans/03-luyen-tap.md), [Phase 04](docs/plans/04-giao-trinh.md), [Phase 05](docs/plans/05-thu-vien.md) và [Phase 06](docs/plans/06-gia-su.md).
 
 ## Tập một bản nhạc riêng
 
@@ -86,3 +86,20 @@ Giáo trình hiện có sáu chương nhập môn. Gemini thuộc Phase 06. Cầ
 5. Đặt tên và phân loại, xác nhận quyền sử dụng rồi chọn **Lưu và mở phòng luyện**. Trong **Tùy chỉnh**, đặt A và B cùng một ô. Chọn **Chờ đúng nốt** và **Bắt đầu**. Khi đã quen, thử **Theo nhịp**. Mở lại đoạn gần nhất từ trang chủ hoặc **Của tôi**. Mục nguồn cho phép tải lại bản gốc.
 
 Nhận MIDI loại 0/1 dùng PPQ và MusicXML score-partwise UTF-8 không DTD. Giới hạn mỗi tệp là 2 MB, 4.096 nốt, 256 ô sau khi trải dấu lặp và 30 phút. Với .mxl, hãy xuất lại thành .musicxml không nén. Khuông dựng lại có thể thiếu sắc thái, trang trí và pedal XML. Nếu không dựng được khuông, dùng nốt rơi. Không hỗ trợ khung thay đổi, nhảy đoạn hoặc nốt hoa mỹ. Tệp riêng nằm trong SQLite cùng lịch sử nên cần bảo vệ cả bản sao lưu.
+
+## Tập với gia sư
+
+1. Mở [Gia sư](http://localhost:3100/tutor). Chọn 15, 30, 45 hoặc 60 phút. Để **Tự điều chỉnh** hoặc chọn bài cần tập. Thời lượng là gợi ý phân bổ, bạn có thể dừng bất kỳ lúc nào.
+2. Chọn **Mở bài**. Khi trở lại, đánh dấu **Đã xong** hoặc **Bỏ qua**. Dùng **Mở lại** để đổi lựa chọn. Kế hoạch cập nhật theo kết quả đã đồng bộ, giữ các mục đã đánh dấu trong ngày.
+3. Đánh dấu yêu thích một bản vừa sức trong thư viện. Tập ít nhất 8 nốt ở chế độ Theo nhịp. Giữ cùng nguồn phím, tay, đoạn, hiển thị và tốc độ trong hai lượt. Khi có đề xuất, mở bài từ mục **Tác phẩm** để thử tốc độ hoặc đoạn lặp mới.
+4. Mục **Tại máy** có ví dụ và cách sửa lỗi. Muốn điều khiển khi đang luyện, mở **Lệnh gia sư**. Thử nhập “lặp ô 1 đến ô 2”, “đặt 60 BPM”, “chọn tay phải” hoặc “bật đếm nhịp”. Xác nhận rồi nhấn **Bắt đầu**. Lệnh đếm nhịp chuyển sang Theo nhịp với hai phách dẫn.
+
+### Bật Gemini tùy chọn
+
+Mặc định cả hai dịch vụ đều tắt. Dùng dự án chưa bật thanh toán. Đối chiếu [bảng giá](https://ai.google.dev/gemini-api/docs/pricing) và [hạn mức theo dự án](https://ai.google.dev/gemini-api/docs/rate-limits) trong Google AI Studio trước khi bật từng model. Aria không truy vấn được trạng thái thanh toán của dự án. Cờ xác nhận do chủ máy tự đặt.
+
+- Điền `GEMINI_API_KEY` ở máy chủ trong `.env.local` hoặc tệp môi trường production được Compose sử dụng. Không dùng tiền tố NEXT_PUBLIC. Không gửi khóa qua chat.
+- Đặt `GEMINI_FREE_CONFIRMED=true` sau khi kiểm tra. Chỉ điền model đã xác minh vào `GEMINI_CHAT_MODEL` hoặc `GEMINI_LIVE_MODEL`. Hai ví dụ trong tệp mẫu là `gemini-3.5-flash-lite` và `gemini-live-1`. Xóa tên model để tắt riêng tính năng đó. Khởi động lại ứng dụng sau khi thay đổi.
+- Tại **Chat**, đọc điều khoản, bật đồng ý và nhập câu hỏi ngắn. Tại **Live**, đồng ý riêng rồi chọn **Bật mic và bắt đầu Live**. Dùng HTTPS hoặc localhost. Mic có thể thu tiếng đàn và người xung quanh. Tắt bằng **Tắt mic** hoặc rời tab.
+- Aria giới hạn mỗi 24 giờ ở 20 lượt Chat và 3 lần cấp phiên Live, mỗi phiên tối đa 3 phút. Yêu cầu gửi tới Google gặp lỗi vẫn tính vào hạn mức nội bộ. Khi hết lượt, chuyển về **Tại máy**. Không tự chuyển model hoặc gói dịch vụ.
+- Google có thể sử dụng dữ liệu gói miễn phí để cải thiện sản phẩm và cho người đánh giá xem xét. Xem [điều khoản sử dụng](https://ai.google.dev/gemini-api/terms). Tránh mọi dữ liệu riêng tư trong câu hỏi và âm thanh.

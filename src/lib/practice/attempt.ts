@@ -50,6 +50,7 @@ export function attemptFor(score = original, id = "binh-minh", version = 1) {
 				late: count,
 				timing: count.max(150).nullable(),
 				release: count.nullable(),
+				coordination: count.max(300).nullable().optional(),
 				worst: bar.nullable(),
 			}),
 		})
@@ -64,6 +65,8 @@ export function attemptFor(score = original, id = "binh-minh", version = 1) {
 			const n = section(s, score).targets.length;
 			return (
 				n === r.hits + r.misses &&
+				(r.coordination == null ||
+					(s.hand === "both" && s.mode !== "wait" && r.hits >= 2)) &&
 				r.accuracy ===
 					(n ? Math.round((100 * r.hits) / (n + r.extras)) : null) &&
 				r.early + r.late <= r.hits &&

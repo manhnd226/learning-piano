@@ -21,7 +21,15 @@
 
 ## Nghiệm thu
 
-- [ ] Mô phỏng người mới, đúng nốt sai nhịp, luyện chờ nốt, tiến bộ và trở lại sau thời gian nghỉ. Mỗi gợi ý dẫn tới bài có thật và có lý do kiểm chứng được.
-- [ ] Thiếu key, lỗi 429, hết hạn token, từ chối mic và ngắt Live không làm dừng buổi học hay mất tiến độ.
-- [ ] Kiểm tra lệnh sai ô nhịp bị từ chối, tắt mic ngừng truyền, key không xuất hiện trong bundle hoặc log. Dùng dữ liệu thử để xác minh chính xác nội dung gửi đi.
+- [x] Mô phỏng người mới, đúng nốt sai nhịp, luyện chờ nốt, tiến bộ và trở lại sau thời gian nghỉ. Mỗi gợi ý dẫn tới bài có thật và có lý do kiểm chứng được.
+- [x] Thiếu key, lỗi 429, hết hạn token, từ chối mic và ngắt Live không làm dừng buổi học hay mất tiến độ.
+- [x] Kiểm tra lệnh sai ô nhịp bị từ chối, tắt mic ngừng truyền, key không xuất hiện trong bundle hoặc log. Dùng dữ liệu thử để xác minh chính xác nội dung gửi đi.
 - [ ] Xác minh thực tế chat và Live tiếng Việt ở Free Tier trước khi đánh dấu đạt. Ghi rõ model, ngày, thiết bị và giới hạn gặp phải.
+
+## Bàn giao ngày 26/12/2026
+
+- `/tutor` đã có kế hoạch 15, 30, 45 hoặc 60 phút. Người học tự đánh dấu hoàn thành hoặc bỏ qua. Hướng dẫn tại máy dùng nội dung giáo trình và số đo đã đồng bộ. Mỗi ngày lấy tối đa một bài ôn đến hạn. Đã kiểm tra quay lại sau 90 ngày, đổi trọng tâm và giữ mục hoàn thành.
+- Kiểm thử tại máy đạt 34 ca, build Next.js, smoke, phòng luyện, WebKit cảm ứng, giáo trình và thư viện. Chrome kiểm tra giao diện ở 1366×768, 1024×768, 768×1024 và 390×844. Hai lượt mô phỏng đạt ở 60 BPM mở đúng phòng luyện ở 65 BPM.
+- Thiếu khóa được kiểm tra trên localhost. Gemini, WebSocket và mic được mô phỏng khi thử 429, token hết hạn, từ chối quyền, mất kết nối và dừng truyền. Đã kiểm tra yêu cầu sai nguồn hoặc chưa đồng ý bị từ chối. Khóa giả không xuất hiện trong tài nguyên client hoặc log build và kiểm thử.
+- Chưa nghiệm thu với dự án Gemini thật. Cần xác nhận quyền và hạn mức của từng model trong AI Studio, sau đó thử hỏi đáp tiếng Việt và hội thoại trên MacBook, Windows và iPad. Ứng viên là `gemini-3.5-flash-lite` và `gemini-live-1`. Chỉ dùng Live khi dịch vụ hỗ trợ token ngắn hạn. Khi không cấp được token, giao diện giữ hướng dẫn tại máy và lệnh thủ công. Chưa kiểm tra đàn thật hay triển khai VPS.
+- Bước kế tiếp là [Phase 07](07-noi-dung.md). Giữ riêng điều kiện nghiệm thu Gemini thật khi chuyển giai đoạn.
