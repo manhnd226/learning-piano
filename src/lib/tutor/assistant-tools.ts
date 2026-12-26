@@ -3,7 +3,7 @@ export const assistantTools = [
 	{
 		name: "look_at_screen",
 		description:
-			"Xem màn hình người học đang mở, gồm bài học hoặc nốt nhạc của đoạn đang tập và danh sách nút có đánh số.",
+			"Xem màn hình người học đang mở, gồm bài học hoặc nốt nhạc của đoạn đang tập, đúng nốt đang tới, phím vừa bấm nhầm và danh sách nút có đánh số.",
 		behavior: "BLOCKING",
 		parameters: empty,
 	},

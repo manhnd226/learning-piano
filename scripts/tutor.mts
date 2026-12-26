@@ -46,8 +46,6 @@ export async function testTutor(
 	);
 	await page.getByRole("tab", { name: "Chat" }).click();
 	await page.fill("#question", "Tập thế nào?");
-	assert.ok(await button("Hỏi Gemini").isDisabled());
-	await page.locator("#chat-consent").click();
 	await button("Hỏi Gemini").click();
 	await page.getByText("Đã hết hạn mức thử.").waitFor();
 	await page.route("**/api/tutor/live-token", (route) =>
@@ -78,8 +76,7 @@ export async function testTutor(
 		});
 	});
 	await page.getByRole("tab", { name: "Live" }).click();
-	await page.locator("#live-consent").click();
-	await button("Bật mic và bắt đầu Live").click();
+	await button("Bật mic").click();
 	await page.getByText(/chưa cho phép dùng mic/).waitFor();
 	await page.evaluate(() => {
 		Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
@@ -96,7 +93,7 @@ export async function testTutor(
 			},
 		});
 	});
-	await button("Bật mic và bắt đầu Live").click();
+	await button("Bật mic").click();
 	await page.getByText(/Đang thu âm/).waitFor();
 	await page.waitForTimeout(400);
 	assert.ok(packets > 0);
@@ -114,7 +111,7 @@ export async function testTutor(
 		),
 		"ended",
 	);
-	await button("Bật mic và bắt đầu Live").click();
+	await button("Bật mic").click();
 	await page.getByText(/Đang thu âm/).waitFor();
 	disconnect();
 	await page.getByText(/Live đã ngắt/).waitFor();

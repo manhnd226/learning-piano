@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Choice } from "@/components/ui/choice";
@@ -42,6 +43,7 @@ export function GoalSheet({
 	const [b, end] = useState(
 		current?.b ?? card.resume?.b ?? Math.min(2, card.bars),
 	);
+	const router = useRouter();
 	const [busy, set] = useState(false);
 	const [error, warn] = useState("");
 	const bars = Object.fromEntries(
@@ -61,7 +63,11 @@ export function GoalSheet({
 				}),
 			});
 			if (!res.ok) throw Error();
-			location.assign(remove ? "/library" : "/tutor");
+			// A full reload would drop the MIDI connection.
+			if (remove) {
+				router.refresh();
+				close();
+			} else router.push("/tutor");
 		} catch {
 			warn("Chưa lưu được. Chọn đoạn có nốt và kiểm tra kết nối.");
 			set(false);

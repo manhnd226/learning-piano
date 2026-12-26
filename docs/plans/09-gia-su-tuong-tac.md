@@ -22,7 +22,7 @@
 
 - Nút **Hướng dẫn cùng Live** mở phiên `gemini-4-live`. Gemini mở lời, làm nổi phím hoặc nút, phát mẫu và đề nghị chia nhỏ. Ứng dụng vẫn chấm phím. Bài tự quan sát chỉ hỏi đáp, bài pedal không có âm mẫu.
 - Các lần gõ trong 900 ms được gộp thành một trạng thái. Ngừng gửi tiếng mic khi phát mẫu, khi phím còn giữ và 600 ms sau đó để tiếng đàn không ngắt lời Gemini. Người học có thể tự tạm ngưng gửi mic.
-- Nâng giới hạn nội bộ lên 10 phút mỗi phiên và 20 phiên trong 24 giờ, áp dụng cả trang Gia sư và phòng luyện.
+- Nâng giới hạn nội bộ lên 10 phút mỗi phiên và 100 phiên trong 24 giờ, áp dụng cả trang Gia sư và phòng luyện.
 - Đã chạy với Live và mic mô phỏng ở 1366×768, 1024×768, 768×1024, 390×844. Chưa thử luồng dẫn học này với Gemini thật. Cần xác nhận khi nói qua mic, hạn mức token mỗi phút ở phiên dài và tiếng đàn thật lọt vào mic.
 
 ## Trợ lý nổi · bổ sung 26/12/2026
@@ -30,7 +30,14 @@
 - Nút **Hỏi AI** nằm trong layout chung nên phiên Live giữ nguyên khi chuyển trang. Ẩn ở trang đăng nhập. Khi một Sheet mở, nút nằm dưới lớp phủ. Mở phiên Live khác sẽ kết thúc phiên trước.
 - Công cụ `look_at_screen` lấy mô tả do máy chủ dựng cùng tối đa 60 tên nút đang hiện. `point_at` chỉ làm nổi nút trong danh sách vừa gửi, không bấm thay.
 - Khuông nhạc gửi dưới dạng chữ, tối đa 12 ô và khoảng 300 nốt. Bản nhạc cá nhân cần bật quyền riêng cho từng bản. Tên bản nhạc cá nhân có `data-private` nên không nằm trong danh sách nút.
-- Đã thử bằng Live mô phỏng trên Chrome ở bốn kích thước. Một phiên `gemini-4-live` thật bằng câu hỏi chữ đã mở được với công cụ khai báo trong token, gọi `look_at_screen` sau khoảng 0,4 giây, chỉ đúng nút Tùy chỉnh và đọc đúng nốt ô 2 bài Bình minh bằng tiếng Việt. Chưa thử nói qua mic và tiếng đàn thật.
+- Vị trí được đọc tại lúc Gemini gọi `look_at_screen`: nốt đang chờ hoặc nốt kế tiếp, tay, ngón, phím vừa bấm nhầm, phím đang giữ và phản hồi trên màn hình. Không dùng chia sẻ màn hình vì dữ liệu nốt chính xác và nhanh hơn ảnh. Chờ đúng nốt và bài tập theo phím vẫn nhận tiếng mic, chỉ ngừng khi đang giữ phím.
+- Đã thử bằng Live mô phỏng trên Chrome ở bốn kích thước. Một phiên `gemini-4-live` thật bằng câu hỏi chữ đã mở được với công cụ khai báo trong token, gọi `look_at_screen` sau khoảng 0,4 giây, chỉ đúng nút Tùy chỉnh và đọc đúng nốt ô 2 bài Bình minh bằng tiếng Việt. Phiên thứ hai hỏi khi đang vướng, Gemini nêu đúng phím bấm nhầm, nốt, tay và ngón cần dùng. Chưa thử nói qua mic và tiếng đàn thật.
+
+## Bớt thao tác lặp · bổ sung 26/12/2026
+
+- Đồng ý gửi dữ liệu một lần cho mỗi tài khoản trên trình duyệt. Sau đó **Hỏi AI** và **Hướng dẫn cùng Live** bật mic ngay. Rút lại trong tab Chat. Trợ lý nổi chờ người học hỏi, không chào và không tự giới thiệu.
+- MIDI trước đây nằm trong từng trang nên mất khi chuyển bài. Nay giữ ở layout chung. Lưu mục tiêu và nhập nhạc cũng chuyển trang trong ứng dụng. Tải lại trang vẫn cần chọn **Kết nối đàn**.
+- Đã thử bằng MIDI mô phỏng qua nhiều bài. Chưa xác nhận trên YDP-105.
 
 ## Nghiệm thu thủ công còn lại
 

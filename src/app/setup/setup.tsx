@@ -53,8 +53,8 @@ export function Setup({
 	const playing = tab !== "setup";
 	const canZoom = !piece?.music.notes.some((n) => n.pitch < 48 || n.pitch > 72);
 	const [zoom, setZoom] = useState(initial === "practice" && canZoom);
-	const { ports, id, choose, selected, message, setMessage, loading, connect } =
-		useMidi();
+	const { ports, id, choose, selected, message, loading, connect } = useMidi();
+	const [notice, setNotice] = useState("");
 	const piano = usePiano(selected, playing);
 	const { state, metrics } = piano;
 	const [mic, setMic] = useState("Chưa thử");
@@ -171,7 +171,7 @@ export function Setup({
 						cleanup.current();
 						const r = await client.signOut();
 						if (!r.error) location.assign("/login");
-						else setMessage("Chưa thể đăng xuất. Hãy thử lại.");
+						else setNotice("Chưa thể đăng xuất. Hãy thử lại.");
 					}}
 				>
 					<LogOut size={17} />
@@ -305,6 +305,7 @@ export function Setup({
 						</>
 					)}
 					{message && <p role="alert">{message}</p>}
+					{notice && <p role="alert">{notice}</p>}
 					{piano.error && <p role="alert">{piano.error}</p>}
 					{piano.paused && (
 						<div className="row paused">

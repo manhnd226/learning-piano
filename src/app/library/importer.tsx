@@ -1,5 +1,6 @@
 "use client";
 import { useRef, useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { Play, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,6 +28,7 @@ export function Importer({
 	cancel: () => void;
 }) {
 	const picker = useRef<HTMLInputElement>(null);
+	const router = useRouter();
 	const [file, choose] = useState<File>();
 	const [info, update] = useState<Preview>();
 	const [error, report] = useState("");
@@ -124,7 +126,7 @@ export function Importer({
 			}
 			const result = await res.json();
 			if (save) {
-				location.assign(`/practice/${result.id}`);
+				router.push(`/practice/${result.id}`);
 				return;
 			}
 			const preview: Preview = result;

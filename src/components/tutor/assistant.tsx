@@ -12,7 +12,7 @@ import {
 } from "@/lib/tutor/assistant-tools";
 import type { LiveHandle, RunTool } from "@/lib/tutor/live";
 import { LivePanel } from "./live-panel";
-import { useScreen } from "./screen";
+import { currentPosition, useScreen } from "./screen";
 
 export function Assistant() {
 	const path = usePathname();
@@ -22,6 +22,7 @@ function Widget({ path }: { path: string }) {
 	const { busy, held, ...view } = useScreen();
 	const [open, show] = useState(false);
 	const [active, setActive] = useState(false);
+	const [launch, start] = useState(0);
 	const [allowed, allow] = useState("");
 	const [access, setAccess] = useState<{
 		partition: string;
@@ -40,10 +41,7 @@ function Widget({ path }: { path: string }) {
 			partition: access?.partition ?? "",
 		};
 	});
-	useEffect(() => clearPointer, []);
-	async function begin() {
-		show(true);
-		if (access) return;
+	const load = useCallback(async () => {
 		warn("");
 		try {
 			const res = await fetch("/api/tutor/screen");
@@ -52,6 +50,14 @@ function Widget({ path }: { path: string }) {
 		} catch {
 			warn("Chưa mở được trợ lý. Kiểm tra mạng hoặc đăng nhập lại.");
 		}
+	}, []);
+	useEffect(() => clearPointer, []);
+	// Loaded early so the click itself can start the microphone.
+	useEffect(() => void load(), [load]);
+	function begin() {
+		show(true);
+		if (!access) void load();
+		if (!active) start((n) => n + 1);
 	}
 	const attach = useCallback((live: LiveHandle | null) => {
 		setActive(Boolean(live));
@@ -60,20 +66,23 @@ function Widget({ path }: { path: string }) {
 	const run = useCallback<RunTool>(async (name, args) => {
 		if (name === "look_at_screen") {
 			const { path, view, notes, partition } = latest.current;
+			const { said, ...at } = currentPosition();
 			const res = await fetch("/api/tutor/screen", {
 				method: "POST",
 				headers: {
 					"Content-Type": "application/json",
 					"X-Practice-Scope": partition,
 				},
-				body: JSON.stringify({ path, ...view, notes }),
+				body: JSON.stringify({ path, ...view, ...at, notes }),
 			});
 			const data = await res.json().catch(() => ({}));
 			const list = listControls();
 			controls.current = list.map((c) => c.el);
 			return {
 				ok: true,
-				message: `${data.text ?? "Chưa có mô tả cho màn hình này."}\nĐiều khiển:\n${list
+				message: `${data.text ?? "Chưa có mô tả cho màn hình này."}${
+					said ? `\nỨng dụng đang báo: ${said}` : ""
+				}\nĐiều khiển:\n${list
 					.map((c, i) => `${i + 1}. ${c.text}`)
 					.join("\n")}`,
 			};
@@ -110,12 +119,6 @@ function Widget({ path }: { path: string }) {
 						<Minus size={18} />
 					</Button>
 				</div>
-				{!active && (
-					<p className="text-sm leading-6">
-						Nói để nhờ giải thích khuông nhạc đang mở, bài học hoặc cách dùng
-						trang này. AI chỉ làm nổi nút, bạn tự bấm.
-					</p>
-				)}
 				{own && (
 					<div className="flex items-center gap-3 text-sm">
 						<Switch
@@ -131,7 +134,7 @@ function Widget({ path }: { path: string }) {
 				{error && (
 					<p role="alert" className="text-sm">
 						{error}{" "}
-						<Button variant="ghost" onClick={() => void begin()}>
+						<Button variant="ghost" onClick={() => void load()}>
 							Thử lại
 						</Button>
 					</p>
@@ -139,11 +142,10 @@ function Widget({ path }: { path: string }) {
 				{access ? (
 					<LivePanel
 						assistant
+						launch={launch}
 						partition={access.partition}
 						disabled={access.disabled}
 						guide={{
-							opening:
-								"Người học vừa mở trợ lý. Chào một câu ngắn và hỏi cần giúp gì.",
 							tool: run,
 							quiet: Boolean(busy || held),
 							attach,
@@ -154,7 +156,7 @@ function Widget({ path }: { path: string }) {
 				)}
 			</section>
 			{!open && (!busy || active) && (
-				<Button className="rounded-full shadow-lg" onClick={() => void begin()}>
+				<Button className="rounded-full shadow-lg" onClick={begin}>
 					<AudioLines size={18} />
 					{active ? "Live đang mở" : "Hỏi AI"}
 				</Button>

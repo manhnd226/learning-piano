@@ -40,7 +40,7 @@ import { preferencesFor, type Attempt } from "@/lib/practice/attempt";
 import { Stage, type Paint } from "./stage";
 import { useHistory } from "./history";
 
-import { useReportScreen } from "@/components/tutor/screen";
+import { useReportPosition, useReportScreen } from "@/components/tutor/screen";
 import { Choice } from "@/components/ui/choice";
 const tips = {
 	wait: "Nhấn các nốt ở sát phím. Khi có nhiều nốt cùng lúc, hãy chơi đủ nhóm để đi tiếp.",
@@ -104,7 +104,29 @@ export function Practice({
 	const source = useRef(device);
 	const player = useRef<Player | null>(null);
 	const paint = useRef<Paint>(() => {});
-	useReportScreen({ from: s.a, to: s.b, bar, busy: playing });
+	// Waiting for a note has no time pressure, so the learner can ask while playing.
+	useReportScreen({
+		from: s.a,
+		to: s.b,
+		bar,
+		busy: playing && s.mode !== "wait",
+	});
+	const at = useRef(0);
+	const wrong = useRef<number>(undefined);
+	useReportPosition(() => {
+		const round = player.current?.round;
+		return {
+			tick: Math.max(
+				0,
+				Math.round(round ? at.current : score.measures[s.a - 1].start),
+			),
+			hand: s.hand,
+			wanted: round?.waiting ? round.judge.group.map((n) => n.pitch) : undefined,
+			wrong: wrong.current,
+			keys: piano.state.held,
+			said: message || undefined,
+		};
+	});
 	const { history, sync, status: storage } = useHistory(partition, id);
 	useEffect(() => {
 		try {
@@ -142,7 +164,15 @@ export function Practice({
 				status("paused");
 			}
 		};
-		onInput.current = (e) => player.current?.input(e);
+		onInput.current = (e) => {
+			const p = player.current;
+			if (!p) return;
+			const { hits, extras } = p.round.judge;
+			p.input(e);
+			if (p.round.judge.extras > extras && e.kind === "down")
+				wrong.current = e.key;
+			else if (p.round.judge.hits > hits) wrong.current = undefined;
+		};
 		return () => {
 			player.current?.pause();
 			player.current = null;
@@ -157,6 +187,7 @@ export function Practice({
 	function reset() {
 		player.current?.pause();
 		player.current = null;
+		wrong.current = undefined;
 		piano.release();
 		notify("");
 		status("idle");
@@ -231,6 +262,7 @@ export function Practice({
 		}
 		persist(s);
 		source.current = device;
+		wrong.current = undefined;
 		let correction = 0;
 		try {
 			correction =
@@ -245,6 +277,7 @@ export function Practice({
 			correction,
 			(tick, rate) => {
 				paint.current(tick, rate);
+				at.current = tick;
 				const current = p.round;
 				mark(current.bar(tick));
 				if (current.waiting)

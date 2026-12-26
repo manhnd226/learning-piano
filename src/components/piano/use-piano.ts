@@ -130,8 +130,8 @@ export function usePiano(selected: MIDIInput | undefined, playing: boolean) {
 			if (e.data) latest.current(e.data, selected.id);
 		};
 		return () => {
+			// The next page may already be listening on the same port.
 			selected.onmidimessage = null;
-			void selected.close();
 		};
 	}, [selected, pause, reset]);
 	useEffect(() => {

@@ -17,12 +17,14 @@ export async function testAssistant(owner: Page) {
 	});
 	let send: (data: unknown) => void = () => {};
 	let sockets = 0;
+	let spoken = 0;
 	const replies = new Map<string, { ok: boolean; message: string }>();
 	await page.routeWebSocket(/generativelanguage\.googleapis\.com/, (ws) => {
 		sockets++;
 		ws.onMessage((data) => {
 			const message = JSON.parse(String(data));
 			if (message.setup) ws.send(JSON.stringify({ setupComplete: {} }));
+			if (message.realtimeInput?.text) spoken++;
 			for (const r of message.toolResponse?.functionResponses ?? [])
 				replies.set(r.id, r.response);
 		});
@@ -70,10 +72,10 @@ export async function testAssistant(owner: Page) {
 	await page.locator(".score-strip svg").waitFor();
 	await capture("assistant-closed");
 	await button("Hỏi AI").click();
-	await page.locator("#assistant-consent").click();
-	await panel.getByRole("button", { name: "Bật mic và bắt đầu Live" }).click();
 	await panel.getByText("Đang thu âm · Live").waitFor();
 	assert.deepEqual(request, { consent: true, assistant: true });
+	assert.equal(spoken, 0, "Trợ lý phải chờ người học hỏi");
+	assert.equal(await panel.getByRole("switch").count(), 0);
 	const sheet = await call("look_at_screen");
 	assert.match(sheet.message, /Bình minh/);
 	assert.match(sheet.message, /Ô 1 \(4\/4\)\. Tay phải: @1 C4 dài 1 ngón 1/);
@@ -90,6 +92,21 @@ export async function testAssistant(owner: Page) {
 	assert.match(await marked.innerText(), /Tùy chỉnh/);
 	assert.equal((await call("point_at", { id: 999 })).ok, false);
 	assert.equal((await call("click", { id: settings })).ok, false);
+	await button("Bắt đầu").click();
+	const board = page.locator(".keys canvas, canvas.keys").first();
+	const box = await board.boundingBox();
+	assert.ok(box);
+	// Rê is wrong while the piece waits for Đô.
+	await board.click({
+		position: { x: (8.5 * box.width) / 15, y: box.height * 0.83 },
+	});
+	await page.waitForTimeout(800);
+	await panel.getByText("Đang thu âm · Live").waitFor();
+	const stuck = await call("look_at_screen");
+	assert.match(stuck.message, /đang chờ ở ô 1, vị trí 1: tay phải C4 ngón 1/);
+	assert.match(stuck.message, /vừa bấm nhầm D4/);
+	assert.match(stuck.message, /Ứng dụng đang báo: Chưa đúng/);
+	await button("Tạm dừng").click();
 	send({
 		serverContent: {
 			outputTranscription: { text: "Bấm Tùy chỉnh đang sáng nhé." },

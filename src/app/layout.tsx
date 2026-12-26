@@ -3,6 +3,7 @@ import "@fontsource/be-vietnam-pro/400.css";
 import "@fontsource/be-vietnam-pro/500.css";
 import "./globals.css";
 import type { ReactNode } from "react";
+import { MidiProvider } from "@/components/piano/use-midi";
 import { Assistant } from "@/components/tutor/assistant";
 import { ScreenProvider } from "@/components/tutor/screen";
 export const metadata = {
@@ -13,10 +14,12 @@ export default function Layout({ children }: { children: ReactNode }) {
 	return (
 		<html lang="vi">
 			<body>
-				<ScreenProvider>
-					{children}
-					<Assistant />
-				</ScreenProvider>
+				<MidiProvider>
+					<ScreenProvider>
+						{children}
+						<Assistant />
+					</ScreenProvider>
+				</MidiProvider>
 			</body>
 		</html>
 	);

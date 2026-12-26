@@ -1,6 +1,13 @@
 "use client";
-import { useState, useEffect, useRef } from "react";
-export function useMidi() {
+import {
+	createContext,
+	type ReactNode,
+	useContext,
+	useEffect,
+	useRef,
+	useState,
+} from "react";
+function useConnection() {
 	const [ports, setPorts] = useState<MIDIInput[]>([]);
 	const [id, choose] = useState("");
 	const selected = ports.find((p) => p.id === id);
@@ -59,5 +66,20 @@ export function useMidi() {
 		}
 	}
 
-	return { ports, id, choose, selected, message, setMessage, loading, connect };
+	return { ports, id, choose, selected, message, loading, connect };
+}
+type Midi = ReturnType<typeof useConnection>;
+const Connection = createContext<Midi | null>(null);
+// Lives in the root layout so the piano stays connected between pages.
+export function MidiProvider({ children }: { children: ReactNode }) {
+	return (
+		<Connection.Provider value={useConnection()}>
+			{children}
+		</Connection.Provider>
+	);
+}
+export function useMidi(): Midi {
+	const midi = useContext(Connection);
+	if (!midi) throw Error("Thiếu MidiProvider");
+	return midi;
 }

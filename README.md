@@ -26,11 +26,11 @@ Mở [bài 06](http://localhost:3100/learn/06) hoặc [bài 09](http://localhost
 3. Sau hai lỗi trong lượt hoặc 12 giây chờ, xem gợi ý sửa. Với bài dài hơn hai nhóm, **Chia nhỏ** chọn hai nhóm gần chỗ đang tập. **Lặp đoạn** để thử lại, **Cả bài** để ghép lại.
 4. Chọn **Về bài học** rồi **Bắt đầu** để ghi kết quả. Lượt thử không thay đổi điểm hoặc lịch sử.
 
-**Hướng dẫn cùng Live** là tùy chọn. Nếu đã cấu hình Live, đọc thông báo, bật đồng ý và chọn bật mic. Gemini dẫn từng bước, chỉ phím và phát mẫu. Chia nhỏ hoặc tập lại cần bạn nhấn **Đồng ý**. Live nhận kết quả từng bước, mic có thể thu cả tiếng đàn. Các sự kiện MIDI được xử lý tại máy. Xem [kế hoạch và giới hạn Phase 09](docs/plans/09-gia-su-tuong-tac.md).
+**Hướng dẫn cùng Live** là tùy chọn. Nếu đã cấu hình Live, đọc thông báo và chọn **Đồng ý và bật mic** ở lần đầu. Gemini dẫn từng bước, chỉ phím và phát mẫu. Chia nhỏ hoặc tập lại cần bạn nhấn **Đồng ý**. Live nhận kết quả từng bước, mic có thể thu cả tiếng đàn. Các sự kiện MIDI được xử lý tại máy. Xem [kế hoạch và giới hạn Phase 09](docs/plans/09-gia-su-tuong-tac.md).
 
 ## Hỏi AI ở mọi trang
 
-Sau khi đăng nhập, nhấn **Hỏi AI** ở góc dưới bên phải, bật đồng ý và mic. Thử hỏi “giải thích khuông nhạc này”, “ô 2 chơi thế nào” hoặc “nhập bản nhạc ở đâu”. Gemini đọc nội dung bài học hoặc tối đa 12 ô quanh chỗ đang tập và tên các nút trên trang. Gemini làm nổi nút, bạn tự bấm. Phiên giữ nguyên khi chuyển trang trong ứng dụng, kết thúc khi tải lại hoặc ẩn trang. Với bản nhạc tự nhập, nốt và tên bài chỉ được gửi khi bật **Cho AI đọc bản nhạc cá nhân này**.
+Sau khi đăng nhập, nhấn **Hỏi AI** ở góc dưới bên phải. Lần đầu chọn **Đồng ý và bật mic**, các lần sau mic bật ngay khi mở. Gemini không chào, bạn cứ hỏi. Thử hỏi “giải thích khuông nhạc này”, “ô 2 chơi thế nào” hoặc “nhập bản nhạc ở đâu”. Gemini đọc nội dung bài học hoặc tối đa 12 ô quanh chỗ đang tập và tên các nút trên trang. Khi đang vướng, hỏi “giờ bấm nốt nào” hoặc “sao nãy báo sai”. Gemini chỉ nhận vị trí, phím vừa bấm nhầm và phím đang giữ vào lúc cần trả lời. Có thể hỏi ngay khi đang ở **Chờ đúng nốt**. Khi nghe mẫu, Theo nhịp hoặc Biểu diễn, tạm dừng rồi hỏi. Gemini làm nổi nút, bạn tự bấm. Phiên giữ nguyên khi chuyển trang trong ứng dụng, kết thúc khi tải lại hoặc ẩn trang. Với bản nhạc tự nhập, nốt và tên bài chỉ được gửi khi bật **Cho AI đọc bản nhạc cá nhân này**.
 
 ## Học từ đầu
 
@@ -122,6 +122,6 @@ Mặc định cả hai dịch vụ đều tắt. Dùng dự án chưa bật than
 
 - Điền `GEMINI_API_KEY` ở máy chủ trong `.env.local` hoặc tệp môi trường production được Compose sử dụng. Không dùng tiền tố NEXT_PUBLIC. Không gửi khóa qua chat.
 - Đặt `GEMINI_FREE_CONFIRMED=true` sau khi kiểm tra. Chỉ điền model đã xác minh vào `GEMINI_CHAT_MODEL` hoặc `GEMINI_LIVE_MODEL`. Hai ví dụ trong tệp mẫu là `gemini-3.5-flash-lite` và `gemini-4-live`. Xóa tên model để tắt riêng tính năng đó. Khởi động lại ứng dụng sau khi thay đổi.
-- Tại **Chat**, đọc điều khoản, bật đồng ý và nhập câu hỏi ngắn. Tại **Live**, đồng ý riêng rồi chọn **Bật mic và bắt đầu Live**. Trong bài học, mở **Hướng dẫn → Gia sư → Hướng dẫn cùng Live** để Gemini dẫn từng bước, chỉ phím, chỉ nút và phát mẫu. Dùng HTTPS hoặc localhost. Mic có thể thu tiếng đàn và người xung quanh. Tắt bằng **Tắt mic** hoặc rời tab.
-- Aria giới hạn mỗi 24 giờ ở 20 lượt Chat và 20 lần cấp phiên Live, mỗi phiên tối đa 10 phút. Yêu cầu gửi tới Google gặp lỗi vẫn tính vào hạn mức nội bộ. Khi hết lượt, chuyển về **Tại máy**. Không tự chuyển model hoặc gói dịch vụ.
+- Tại **Chat**, đọc điều khoản, nhập câu hỏi ngắn rồi chọn **Đồng ý và hỏi Gemini**. Đồng ý một lần dùng chung cho Chat và Live trên trình duyệt đó. Rút lại trong tab Chat. Tại **Live**, chọn **Bật mic**. Trong bài học, mở **Hướng dẫn → Gia sư → Hướng dẫn cùng Live** để Gemini dẫn từng bước, chỉ phím, chỉ nút và phát mẫu. Dùng HTTPS hoặc localhost. Mic có thể thu tiếng đàn và người xung quanh. Tắt bằng **Tắt mic** hoặc rời tab.
+- Aria giới hạn mỗi 24 giờ ở 20 lượt Chat và 100 lần cấp phiên Live, mỗi phiên tối đa 10 phút. Yêu cầu gửi tới Google gặp lỗi vẫn tính vào hạn mức nội bộ. Khi hết lượt, chuyển về **Tại máy**. Không tự chuyển model hoặc gói dịch vụ.
 - Google có thể sử dụng dữ liệu gói miễn phí để cải thiện sản phẩm và cho người đánh giá xem xét. Xem [điều khoản sử dụng](https://ai.google.dev/gemini-api/terms). Tránh mọi dữ liệu riêng tư trong câu hỏi và âm thanh.

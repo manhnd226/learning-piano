@@ -2,28 +2,42 @@
 import { Mic, MicOff } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
 import type { LessonContext } from "@/lib/tutor/lesson";
 import { connect, type LiveHandle, type RunTool } from "@/lib/tutor/live";
 import { liveSeconds } from "@/lib/tutor/live-tools";
 export type LiveGuide = {
-	opening: string;
+	opening?: string;
 	tool: RunTool;
 	quiet: boolean;
 	attach: (live: LiveHandle | null) => void;
 };
-export function Consent({
-	checked,
-	onChange,
-	id,
-}: {
-	checked: boolean;
-	onChange: (v: boolean) => void;
-	id: string;
-}) {
+// Asked once per account on this browser, then remembered.
+export function useConsent(partition: string) {
+	const key = `aria.gemini.${partition}`;
+	const [agreed, set] = useState(false);
+	useEffect(() => {
+		const read = () => {
+			try {
+				set(localStorage.getItem(key) === "1");
+			} catch {}
+		};
+		read();
+		window.addEventListener("aria-consent", read);
+		return () => window.removeEventListener("aria-consent", read);
+	}, [key]);
+	function agree(value: boolean) {
+		set(value);
+		try {
+			if (value) localStorage.setItem(key, "1");
+			else localStorage.removeItem(key);
+			window.dispatchEvent(new Event("aria-consent"));
+		} catch {}
+	}
+	return [agreed, agree] as const;
+}
+export function Notice() {
 	return (
-		<div className="grid gap-3 text-sm leading-6">
-			<p>
+		<p className="text-sm leading-6">
 				Ở gói miễn phí, Google có thể dùng nội dung để cải thiện sản phẩm và
 				người đánh giá có thể đọc hoặc nghe nội dung. Không chia sẻ thông tin cá
 				nhân hay bí mật.{" "}
@@ -35,12 +49,7 @@ export function Consent({
 				>
 					Điều khoản Gemini
 				</a>
-			</p>
-			<div className="flex items-center gap-3">
-				<Switch id={id} checked={checked} onCheckedChange={onChange} />
-				<label htmlFor={id}>Tôi đồng ý gửi dữ liệu cho Gemini</label>
-			</div>
-		</div>
+		</p>
 	);
 }
 export function LivePanel({
@@ -50,16 +59,19 @@ export function LivePanel({
 	lessonContext,
 	guide,
 	assistant,
+	launch,
 }: {
 	partition: string;
 	lessonContext?: LessonContext;
 	disabled?: string;
 	guide?: LiveGuide;
 	assistant?: boolean;
+	// Each new value starts a session when the learner has already agreed.
+	launch?: number;
 	transcript?: (line: string) => void;
 }) {
 	const session = useRef<AbortController | null>(null);
-	const [consent, agree] = useState(false);
+	const [agreed, agree] = useConsent(partition);
 	const [active, set] = useState(false);
 	const [message, report] = useState("");
 	const [live, setLive] = useState<LiveHandle | null>(null);
@@ -94,6 +106,17 @@ export function LivePanel({
 		close();
 		report("Đã tắt mic.");
 	}
+	const begin = useRef(() => {});
+	useEffect(() => {
+		begin.current = start;
+	});
+	const ready = Boolean(launch && agreed && !disabled);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: launch is the trigger
+	useEffect(() => {
+		if (!ready) return;
+		const timer = setTimeout(() => begin.current(), 0);
+		return () => clearTimeout(timer);
+	}, [launch, ready]);
 	function start() {
 		if (session.current) return;
 		const controller = new AbortController();
@@ -118,7 +141,7 @@ export function LivePanel({
 	}
 	return (
 		<div className="grid gap-4 text-sm leading-6">
-			{!active && (
+			{!active && !agreed && (
 				<>
 					{lessonContext && (
 						<p>
@@ -132,8 +155,8 @@ export function LivePanel({
 					)}
 					{assistant && (
 						<p>
-							Gemini nhận nội dung bài học hoặc nốt của đoạn đang mở và tên các
-							nút trên trang khi cần trả lời.
+							Khi cần trả lời, Gemini nhận nội dung bài học hoặc nốt của đoạn
+							đang mở, vị trí đang tập, phím vừa bấm nhầm và tên các nút.
 						</p>
 					)}
 					<p>
@@ -146,18 +169,22 @@ export function LivePanel({
 				<p>{disabled} Hãy dùng hướng dẫn tại máy.</p>
 			) : (
 				<>
-					{!active && (
-						<Consent
-							id={assistant ? "assistant-consent" : "live-consent"}
-							checked={consent}
-							onChange={agree}
-						/>
-					)}
-					{active && caption && <p>Gemini: {caption}</p>}
+					{!active && !agreed && <Notice />}
+					{active && caption && <p>{caption}</p>}
 					<div className="flex flex-wrap items-center gap-2">
-						<Button disabled={!consent} onClick={active ? stop : start}>
+						<Button
+							onClick={() => {
+								if (active) return stop();
+								agree(true);
+								start();
+							}}
+						>
 							{active ? <MicOff /> : <Mic />}
-							{active ? "Tắt mic" : "Bật mic và bắt đầu Live"}
+							{active
+								? "Tắt mic"
+								: agreed
+									? "Bật mic"
+									: "Đồng ý và bật mic"}
 						</Button>
 						{guide && live && (
 							<Button

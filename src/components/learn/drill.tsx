@@ -30,7 +30,7 @@ import { note } from "@/lib/midi";
 import { Guide } from "./guide";
 import { Notation } from "./notation";
 import { ppq } from "@/lib/practice/score";
-import { useReportScreen } from "@/components/tutor/screen";
+import { useReportPosition, useReportScreen } from "@/components/tutor/screen";
 
 export function Drill({
 	lesson,
@@ -64,7 +64,13 @@ export function Drill({
 	const cancel = useRef<() => void>(() => {});
 	const timed = task.kind === "pulse";
 	const busy = running || playing;
-	useReportScreen({ busy });
+	useReportScreen({ busy: playing || (running && timed) });
+	useReportPosition(() => ({
+		tick:
+			running && task.kind !== "pedal" ? Math.max(0, index) * ppq : undefined,
+		keys: piano.state.held,
+		said: feedback || undefined,
+	}));
 	const notes = targets(task);
 	const beats = task.pattern.map((pitch, i) => ({
 		pitch,

@@ -312,6 +312,22 @@ try {
 	await page.getByText("Hoàn thành bài 24").waitFor({ timeout: 17000 });
 	await synced(page);
 	await page.getByText(/8 đúng · 0 lỗi · Ẩn gợi ý · 60 BPM/).waitFor();
+	await page.getByRole("link", { name: "Thư viện", exact: true }).click();
+	for (const title of ["Hot Cross Buns", "Twinkle"]) {
+		await page
+			.locator("article", { hasText: title })
+			.first()
+			.getByRole("link", { name: /Mở phòng luyện|Tập tiếp/ })
+			.click();
+		await page.getByRole("heading", { name: "Yamaha mô phỏng" }).waitFor();
+		assert.equal(await button(page, "Kết nối đàn").count(), 0);
+		await page.getByText("Chưa nhấn phím").waitFor();
+		await page.evaluate(() => Reflect.get(window, "pressGuide")(60));
+		await page.getByText("Đã nhả phím", { exact: true }).waitFor();
+		await page.getByRole("link", { name: "Thư viện", exact: true }).click();
+		await page.getByRole("heading", { name: "Thư viện nhạc" }).waitFor();
+	}
+	console.log("OK · MIDI giữ kết nối khi chuyển qua nhiều bài");
 
 	function savedSteps() {
 		const db = new DatabaseSync(env.DATABASE_PATH, { readOnly: true });

@@ -113,17 +113,16 @@ export async function testCoach(owner: Page) {
 	}
 	await button("Hướng dẫn cùng Live").click();
 	assert.equal(context, undefined);
-	await page.locator("#live-consent").click();
-	await button("Bật mic và bắt đầu Live").click();
+	await button("Đồng ý và bật mic").click();
 	await panel.getByText("Đang thu âm · Live").waitFor();
 	assert.deepEqual(context, {
 		consent: true,
 		lessonContext: { lesson: "09", group: 1, step: 1, errors: 0 },
 	});
 	await until(() => said.length === 1, "Live phải mở lời");
-	assert.match(said[0], /Người học vừa mở Live/);
+	assert.match(said[0], /Dẫn ngay bước đầu tiên/);
 	send({ serverContent: { outputTranscription: { text: "Chào bạn." } } });
-	await panel.getByText("Gemini: Chào bạn.").waitFor();
+	await panel.getByText("Chào bạn.").waitFor();
 	const marked = panel.locator('[data-focus="true"]');
 	call("point", "point_at", { target: "slow" });
 	assert.equal((await reply("point"))?.ok, true);

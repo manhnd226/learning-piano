@@ -6,6 +6,7 @@ import {
 	type SetStateAction,
 	useContext,
 	useEffect,
+	useRef,
 	useState,
 } from "react";
 export type Screen = {
@@ -13,7 +14,7 @@ export type Screen = {
 	to?: number;
 	bar?: number;
 	step?: number;
-	// The app is making sound or judging a take.
+	// The app is making sound or the learner must keep time.
 	busy?: boolean;
 	held?: boolean;
 };
@@ -41,4 +42,30 @@ export function useReportScreen(part: Screen) {
 				return next;
 			});
 	}, [key, change]);
+}
+
+export type Position = {
+	tick?: number;
+	hand?: "both" | "P" | "T";
+	wanted?: number[];
+	wrong?: number;
+	keys?: number[];
+	// Feedback already shown on screen. It never reaches our server.
+	said?: string;
+};
+// Read only when the assistant asks, so playing never re-renders it.
+const probes: (() => Position)[] = [];
+export const currentPosition = () => probes.at(-1)?.() ?? {};
+export function useReportPosition(read: () => Position) {
+	const latest = useRef(read);
+	useEffect(() => {
+		latest.current = read;
+	});
+	useEffect(() => {
+		const probe = () => latest.current();
+		probes.push(probe);
+		return () => {
+			probes.splice(probes.indexOf(probe), 1);
+		};
+	}, []);
 }

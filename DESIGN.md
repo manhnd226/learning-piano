@@ -72,7 +72,7 @@ Mở bộ lọc và nhập tệp trong Sheet. Dùng Input, Select và Switch có
 
 Trang /tutor ưu tiên buổi tập. Trên màn hình rộng, đặt kế hoạch bên trái và khung hỗ trợ bên phải. Ở chiều rộng tối đa 930 px, xếp thành một cột với liên kết Hỏi gia sư ở đầu trang. Progress ghi rõ số mục đã hoàn thành. Mục tiếp theo dùng viền border, nền card pha primary và nút chính. Mục đã xong và bỏ qua có nhãn riêng, cho mở lại.
 
-Dùng Select cho thời lượng và kỹ năng. Tách hướng dẫn tại máy, Chat và Live bằng Tabs. Dùng Accordion cho ví dụ và lỗi thường gặp. Đặt Switch đồng ý sau thông báo về dữ liệu. Khi đang thu, luôn có trạng thái bằng chữ và nút Tắt mic. Trong phòng luyện, mở Sheet để tạm dừng và xác nhận từng lệnh trước khi áp dụng.
+Dùng Select cho thời lượng và kỹ năng. Tách hướng dẫn tại máy, Chat và Live bằng Tabs. Dùng Accordion cho ví dụ và lỗi thường gặp. Lần đầu, đặt nút Đồng ý sau thông báo về dữ liệu. Các lần sau không hỏi lại. Khi đang thu, luôn có trạng thái bằng chữ và nút Tắt mic. Trong phòng luyện, mở Sheet để tạm dừng và xác nhận từng lệnh trước khi áp dụng.
 
 ### Trợ lý nổi
 

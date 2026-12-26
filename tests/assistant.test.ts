@@ -4,7 +4,12 @@ import { catalog } from "../src/lib/library/catalog";
 import { songs } from "../src/lib/library/songs";
 import { personal } from "../src/lib/library/model";
 import type { Db } from "../src/server/database";
-import { describeScreen, readSheet, screenInput } from "../src/server/screen";
+import {
+	describeScreen,
+	readPosition,
+	readSheet,
+	screenInput,
+} from "../src/server/screen";
 
 const pieces = [...catalog, ...songs];
 const id = "3f2504e0-4f89-41d3-9a0c-0305e82c3301";
@@ -55,4 +60,38 @@ test("screen input accepts only known pages and describes each one", () => {
 		{ path: "/learn/09", step: 9 },
 	])
 		assert.ok(!screenInput.safeParse(bad).success);
+});
+test("position names the waiting note, the next note and the wrong key", () => {
+	const piece = pieces.find((p) => p.id === "binh-minh");
+	assert.ok(piece);
+	const start = piece.music.measures[1].start;
+	assert.equal(
+		readPosition(piece.music, { tick: start, wanted: [67], hand: "P" }),
+		"Vị trí của người học: đang chờ ở ô 2, vị trí 1: tay phải G4 ngón 5.",
+	);
+	assert.match(
+		readPosition(piece.music, { tick: start + 10, hand: "P" }),
+		/kế tiếp ở ô 2, vị trí 2: tay phải E4/,
+	);
+	assert.match(
+		readPosition(piece.music, { tick: 99999, wanted: [] }),
+		/hết đoạn/,
+	);
+	const view = screenInput.parse({
+		path: "/practice/binh-minh",
+		tick: start,
+		wanted: [67],
+		wrong: 65,
+		keys: [65],
+	});
+	assert.match(
+		describeScreen(db, "me", view) ?? "",
+		/vừa bấm nhầm F4\. Đang giữ phím F4/,
+	);
+	const hidden = describeScreen(db, "me", { ...view, path: `/practice/${id}` });
+	assert.doesNotMatch(hidden ?? "", /G4|F4/);
+	assert.match(
+		describeScreen(db, "me", { path: "/learn/09", step: 1, tick: 480 }) ?? "",
+		/bước 2\/3/,
+	);
 });

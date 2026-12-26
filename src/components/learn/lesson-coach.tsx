@@ -37,7 +37,7 @@ import {
 	targets,
 } from "@/lib/tutor/live-tools";
 import { CoachContext } from "./coach-context";
-import { useReportScreen } from "@/components/tutor/screen";
+import { useReportPosition, useReportScreen } from "@/components/tutor/screen";
 import { Diagram } from "./diagram";
 import { Narration } from "./narration";
 
@@ -67,6 +67,7 @@ function Conversation({
 				disabled={disabled}
 				lessonContext={context}
 				guide={guide}
+				launch={1}
 			/>
 			{children}
 		</div>
@@ -154,6 +155,11 @@ function Rehearsal({ lesson, task, piano }: Props) {
 						: pedal
 							? current.cue
 							: "Nhấn rồi thả phím có chấm. Nếu có nhiều chấm, nhấn các phím cùng lúc.";
+	useReportPosition(() => ({
+		tick: current.tick,
+		keys: piano.state.held,
+		said: state.feedback || undefined,
+	}));
 	const context = {
 		lesson: lesson.id,
 		step: lesson.exercises[0] === task ? 1 : 2,
@@ -654,7 +660,7 @@ function Rehearsal({ lesson, task, piano }: Props) {
 							guide={{
 								opening: describe(
 									trial,
-									"Người học vừa mở Live. Chào một câu rồi dẫn bước đầu tiên.",
+									"Người học vừa mở Live. Dẫn ngay bước đầu tiên.",
 								),
 								tool: runTool,
 								quiet: playing || held.length > 0,

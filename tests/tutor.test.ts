@@ -211,8 +211,8 @@ test("Gemini opt-in, minimal payload, local quotas and provider failure", async 
 		assert.equal(Date.parse(token.expireTime), 600000);
 		assert.ok(!("tools" in token.bidiGenerateContentSetup));
 		assert.equal(Date.parse(token.newSessionExpireTime), 60000);
-		for (let i = 0; i < 20; i++)
-			assert.ok(reserve(db, "me", "live", "test", i * 10000));
+		for (let i = 0; i < 100; i++)
+			assert.ok(reserve(db, "me", "live", "test", i * 2000));
 		assert.ok(!reserve(db, "me", "live", "test", 720000));
 		assert.ok(reserve(db, "me", "chat", "test", 1));
 		assert.ok(!reserve(db, "me", "chat", "test", 20));

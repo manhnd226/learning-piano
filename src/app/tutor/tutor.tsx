@@ -23,7 +23,7 @@ import { Choice } from "@/components/ui/choice";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
-import { Consent, LivePanel } from "@/components/tutor/live-panel";
+import { LivePanel, Notice, useConsent } from "@/components/tutor/live-panel";
 import { personal } from "@/lib/library/model";
 import { slots } from "@/lib/tutor/coach";
 import type { Plan } from "@/server/plan";
@@ -40,7 +40,7 @@ function Chat({
 	partition: string;
 	disabled: string;
 }) {
-	const [agree, consent] = useState(false);
+	const [agreed, agree] = useConsent(partition);
 	const [question, write] = useState("");
 	const [answer, reply] = useState("");
 	const [pending, set] = useState(false);
@@ -58,7 +58,7 @@ function Chat({
 					"X-Practice-Scope": partition,
 					"Content-Type": "application/json",
 				},
-				body: JSON.stringify({ question, consent: agree }),
+				body: JSON.stringify({ question, consent: true }),
 				signal: controller.signal,
 			});
 			const data = await r.json();
@@ -75,21 +75,30 @@ function Chat({
 			className="grid gap-4"
 			onSubmit={(e) => {
 				e.preventDefault();
-				if (!pending && agree && question.trim()) void ask();
+				if (pending || !question.trim()) return;
+				agree(true);
+				void ask();
 			}}
 		>
 			<p>
 				Chỉ gửi câu hỏi, mục tiêu và chỉ số của lượt tập phù hợp. Aria không lưu
 				cuộc trò chuyện.
 			</p>
-			<Consent
-				id="chat-consent"
-				checked={agree}
-				onChange={(v) => {
-					consent(v);
-					if (!v) request.current?.abort();
-				}}
-			/>
+			{agreed ? (
+				<Button
+					type="button"
+					variant="ghost"
+					className="justify-self-start px-0"
+					onClick={() => {
+						request.current?.abort();
+						agree(false);
+					}}
+				>
+					Rút lại đồng ý gửi dữ liệu cho Gemini
+				</Button>
+			) : (
+				<Notice />
+			)}
 			<label htmlFor="question">Câu hỏi của bạn</label>
 			<Input
 				value={question}
@@ -98,8 +107,12 @@ function Chat({
 				onChange={(e) => write(e.target.value)}
 				placeholder="Làm sao giữ đều nhịp?"
 			/>
-			<Button type="submit" disabled={!agree || pending || !question.trim()}>
-				{pending ? "Đang hỏi…" : "Hỏi Gemini"}
+			<Button type="submit" disabled={pending || !question.trim()}>
+				{pending
+					? "Đang hỏi…"
+					: agreed
+						? "Hỏi Gemini"
+						: "Đồng ý và hỏi Gemini"}
 			</Button>
 			<p className="whitespace-pre-wrap" role="status">
 				{answer}

@@ -7,7 +7,7 @@ import { aiUsage } from "./schema";
 
 type Kind = "chat" | "live";
 const instructions =
-	"Bạn là gia sư piano. Trả lời ngắn gọn bằng tiếng Việt với một bước tập cụ thể. Không suy đoán tư thế, ngón hay cổ tay từ MIDI. Không tạo lại tác phẩm có bản quyền. Không yêu cầu thông tin cá nhân. Chỉ hướng dẫn, không khẳng định đã điều khiển đàn.";
+	"Bạn là gia sư piano. Trả lời ngắn gọn bằng tiếng Việt với một bước tập cụ thể. Không suy đoán tư thế, ngón hay cổ tay từ MIDI. Không tạo lại tác phẩm có bản quyền. Không yêu cầu thông tin cá nhân. Không chào hỏi, không giới thiệu tên hay vai trò của mình, vào thẳng nội dung. Chỉ hướng dẫn, không khẳng định đã điều khiển đàn.";
 export function service(kind: Kind, env = process.env) {
 	const model = kind === "chat" ? env.GEMINI_CHAT_MODEL : env.GEMINI_LIVE_MODEL;
 	if (!env.GEMINI_API_KEY?.trim())
@@ -45,8 +45,8 @@ export function reserve(
 	model: string,
 	at = Date.now(),
 ) {
-	const max = 20;
-	const cooldown = kind === "live" ? 10000 : 5000;
+	const max = kind === "live" ? 100 : 20;
+	const cooldown = kind === "live" ? 2000 : 5000;
 	return db.transaction(
 		(tx) => {
 			const recent = tx
