@@ -1,0 +1,61 @@
+# Thiết kế kỹ thuật đề xuất
+
+[Quay lại kế hoạch tổng thể](README.md)
+
+## Một lần nhấn phím đi qua hệ thống thế nào?
+
+1. Trình duyệt nhận MIDI, đánh dấu thời điểm bằng đồng hồ cục bộ và chuyển thành sự kiện chuẩn. Bộ chấm và giao diện cùng đọc sự kiện này.
+2. Bộ chấm so với bản nhạc đã nạp. Canvas cập nhật phím ở khung tiếp theo. Nhịp và âm mẫu dùng đồng hồ Web Audio. Không gọi mạng trên đường xử lý phím khi cắm trực tiếp.
+3. Cuối lượt, ứng dụng gửi kết quả có mã duy nhất tới Next.js qua HTTPS. Máy chủ ghi kết quả và cập nhật kỹ năng trong một giao dịch SQLite. Lỗi mạng giữ bản chờ theo tài khoản trong IndexedDB, thử lại khi đăng nhập đúng tài khoản.
+4. Gia sư nhận chỉ số tổng hợp khi được bật. Bài nhạc gốc, thao tác phím thô và âm thanh mic có chính sách riêng ở [06](06-gia-su.md).
+
+## Tổ chức mã nguồn dự kiến
+
+| Vị trí | Trách nhiệm |
+|---|---|
+| src/app | App Router, bố cục, trang tiếng Việt và route handlers |
+| src/components/ui, src/components/piano | shadcn/ui, phím đàn, nốt rơi, khuông và thanh điều khiển |
+| src/lib/music | Dòng thời gian, nhịp, ánh xạ khuông, ghép nốt và tính điểm thuần TypeScript |
+| src/lib/devices | Web MIDI, cầu nối, Web Audio, đồng hồ và hiệu chỉnh |
+| src/features | Học, luyện, thư viện, thống kê và gia sư |
+| src/server | Xác thực, Drizzle, lưu file, nhập liệu, Gemini và phiên ghép thiết bị |
+| content, drizzle, tests | Giáo trình có phiên bản, migration, mẫu mô phỏng, kiểm thử trình duyệt |
+| deploy | Dockerfile, Compose, hướng dẫn cấu hình, sao lưu và khôi phục |
+
+Ưu tiên một tiến trình Next.js trên Node.js. Nếu cần cầu nối, thêm dịch vụ WebSocket nội bộ có xác thực sau NPM. Chỉ tải Web MIDI, Canvas và thư viện khuông phía client ở trang dùng chúng.
+
+## Đăng nhập cá nhân
+
+**Chọn Better Auth** vì dự án mới đã có SQLite và cần thu hồi từng phiên trên nhiều thiết bị. [Nhóm Auth.js](https://github.com/nextauthjs/next-auth#readme) khuyên dự án mới dùng Better Auth. Dùng [Google provider](https://www.better-auth.com/docs/authentication/google) và [Drizzle adapter](https://www.better-auth.com/docs/adapters/drizzle). Sinh schema từ cấu hình đã khóa phiên bản, rà soát và đưa vào cùng luồng migration Drizzle.
+
+Production chỉ bật Google. Local/test trên loopback cho phép thêm tài khoản mật khẩu được tạo qua pnpm seed với SQLite riêng. Kiểm tra email đã xác minh khớp ALLOWED_EMAIL trước khi tạo người dùng. Ràng buộc chủ sở hữu duy nhất ở DB, kiểm tra Google sub qua accountId của provider Google trước khi cấp quyền. Từ chối liên kết tự động tài khoản khác cùng email. Không cấp quyền nếu thiếu cấu hình hoặc danh tính không khớp. Mỗi API riêng kiểm tra phiên và chủ sở hữu phía server.
+
+## Mô hình dữ liệu SQLite
+
+Mỗi bảng có khóa chính id trừ khi ghi khóa ghép. Dùng khóa ngoại, thời gian UTC, múi giờ người học cho lịch ngày. Kiểm tra quyền sở hữu ở máy chủ.
+
+| Bảng | Trường chính và ràng buộc |
+|---|---|
+| user, session, account, verification | [Better Auth quản lý](https://www.better-auth.com/docs/concepts/database). Khóa ngoại user_id trong bảng học tập tham chiếu user.id |
+| owner_profile | Một hàng duy nhất, user_id duy nhất, Google sub đã ghim và timezone. Khởi tạo nguyên tử trước khi mở quyền truy cập |
+| devices | user_id, tên hiển thị, loại kết nối, offset_ms, tùy chọn âm thanh và hiển thị |
+| skills, lessons | Mã ổn định, chương, thứ tự, phiên bản, mục tiêu, nội dung đã kiểm tra |
+| lesson_prerequisites, lesson_skills | Khóa ghép lesson_id với prerequisite_id hoặc skill_id. Kiểm tra chu trình lúc xuất bản |
+| pieces, arrangements | Tên, nguồn, quyền sử dụng, owner_id cho file riêng. Bản phối có piece_id, cấp độ, version, fingerprint, đường dẫn dữ liệu đã chuẩn hóa |
+| exercises | lesson_id, arrangement_id, skill_id, đoạn, tay, chế độ, tiêu chí đạt |
+| attempts | user_id, client_attempt_id duy nhất theo người dùng, arrangement_id, version, exercise_id tùy chọn, BPM, đoạn, chế độ, chỉ số, thời điểm |
+| lesson_progress, skill_state | Khóa ghép người học với bài hoặc kỹ năng, trạng thái, bằng chứng, next_review_at |
+| daily_plans, plan_items | Một kế hoạch mỗi người mỗi ngày, các mục có thứ tự, thời lượng, lý do và trạng thái |
+| ai_usage | user_id, loại tác vụ, model, ngày, lượng dùng nếu có, trạng thái. Không lưu hội thoại mặc định |
+
+Lập chỉ mục cho lịch sử theo người và ngày, lịch ôn đến hạn, fingerprint theo chủ sở hữu. Giữ bản phối đã có lịch sử theo phiên bản. Không ghi đè kết quả cũ khi cập nhật giáo trình.
+
+## Hợp đồng giữa các phần
+
+- Bản phối có độ phân giải tick, bản đồ tempo và số chỉ nhịp, ô nhịp, danh sách sự kiện. Mỗi nốt có id, pitch MIDI, tick bắt đầu và kết thúc, tay nếu biết, ngón nếu có, liên kết ký hiệu và lần lặp. Mỗi bộ hiển thị dùng cùng vị trí phát.
+- Sự kiện đàn gồm nguồn, số thứ tự, thời gian đơn điệu, kênh, loại, số phím hoặc controller và giá trị. Cầu nối phải đổi về đồng hồ bên nhận trước khi chấm.
+- GET /api/today trả bài được đề xuất và lý do. GET /api/arrangements/{id} trả bản phối đúng phiên bản sau kiểm tra quyền.
+- POST /api/attempts nhận mã lượt, phiên bản, thông số tập và số liệu. Gửi trùng trả kết quả đã có. Cùng mã nhưng nội dung khác trả 409. Máy chủ kiểm tra miền giá trị trước khi cập nhật kỹ năng.
+- POST /api/imports nhận tệp và trả bản xem trước hoặc lỗi có vị trí. POST /api/imports/{id}/confirm lưu lựa chọn track và bản phối.
+- POST /api/tutor/chat và POST /api/tutor/live-token yêu cầu phiên hợp lệ, kiểm tra nguồn yêu cầu và hạn mức. POST /api/bridge/pair chỉ dùng khi cần cầu nối.
+- Quy ước lỗi gồm mã, thông báo tiếng Việt và hành động thử lại. Phân biệt chưa đăng nhập, sai quyền, dữ liệu lỗi, quá hạn mức và mất dịch vụ. Không trả lỗi thô chứa bí mật.

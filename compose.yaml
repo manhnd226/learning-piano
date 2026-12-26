@@ -1,0 +1,26 @@
+services:
+  piano:
+    build: .
+    restart: unless-stopped
+    environment:
+      APP_ENV: production
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?required}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:?required}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?required}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:?required}
+      ALLOWED_EMAIL: ${ALLOWED_EMAIL:?required}
+    volumes:
+      - piano-data:/data
+    networks:
+      npm_network:
+        aliases: [learning-piano]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+networks:
+  npm_network:
+    external: true
+volumes:
+  piano-data:
