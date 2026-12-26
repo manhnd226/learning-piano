@@ -20,14 +20,23 @@ import {
 } from "@/components/ui/select";
 import { Brand } from "@/components/brand";
 import { client } from "@/lib/client";
-import { empty, note, receive } from "@/lib/midi";
+import { note } from "@/lib/midi";
+import { Keyboard } from "@/components/piano/keyboard";
+import { Metronome } from "@/components/piano/metronome";
+import { usePiano } from "@/components/piano/use-piano";
+import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 
 export function Setup() {
 	const [ready, setReady] = useState(false);
-	const [state, setState] = useState(empty);
+	const [tab, setTab] = useState("setup");
+	const playing = tab === "play";
+	const [zoom, setZoom] = useState(false);
 	const [ports, setPorts] = useState<MIDIInput[]>([]);
 	const [id, choose] = useState("");
 	const selected = ports.find((p) => p.id === id);
+	const piano = usePiano(selected, playing);
+	const { state, metrics } = piano;
 	const [message, setMessage] = useState("");
 	const [loading, setLoading] = useState(false);
 	const access = useRef<MIDIAccess | null>(null);
@@ -42,7 +51,6 @@ export function Setup() {
 		function pause() {
 			if (document.hidden) {
 				cleanup.current();
-				setState((s) => ({ ...s, held: [], pedal: false }));
 			}
 		}
 		document.addEventListener("visibilitychange", pause);
@@ -53,19 +61,6 @@ export function Setup() {
 			if (access.current) access.current.onstatechange = null;
 		};
 	}, []);
-	useEffect(() => {
-		setState(empty);
-		if (!selected) return;
-		selected.onmidimessage = (event) => {
-			const data = event.data;
-			if (data) setState((s) => receive(s, data));
-		};
-		return () => {
-			selected.onmidimessage = null;
-			void selected.close();
-		};
-	}, [selected]);
-
 	async function connect() {
 		if (!navigator.requestMIDIAccess) {
 			setMessage(
@@ -89,7 +84,7 @@ export function Setup() {
 						? old
 						: ((
 								list.find((x) =>
-									/yamaha|ydp|digital piano/i.test(x.name ?? ""),
+									/yamaha|ydp|arius|digital piano/i.test(x.name ?? ""),
 								) ?? list[0]
 							)?.id ?? ""),
 				);
@@ -165,7 +160,8 @@ export function Setup() {
 						{
 							date: new Date(),
 							browser: navigator.userAgent,
-							connection: "Web MIDI",
+							connection: selected ? "Web MIDI" : "Mô phỏng",
+							renderLatencyMs: metrics,
 							cable: "USB-C → USB-B (dự kiến, cần xác nhận)",
 							device: selected?.name,
 							manufacturer: selected?.manufacturer,
@@ -202,136 +198,220 @@ export function Setup() {
 					Đăng xuất
 				</Button>
 			</header>
-			<h1>Kết nối đàn piano</h1>
-			<p className="intro">
-				Bật Yamaha YDP-105 và nối cổng USB TO HOST dưới đàn với máy bằng cáp
-				USB-C sang USB-B.
-			</p>
-			<section className="instrument">
-				<div className="row">
-					<h2>
-						<Piano />
-						Tín hiệu MIDI
-					</h2>
-					{selected ? (
-						<Button variant="outline" onClick={() => setState(empty)}>
-							<RotateCcw size={16} />
-							Đặt lại
-						</Button>
-					) : (
-						<Button onClick={connect} disabled={!ready || loading}>
-							<Cable size={19} />
-							{loading ? "Đang tìm đàn…" : "Kết nối đàn"}
-						</Button>
-					)}
+			<Tabs
+				value={tab}
+				onValueChange={(v) => {
+					cleanup.current();
+					piano.onPause.current?.();
+					piano.release();
+					piano.toggleMonitor(false);
+					setTab(v);
+				}}
+			>
+				<div className="row heading">
+					<h1>{playing ? "Chơi tự do" : "Kết nối đàn piano"}</h1>
+					<TabsList aria-label="Chế độ đàn">
+						<TabsTrigger value="setup">
+							<Cable size={17} />
+							Thiết lập
+						</TabsTrigger>
+						<TabsTrigger value="play">
+							<Piano size={17} />
+							Chơi tự do
+						</TabsTrigger>
+					</TabsList>
 				</div>
-				{ports.length > 0 && (
-					<>
-						<label htmlFor="port">Cổng MIDI</label>
-						<Select value={id} onValueChange={choose}>
-							<SelectTrigger id="port">
-								<SelectValue />
-							</SelectTrigger>
-							<SelectContent position="popper" align="start" sideOffset={6}>
-								{ports.map((p) => (
-									<SelectItem value={p.id} key={p.id}>
-										{p.name || p.id}
-									</SelectItem>
-								))}
-							</SelectContent>
-						</Select>
-					</>
-				)}
-				{message && <p role="alert">{message}</p>}
-				<div className="keyboard" aria-hidden="true">
-					{Array.from({ length: 88 }, (_, i) => i + 21).map((n) => {
-						const black = [1, 3, 6, 8, 10].includes(n % 12);
-						return (
-							<div
-								key={n}
-								className={
-									(black ? "black " : "white ") +
-									(state.held.includes(n) ? "pressed" : "")
-								}
-							>
-								{n === 60 ? "C4" : ""}
-							</div>
-						);
-					})}
-				</div>
-				<div className="row readings" aria-live="polite">
-					<strong>
-						{state.held.map(note).join(" · ") ||
-							(state.last < 0 ? "Chưa nhấn phím" : "Đã nhả phím")}
-					</strong>
-					<span>Lực phím {state.velocity} / 127</span>
-					<span>Pedal {state.pedal ? "đang đạp" : "đã nhả"}</span>
-				</div>
-			</section>
-			<div className="panels">
-				<section>
-					<h2>Thử trên đàn</h2>
-					<p className="text-sm text-muted leading-6">
-						Tìm nhóm hai phím đen gần giữa đàn. Phím trắng sát bên trái nhóm đó
-						là Đô giữa.
-					</p>
-					{[
-						[state.middle, "Tìm Đô giữa (C4)"],
-						[
-							state.presses > 0 && state.releases === state.presses,
-							`Nhấn và nhả phím · ${state.presses} / ${state.releases}`,
-						],
-						[state.chords > 0, `Giữ ba phím cùng lúc · ${state.chords}`],
-						[
-							state.pedals > 0 && !state.pedal,
-							`Đạp và nhả pedal phải · ${state.pedals}`,
-						],
-					].map(([done, title]) => (
-						<div key={String(title)} className="task">
-							<CheckCircle2
-								size={18}
-								aria-label={done ? "Đã đạt" : "Chưa đạt"}
-								className={done ? "text-success" : "text-muted"}
-							/>
-							{title}
-						</div>
-					))}
-					<Button variant="ghost" className="px-0" onClick={report}>
-						<Download size={16} />
-						Tải báo cáo
-					</Button>
-				</section>
-				<section>
-					<h2>Kiểm tra micro</h2>
+				{playing ? (
 					<p className="intro">
-						Tùy chọn cho gia sư giọng nói. Thử trong 10 giây trên thiết bị,
-						không lưu hoặc gửi âm thanh.
+						{selected
+							? "Chơi trên đàn thật. Bật tiếng web nếu bạn đã tắt loa đàn để tránh nghe hai lần."
+							: "Chạm vào phím hoặc dùng ← → và phím cách để thử đàn. Bật tiếng web nếu muốn nghe."}
 					</p>
-					<Button
-						variant="outline"
-						disabled={mic === "Đang xin quyền…"}
-						onClick={microphone}
-					>
-						{level >= 0 ? (
-							<>
-								<MicOff size={18} />
-								Dừng thử
-							</>
-						) : (
-							<>
-								<Mic size={18} />
-								Thử micro
-							</>
-						)}
-					</Button>
-					<p className="mt-3 text-sm text-muted" role="status">
-						{mic}
+				) : (
+					<p className="intro">
+						Bật Yamaha YDP-105 và nối cổng USB TO HOST dưới đàn với máy bằng cáp
+						USB-C sang USB-B.
 					</p>
-					{level >= 0 && (
-						<progress aria-label="Mức âm" max={100} value={level} />
+				)}
+				<section className="instrument">
+					<div className="row">
+						<h2>
+							<Piano />
+							{playing
+								? selected
+									? selected.name || "Đàn MIDI"
+									: "Đàn mô phỏng"
+								: "Tín hiệu MIDI"}
+						</h2>
+						<div className="flex items-center flex-wrap gap-4">
+							{playing && (
+								<>
+									<div className="option">
+										<label htmlFor="zoom">Phóng to</label>
+										<Switch
+											id="zoom"
+											checked={zoom}
+											onCheckedChange={(v) => {
+												piano.release();
+												setZoom(v);
+											}}
+										/>
+									</div>
+									<div className="option">
+										<label htmlFor="sound">Tiếng web</label>
+										<Switch
+											id="sound"
+											disabled={piano.paused}
+											checked={piano.listening}
+											onCheckedChange={piano.toggleMonitor}
+										/>
+									</div>
+								</>
+							)}
+							{selected ? (
+								<Button variant="outline" onClick={piano.reset}>
+									<RotateCcw size={16} />
+									Đặt lại
+								</Button>
+							) : (
+								<Button onClick={connect} disabled={!ready || loading}>
+									<Cable size={19} />
+									{loading ? "Đang tìm đàn…" : "Kết nối đàn"}
+								</Button>
+							)}
+						</div>
+					</div>
+					{ports.length > 0 && (!playing || ports.length > 1) && (
+						<>
+							<label htmlFor="port">Cổng MIDI</label>
+							<Select value={id} onValueChange={choose}>
+								<SelectTrigger id="port">
+									<SelectValue />
+								</SelectTrigger>
+								<SelectContent position="popper" align="start" sideOffset={6}>
+									{ports.map((p) => (
+										<SelectItem value={p.id} key={p.id}>
+											{p.name || p.id}
+										</SelectItem>
+									))}
+								</SelectContent>
+							</Select>
+						</>
 					)}
+					{message && <p role="alert">{message}</p>}
+					{piano.error && <p role="alert">{piano.error}</p>}
+					{piano.paused && (
+						<div className="row paused">
+							<span>Đã tạm dừng. Nhả phím và pedal trước khi tiếp tục.</span>
+							<Button onClick={piano.resume}>Tiếp tục nhận phím</Button>
+						</div>
+					)}
+					<Keyboard
+						key={piano.generation}
+						state={state}
+						zoom={playing && zoom}
+						play={piano.touch}
+						painted={piano.painted}
+					/>
+					<div className="row readings" aria-live="polite">
+						<strong>
+							{state.held.map(note).join(" · ") ||
+								(state.last < 0 ? "Chưa nhấn phím" : "Đã nhả phím")}
+						</strong>
+						{state.sustained.length > 0 && (
+							<span className="text-success">
+								Đang ngân · {state.sustained.map(note).join(" · ")}
+							</span>
+						)}
+						<span>Lực phím {state.velocity} / 127</span>
+						<span>Pedal {state.pedal ? "đang đạp" : "đã nhả"}</span>
+					</div>
 				</section>
-			</div>
+				<TabsContent
+					value="play"
+					forceMount
+					className="data-[state=inactive]:hidden"
+				>
+					<Metronome
+						audioContext={piano.audioContext}
+						onPause={piano.onPause}
+						disabled={piano.paused}
+						device={selected?.id ?? "touch"}
+					/>
+				</TabsContent>
+				<TabsContent value="setup">
+					<div className="panels">
+						<section>
+							<h2>Thử trên đàn</h2>
+							<p className="text-sm text-muted leading-6">
+								Tìm nhóm hai phím đen gần giữa đàn. Phím trắng sát bên trái nhóm
+								đó là Đô giữa.
+							</p>
+							{[
+								[state.middle, "Tìm Đô giữa (C4)"],
+								[
+									state.presses > 0 && state.releases === state.presses,
+									`Nhấn và nhả phím · ${state.presses} / ${state.releases}`,
+								],
+								[state.chords > 0, `Giữ ba phím cùng lúc · ${state.chords}`],
+								[
+									state.pedals > 0 && !state.pedal,
+									`Đạp và nhả pedal phải · ${state.pedals}`,
+								],
+							].map(([done, title]) => (
+								<div key={String(title)} className="task">
+									<CheckCircle2
+										size={18}
+										aria-label={done ? "Đã đạt" : "Chưa đạt"}
+										className={done ? "text-success" : "text-muted"}
+									/>
+									{title}
+								</div>
+							))}
+							{metrics.count > 0 && (
+								<p className="text-sm text-muted">
+									MIDI đến khung hình · P50 {metrics.p50.toFixed(1)} ms · P95{" "}
+									{metrics.p95.toFixed(1)} ms ({metrics.count} mẫu)
+								</p>
+							)}
+							<Button variant="ghost" className="px-0" onClick={report}>
+								<Download size={16} />
+								Tải báo cáo
+							</Button>
+						</section>
+						<section>
+							<h2>Kiểm tra micro</h2>
+							<p className="intro">
+								Tùy chọn cho gia sư giọng nói. Thử trong 10 giây trên thiết bị,
+								không lưu hoặc gửi âm thanh.
+							</p>
+							<Button
+								variant="outline"
+								disabled={mic === "Đang xin quyền…"}
+								onClick={microphone}
+							>
+								{level >= 0 ? (
+									<>
+										<MicOff size={18} />
+										Dừng thử
+									</>
+								) : (
+									<>
+										<Mic size={18} />
+										Thử micro
+									</>
+								)}
+							</Button>
+							<p className="mt-3 text-sm text-muted" role="status">
+								{mic}
+							</p>
+							{level >= 0 && (
+								<progress aria-label="Mức âm" max={100} value={level} />
+							)}
+						</section>
+					</div>
+				</TabsContent>
+			</Tabs>
 		</main>
 	);
 }

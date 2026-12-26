@@ -1,6 +1,6 @@
 # Kế hoạch tổng thể · Tự học piano với Yamaha YDP-105
 
-Đã duyệt ngày 26/12/2026. Đang triển khai [Phase 01](01-nen-tang.md). Người mới có thể tự kết nối đàn, hoàn thành một bài học bằng tiếng Việt, hiểu mình cần sửa gì và tập tiếp trên thiết bị khác. Đích dài hạn là đọc nhạc và chơi độc lập những bản nhạc phim yêu thích.
+Đã duyệt ngày 26/12/2026. Đang triển khai [Phase 02](02-dan.md). Mốc Phase 01 ở commit `45240e7`. Người mới có thể tự kết nối đàn, hoàn thành một bài học bằng tiếng Việt, hiểu mình cần sửa gì và tập tiếp trên thiết bị khác. Đích dài hạn là đọc nhạc và chơi độc lập những bản nhạc phim yêu thích.
 
 ## Phạm vi đã chọn
 

@@ -196,36 +196,6 @@ input::placeholder {
 	padding: 26px;
 	border-radius: 18px;
 }
-.keyboard {
-	display: flex;
-	height: 108px;
-	overflow: hidden;
-	border-radius: 5px;
-	margin: 24px 0 18px;
-}
-.white {
-	flex: 1;
-	background: linear-gradient(#bab9b7, var(--color-foreground) 65%);
-	border: 1px solid var(--color-background);
-	color: var(--color-background);
-	font-size: 11px;
-	display: grid;
-	align-items: end;
-	text-align: center;
-	border-radius: 0 0 4px 4px;
-}
-.black {
-	width: 1.28%;
-	margin: 0 -.64%;
-	position: relative;
-	height: 63%;
-	background: linear-gradient(#08090b 80%, #343b46);
-	border-radius: 0 0 3px 3px;
-	box-shadow: 0 3px 4px #0007;
-}
-.pressed {
-	background: var(--color-primary);
-}
 .readings,
 .task {
 	font-size: 14px;
@@ -255,17 +225,172 @@ progress {
 	.instrument {
 		padding: 16px;
 	}
-	.keyboard {
-		height: 80px;
-	}
-	.white {
-		min-width: 0;
-		font-size: 0;
-	}
 	.studio .brand {
 		font-size: 18px;
 	}
 	.studio header button {
 		padding: 4px;
+	}
+}
+.keys {
+	display: block;
+	width: 100%;
+	height: clamp(108px, 13vw, 160px);
+	margin: 22px 0;
+	border-radius: 6px;
+}
+.keys[tabindex] {
+	touch-action: none;
+	cursor: pointer;
+	user-select: none;
+}
+.option {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 44px;
+}
+.option label,
+.options label {
+	margin: 0;
+	cursor: pointer;
+}
+.instrument h2 {
+	overflow-wrap: anywhere;
+	min-width: 0;
+}
+.paused {
+	margin-top: 20px;
+	color: var(--color-primary);
+	font-size: 14px;
+}
+.tempo {
+	margin-top: 24px;
+}
+.tempo-grid {
+	display: grid;
+	grid-template-columns: 1.2fr 1fr 1.1fr;
+	gap: 5%;
+	margin-top: 24px;
+}
+.speed {
+	display: grid;
+	grid-template-columns: 44px 1fr 44px;
+	align-items: center;
+	gap: 8px;
+}
+.speed button {
+	padding: 0;
+}
+.speed strong {
+	font-family: var(--font-serif);
+	font-size: 36px;
+	font-variant-numeric: tabular-nums;
+	font-weight: 500;
+}
+.speed span,
+.timing p {
+	color: var(--color-muted);
+	font-size: 14px;
+}
+.options {
+	display: grid;
+	align-content: start;
+	gap: 8px;
+}
+.options .row {
+	min-height: 44px;
+}
+.timing p {
+	line-height: 1.6;
+	margin: 8px 0 12px;
+}
+.timing h3 {
+	font-weight: 500;
+}
+.beat {
+	display: grid;
+	place-items: center;
+	border-radius: 50%;
+	width: 30px;
+	height: 30px;
+	color: var(--color-muted);
+	font-size: 13px;
+	border: 1px solid var(--color-border);
+	font-variant-numeric: tabular-nums;
+}
+.beat[data-accent="true"] {
+	border-color: var(--color-primary);
+}
+.beat[data-current="true"] {
+	background: var(--color-foreground);
+	color: var(--color-background);
+}
+.beat[data-current="true"][data-accent="true"] {
+	background: var(--color-primary);
+}
+@media (max-width: 900px) {
+	.tempo-grid {
+		grid-template-columns: 1fr 1fr;
+		gap: 26px 6%;
+	}
+	.timing {
+		grid-column: 1 / -1;
+	}
+	.heading h1 {
+		font-size: 32px;
+	}
+}
+@media (max-width: 650px) {
+	.tempo-grid {
+		grid-template-columns: 1fr;
+	}
+	.panels {
+		gap: 28px;
+	}
+	.studio header {
+		margin-bottom: 24px;
+	}
+	.heading {
+		flex-direction: column-reverse;
+		align-items: stretch;
+		gap: 24px;
+	}
+	.heading [role="tablist"] {
+		width: 100%;
+	}
+	.studio h2 {
+		font-size: 22px;
+	}
+	.instrument button {
+		max-width: 100%;
+	}
+}
+@media (min-width: 901px) and (max-height: 900px) {
+	.studio header {
+		padding: 14px 0;
+		margin-bottom: 22px;
+	}
+	.studio {
+		padding-bottom: 20px;
+	}
+	.studio .intro {
+		margin: 2px 0 12px;
+	}
+	.studio h1 {
+		font-size: 38px;
+	}
+	.instrument {
+		padding: 18px 22px;
+	}
+	.keys {
+		height: clamp(108px, 17vh, 148px);
+		margin: 15px 0;
+	}
+	.tempo {
+		margin-top: 16px;
+	}
+	.tempo-grid {
+		margin-top: 14px;
 	}
 }

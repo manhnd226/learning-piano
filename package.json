@@ -42,6 +42,8 @@
     "build": "next build",
     "start": "next start",
     "check": "tsc --noEmit && biome lint src scripts tests && designmd lint DESIGN.md && tsx --test tests/*.test.ts",
+    "test:touch": "node --experimental-strip-types scripts/touch.mts",
+    "test:clock": "node --experimental-strip-types scripts/clock-check.mts",
     "smoke": "node --experimental-strip-types scripts/smoke.mts",
     "migrate": "tsx scripts/migrate.ts",
     "seed": "node --env-file-if-exists=.env.local --import tsx scripts/seed.ts"

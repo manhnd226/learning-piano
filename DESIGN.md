@@ -34,5 +34,11 @@ Premium Cinematic. Một sân khấu tối với ánh champagne, khoảng thở 
 ## Thành phần
 Tiêu đề Lora co giãn 36–56px. Nội dung Be Vietnam Pro 16px. Button shadcn cao tối thiểu 44px. Dùng primary cho hành động chính và viền focus cách 4px. Nhãn trạng thái kèm chữ, lỗi kèm hướng giải quyết. Dùng T và P cùng màu left và right khi phân tay. Canvas lấy biến CSS từ theme.
 
+## Phòng đàn
+
+Dùng Tabs của shadcn cho Thiết lập và Chơi tự do. Điều chỉnh tốc độ bằng Slider cùng hai nút tăng giảm. Dùng Select cho cổng và số chỉ nhịp, Switch cho tùy chọn bật tắt. Vùng chạm cao ít nhất 44px. Trên màn hình thấp, ưu tiên nhìn thấy cả bàn phím lẫn nút bắt đầu.
+
+Canvas dùng màu foreground cho phím trắng, background và card cho phím đen. Phím đang giữ chuyển sang primary và hạ xuống một chút. Nốt còn ngân dùng success. Dòng bên dưới ghi tên nốt và trạng thái pedal. Giữ nhãn Đô giữa C4 ở cả hai mức phóng. Không dùng màu tay trái và tay phải để suy đoán tay người chơi.
+
 ## Kiểm tra
 Giữ chữ có dấu, tương phản 4,5:1, thứ tự Tab và thao tác cảm ứng. Tránh chuyển động nền trong lúc luyện, hỗ trợ giảm chuyển động. Không hardcode bảng màu trong component. Đối chiếu [màn hình](docs/plans/giao-dien.md) sau khi xoay iPad.

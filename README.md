@@ -1,6 +1,6 @@
 # Aria Piano
 
-Phòng tập piano tiếng Việt cho Yamaha YDP-105. Phase 01 có đăng nhập, thử MIDI, thử micro và xuất báo cáo. Xem [kế hoạch](docs/plans/README.md), [quy chuẩn giao diện](DESIGN.md) và [hướng dẫn agent](AGENTS.md).
+Phòng tập piano tiếng Việt cho Yamaha YDP-105. Phase 02 có đàn tương tác, nhịp, hiệu chỉnh và báo cáo MIDI. Xem [kế hoạch](docs/plans/README.md), [quy chuẩn giao diện](DESIGN.md) và [hướng dẫn agent](AGENTS.md).
 
 ## Mở trên máy cá nhân
 
@@ -25,10 +25,23 @@ Mở [localhost:3100](http://localhost:3100) bằng Chrome hoặc Edge. Local ch
 4. Rút cáp, cắm lại và kiểm tra mỗi lần bấm chỉ ghi một lượt. Khi không thấy thiết bị, kiểm tra quyền MIDI, cáp dữ liệu và cổng đang chọn.
 5. Trên iPad dùng URL HTTPS đã triển khai với trình duyệt hỗ trợ Web MIDI. Địa chỉ localhost của máy tính chỉ dùng được ngay trên máy đó. Chưa có xác nhận phần cứng iPad. Nếu OAuth hoặc MIDI không hoạt động, ghi rõ trình duyệt và bước lỗi để đánh giá cầu nối.
 
+## Chơi tự do
+
+Sau khi đăng nhập, vào [phòng đàn](http://localhost:3100/setup) và chọn **Chơi tự do**. Hai chế độ dùng chung cổng MIDI.
+
+- **Đàn thật** — Dùng loa YDP-105. Tiếng web mặc định tắt. Nhấn phím để thấy màu vàng và lực nhấn. Giữ pedal phải khi nhả phím để thấy nốt ngân màu xanh. Nhả pedal để kết thúc. CC64 được đọc theo hai trạng thái.
+- **Không có đàn** — Chọn Tiếng web để nghe âm tổng hợp khi chạm phím. Dùng nhiều ngón hoặc lướt tay trên màn hình. Trên máy tính, dùng Tab chọn bàn phím, mũi tên trái/phải chọn nốt rồi giữ phím cách. Phóng to chuyển từ 88 phím A0–C8 sang C3–C5.
+- **Giữ nhịp** — Thử 60 BPM ở 4/4. Mỗi giây có một phách, mỗi ô có bốn phách. Nghe một ô đếm vào. Khi ô 1 bắt đầu, thử bấm Đô giữa đúng phách 1. Tùy chọn nhấn phách đầu giúp nhận ra đầu ô nhịp. Đổi số chỉ nhịp sẽ dừng và trở về đầu.
+- **Hiệu chỉnh** — Khi đã qua đếm vào, chạm Gõ theo nhịp 8 lần trên 8 phách khác nhau. Trung vị có dấu được lưu trong localStorage theo cổng MIDI hoặc đàn mô phỏng trên trình duyệt hiện tại. Có thể gõ lại để thay kết quả. Số đo phản ánh cả cách người học gõ và đường âm thanh. Chưa dùng để chấm bài.
+- **Gián đoạn** — Khi mất cổng hoặc ẩn trang, ứng dụng giải phóng phím và dừng máy đếm. Nhả phím và pedal, kiểm tra cổng, chọn Tiếp tục nhận phím rồi bật nhịp lại. Không tự phát âm thanh khi quay lại.
+- **Đo phản hồi** — Trong Thiết lập, chơi đàn rồi tải báo cáo. P50 và P95 tính theo tối đa 512 sự kiện MIDI gần nhất từ lúc xử lý đến callback khung hình sau khi vẽ. Không dùng số này để suy ra độ trễ của đàn, cáp hay loa.
+
 ## Kiểm thử
 
 - `pnpm check` kiểm tra TypeScript, Biome, định dạng DESIGN.md, màu theme, chủ sở hữu và sự kiện MIDI.
 - `pnpm smoke` trong terminal thứ hai khi dev đang mở. Dùng Chrome đã cài, tài khoản local, MIDI và micro giả lập. Ảnh 4 kích thước lưu ở test-results. Có thể dùng Chromium qua `pnpm exec playwright install chromium` rồi `CHROME_CHANNEL=chromium pnpm smoke`.
+- `pnpm exec playwright install webkit` rồi `pnpm test:touch` để kiểm tra thao tác chạm và xoay màn hình trên WebKit khi local đang chạy.
+- `pnpm test:clock` dùng Chrome tắt tiếng trong 10 phút. Kiểm tra số phách và sai lệch lịch Web Audio, không đo âm phát từ loa.
 - `pnpm build` tạo bản Next.js standalone. Docker đóng gói thêm static và migration. `pnpm migrate` chạy trên DATABASE_PATH của tiến trình, mặc định data/aria.db. Ứng dụng tự áp dụng migration khi mở DB.
 
 Để thử riêng image production trên máy có Docker, chạy `docker build -t aria-piano:phase01 .` rồi `sh scripts/docker-smoke.sh`. Bài thử dùng khóa giả, kiểm tra URL chuyển hướng Google, HTTP, lưu SQLite qua restart và dọn container, volume thử. Không cần tạo npm_network để chạy bài thử này.
@@ -43,4 +56,4 @@ Mở [localhost:3100](http://localhost:3100) bằng Chrome hoặc Edge. Local ch
 
 ## Giới hạn hiện tại
 
-Chưa có bài học, âm mẫu hoặc Gemini trong Phase 01. Cầu nối iPad là phương án dự phòng sau kiểm tra thiết bị. Xem [biên bản phase](docs/plans/01-nen-tang.md).
+Chưa có bài học, bản nhạc mẫu hoặc Gemini trong Phase 02. Cầu nối iPad là phương án dự phòng sau kiểm tra thiết bị. Xem [Phase 01](docs/plans/01-nen-tang.md) và [Phase 02](docs/plans/02-dan.md).
