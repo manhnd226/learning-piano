@@ -9,9 +9,11 @@ import {
 } from "@/lib/midi";
 import { Monitor } from "@/lib/music/sound";
 import { percentile } from "@/lib/music/geometry";
+import { useReportScreen } from "@/components/tutor/screen";
 
 export function usePiano(selected: MIDIInput | undefined, playing: boolean) {
 	const [state, render] = useState(empty);
+	useReportScreen({ held: state.held.length > 0 });
 	const current = useRef(empty);
 	const seq = useRef(0);
 	const [paused, setPaused] = useState(false);

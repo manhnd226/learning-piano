@@ -24,6 +24,7 @@ import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Consent, LivePanel } from "@/components/tutor/live-panel";
+import { personal } from "@/lib/library/model";
 import { slots } from "@/lib/tutor/coach";
 import type { Plan } from "@/server/plan";
 type Props = {
@@ -180,7 +181,11 @@ export function Tutor({ initial, partition, topics, services }: Props) {
 				Hỏi gia sư <ChevronRight size={16} />
 			</a>
 			{plan.goalPiece && (
-				<Link className="lesson-link" href="/library">
+				<Link
+					data-private={personal(plan.goalPiece.piece) || undefined}
+					className="lesson-link"
+					href="/library"
+				>
 					Mục tiêu · {plan.goalPiece.title} · Ô {plan.goalPiece.a}–
 					{plan.goalPiece.b} · Bài bổ trợ {plan.goalPiece.lesson}
 				</Link>
@@ -241,6 +246,11 @@ export function Tutor({ initial, partition, topics, services }: Props) {
 							return (
 								<li
 									key={slots[i]}
+									data-private={
+										personal(
+											/^\/practice\/([^?]+)/.exec(item.href)?.[1] ?? "",
+										) || undefined
+									}
 									aria-current={i === current ? "step" : undefined}
 								>
 									<span className="number">

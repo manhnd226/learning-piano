@@ -9,9 +9,13 @@ import {
 	section,
 	sampleRange,
 	sampleKeys,
-	parseAction,
 } from "../src/lib/tutor/lesson";
-import { liveConsent, promptFor } from "../src/server/lesson-context";
+import { describe, parseCall } from "../src/lib/tutor/live-tools";
+import {
+	lessonTools,
+	liveConsent,
+	promptFor,
+} from "../src/server/lesson-context";
 import { liveBody } from "../src/server/gemini";
 
 function send(trial: Trial, key: number, down = true) {
@@ -83,7 +87,7 @@ test("pedal follows the four separate physical actions", () => {
 	assert.ok(trial.done);
 	assert.equal(trial.errors, 0);
 });
-test("lesson Live uses bounded server-authored context and exact commands", () => {
+test("lesson Live uses bounded server-authored context and an allowlist of tools", () => {
 	const ctx = { lesson: "06", step: 2, group: 1, errors: 2 };
 	assert.ok(
 		liveConsent.safeParse({ consent: true, lessonContext: ctx }).success,
@@ -106,16 +110,48 @@ test("lesson Live uses bounded server-authored context and exact commands", () =
 	assert.equal(promptFor({ ...ctx, lesson: "999" }), null);
 	const prompt = promptFor(ctx);
 	assert.ok(prompt);
-	const setup = liveBody("gemini-test", 0, prompt).bidiGenerateContentSetup;
+	const setup = liveBody(
+		"gemini-test",
+		0,
+		prompt,
+		lessonTools(ctx),
+	).bidiGenerateContentSetup;
+	assert.deepEqual(
+		setup.tools?.[0].functionDeclarations.map((f) => f.name),
+		["point_at", "play_sample", "propose"],
+	);
 	assert.match(setup.systemInstruction.parts[0].text, /ngón giữa/);
-	assert.equal(parseAction(" Nghe chậm."), "slow");
-	for (const command of [
-		"đã hoàn thành",
-		"tập lại và nghe mẫu",
-		"đừng chia nhỏ",
-		"bật mic",
+	const pedal = course[11].exercises.findIndex((e) => e.kind === "pedal");
+	assert.deepEqual(
+		lessonTools({ lesson: "12", step: pedal + 1, group: 0, errors: 0 }).map(
+			(f) => f.name,
+		),
+		["point_at", "propose"],
+	);
+	const self = course.find((l) => l.exercises[0].kind === "self");
+	assert.ok(self);
+	assert.deepEqual(lessonTools({ ...ctx, lesson: self.id, step: 1 }), []);
+	assert.deepEqual(parseCall("play_sample", { speed: "slow" }), {
+		name: "play_sample",
+		bpm: 40,
+	});
+	for (const [name, args] of [
+		["click", { selector: "button" }],
+		["point_at", { target: "constructor" }],
+		["point_at", null],
+		["play_sample", { speed: 400 }],
+		["propose", { action: "complete" }],
 	])
-		assert.equal(parseAction(command), undefined);
+		assert.equal(parseCall(name, args), null);
+});
+test("Live state reports the judged result without raw key numbers", () => {
+	const trial = new Trial(groups(course[8].exercises[0]), false);
+	send(trial, 72);
+	const text = describe(trial);
+	assert.match(text, /^\[Trạng thái\] Bước 1\/3/);
+	assert.match(text, /Số lỗi: 1/);
+	assert.match(text, /Ứng dụng vừa báo/);
+	assert.doesNotMatch(text, /\b(60|72)\b/);
 });
 
 test("demo markers go dark on rests and persist through held beats", () => {

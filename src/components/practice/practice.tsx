@@ -40,6 +40,7 @@ import { preferencesFor, type Attempt } from "@/lib/practice/attempt";
 import { Stage, type Paint } from "./stage";
 import { useHistory } from "./history";
 
+import { useReportScreen } from "@/components/tutor/screen";
 import { Choice } from "@/components/ui/choice";
 const tips = {
 	wait: "Nhấn các nốt ở sát phím. Khi có nhiều nốt cùng lúc, hãy chơi đủ nhóm để đi tiếp.",
@@ -103,6 +104,7 @@ export function Practice({
 	const source = useRef(device);
 	const player = useRef<Player | null>(null);
 	const paint = useRef<Paint>(() => {});
+	useReportScreen({ from: s.a, to: s.b, bar, busy: playing });
 	const { history, sync, status: storage } = useHistory(partition, id);
 	useEffect(() => {
 		try {

@@ -29,7 +29,7 @@ import {
 	AccordionContent,
 	AccordionTrigger,
 } from "@/components/ui/accordion";
-import { duration, type Card } from "@/lib/library/model";
+import { duration, personal, type Card } from "@/lib/library/model";
 import { GoalSheet, type Goal } from "./goal";
 import { Importer } from "./importer";
 const shelves = ["Quen thuộc", "Giáng sinh", "Cổ điển", "Điện ảnh"];
@@ -197,6 +197,7 @@ export function Collection({
 			)}
 			{goal && (
 				<Button
+					data-private={personal(goal.piece) || undefined}
 					variant="outline"
 					onClick={() => aim(cards.find((c) => c.id === goal.piece) ?? null)}
 				>
@@ -325,7 +326,10 @@ export function Collection({
 					) : (
 						<div className="pieces">
 							{matching.map((c, i) => (
-								<article key={c.id}>
+								<article
+									key={c.id}
+									data-private={personal(c.id) || undefined}
+								>
 									<div className="row">
 										<span className="eyebrow">
 											{String(i + 1).padStart(2, "0")} · {c.style}{" "}

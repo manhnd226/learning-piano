@@ -78,24 +78,6 @@ export function groups(task: Exercise): Group[] {
 			return { tick, keys, cue, hand, finger };
 		});
 }
-export const actions = {
-	sample: "Nghe mẫu",
-	slow: "Nghe chậm",
-	split: "Chia nhỏ",
-	again: "Tập lại",
-	hint: "Chỉ phím",
-};
-export type Action = keyof typeof actions;
-export function parseAction(line: string) {
-	const normalized = line
-		.toLocaleLowerCase("vi")
-		.trim()
-		.replace(/[.!?]+$/, "")
-		.replace(/\s+/g, " ");
-	return (Object.keys(actions) as Action[]).find(
-		(k) => actions[k].toLocaleLowerCase("vi") === normalized,
-	);
-}
 export function section(length: number, current: number) {
 	const start = Math.max(0, Math.min(current, length - 2));
 	return { start, end: Math.min(length, start + 2) };

@@ -3,6 +3,8 @@ import "@fontsource/be-vietnam-pro/400.css";
 import "@fontsource/be-vietnam-pro/500.css";
 import "./globals.css";
 import type { ReactNode } from "react";
+import { Assistant } from "@/components/tutor/assistant";
+import { ScreenProvider } from "@/components/tutor/screen";
 export const metadata = {
 	title: "Aria Piano · Phòng tập cá nhân",
 	description: "Tự học piano bằng tiếng Việt với Yamaha YDP-105",
@@ -10,7 +12,12 @@ export const metadata = {
 export default function Layout({ children }: { children: ReactNode }) {
 	return (
 		<html lang="vi">
-			<body>{children}</body>
+			<body>
+				<ScreenProvider>
+					{children}
+					<Assistant />
+				</ScreenProvider>
+			</body>
 		</html>
 	);
 }

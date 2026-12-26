@@ -13,6 +13,7 @@ import {
 import { Brand } from "@/components/brand";
 import { Landscape } from "@/components/landscape";
 import { client } from "@/lib/client";
+import { personal } from "@/lib/library/model";
 import { Button, variants } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import {
@@ -176,7 +177,11 @@ export function Hub({
 						<ChevronRight size={17} />
 					</Link>
 					{recent && (
-						<Link href={`/practice/${recent.id}`} className="lesson-row mb-5">
+						<Link
+							data-private={personal(recent.id) || undefined}
+							href={`/practice/${recent.id}`}
+							className="lesson-row mb-5"
+						>
 							<div>
 								Tiếp tục luyện · {recent.title}
 								<p>

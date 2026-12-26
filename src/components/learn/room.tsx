@@ -17,6 +17,7 @@ import { History } from "./history";
 import { Diagram } from "./diagram";
 import { Guide } from "./guide";
 import { Drill } from "./drill";
+import { useReportScreen } from "@/components/tutor/screen";
 export function LessonRoom({
 	lesson: l,
 	total,
@@ -42,6 +43,7 @@ export function LessonRoom({
 	const [local, go] = useState<number | null>(null);
 	const step = local ?? saved;
 	const task = l.exercises[step - 1];
+	useReportScreen({ step });
 	const previous = l.requires[0];
 	const last = history.findLast(
 		(e) => e.step === step && e.version === l.version,

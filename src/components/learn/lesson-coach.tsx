@@ -1,28 +1,43 @@
 "use client";
-import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { AudioLines, Play, RotateCcw, Scissors, Square } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { SheetClose } from "@/components/ui/sheet";
-import { Progress } from "@/components/ui/progress";
+import {
+	type ReactNode,
+	useCallback,
+	useContext,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
 import { Keyboard } from "@/components/piano/keyboard";
 import type { usePiano } from "@/components/piano/use-piano";
-import { LivePanel } from "@/components/tutor/live-panel";
-import {
-	Trial,
-	actions,
-	groups,
-	parseAction,
-	sampleRange,
-	sampleKeys,
-	section,
-	type Action,
-	type LessonContext,
-} from "@/lib/tutor/lesson";
+import { type LiveGuide, LivePanel } from "@/components/tutor/live-panel";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { SheetClose } from "@/components/ui/sheet";
 import type { Exercise, Lesson } from "@/lib/learn/course";
 import { studyNote } from "@/lib/learn/trainer";
 import { voice } from "@/lib/music/sound";
 import { ppq } from "@/lib/practice/score";
+import {
+	groups,
+	type LessonContext,
+	sampleKeys,
+	sampleRange,
+	section,
+	Trial,
+} from "@/lib/tutor/lesson";
+import type { LiveHandle, RunTool } from "@/lib/tutor/live";
+import {
+	describe,
+	type Proposal,
+	parseCall,
+	type Target,
+	type ToolResult,
+	targets,
+} from "@/lib/tutor/live-tools";
 import { CoachContext } from "./coach-context";
+import { useReportScreen } from "@/components/tutor/screen";
 import { Diagram } from "./diagram";
 import { Narration } from "./narration";
 
@@ -33,47 +48,27 @@ type Props = {
 };
 function Conversation({
 	context,
-	apply,
+	guide,
+	children,
 }: {
 	context: LessonContext;
-	apply?: (a: Action) => void;
+	guide?: LiveGuide;
+	children?: ReactNode;
 }) {
 	const { partition, disabled } = useContext(CoachContext);
-	const [line, setLine] = useState("");
-	const action = parseAction(line);
 	const box = useRef<HTMLDivElement>(null);
 	useEffect(() => {
-		box.current?.scrollIntoView({ block: action ? "end" : "nearest" });
-	}, [action]);
+		box.current?.scrollIntoView({ block: "nearest" });
+	}, []);
 	return (
 		<div ref={box} className="grid gap-3 rounded-xl border border-border p-4">
-			{apply && !disabled && (
-				<p className="text-sm">
-					Hỏi về bài này hoặc nói riêng một lệnh “nghe mẫu”, “nghe chậm”, “chia
-					nhỏ”, “chỉ phím”, “tập lại”.
-				</p>
-			)}
 			<LivePanel
 				partition={partition}
 				disabled={disabled}
 				lessonContext={context}
-				transcript={apply ? setLine : undefined}
+				guide={guide}
 			/>
-			{apply && action && (
-				<div className="flex flex-wrap items-center gap-2">
-					<Button
-						onClick={() => {
-							setLine("");
-							apply(action);
-						}}
-					>
-						Xác nhận · {actions[action]}
-					</Button>
-					<Button variant="outline" onClick={() => setLine("")}>
-						Bỏ qua
-					</Button>
-				</div>
-			)}
+			{children}
 		</div>
 	);
 }
@@ -123,15 +118,21 @@ function Rehearsal({ lesson, task, piano }: Props) {
 	const [tour, showTour] = useState(false);
 	const [listened, heard] = useState(false);
 	const [speed, setSpeed] = useState(60);
+	const [point, pointAt] = useState<Target | null>(null);
+	const [proposal, propose] = useState<Proposal | null>(null);
+	const root = useRef<HTMLDivElement>(null);
+	const live = useRef<LiveHandle | null>(null);
+	const tellTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 	const cancel = useRef(() => {});
 	const { onInput, release, paused } = piano;
 	const playing = demo !== null;
+	useReportScreen({ busy: playing });
 	const done = state.index === trial.end;
 	const index = demo?.index ?? Math.min(state.index, trial.end - 1);
 	const current = steps[index];
 	const short = trial.end - trial.start < steps.length;
 	const help = !done && !playing && !paused && (idle || state.errors >= 2);
-	const focus = tour
+	const tourFocus = tour
 		? done && !playing
 			? "return"
 			: playing || listened || pedal || state.index > trial.start
@@ -140,12 +141,13 @@ function Rehearsal({ lesson, task, piano }: Props) {
 					? "split"
 					: "slow"
 		: "";
+	const focus = point ?? tourFocus;
 	const guide =
-		focus === "return"
+		tourFocus === "return"
 			? "Chọn Về bài học rồi tự chơi lại."
-			: focus === "split"
+			: tourFocus === "split"
 				? "Nhấn Chia nhỏ để tách hai nhóm quanh chỗ vấp."
-				: focus === "slow"
+				: tourFocus === "slow"
 					? "Nhấn Nghe chậm để xem từng phím trước khi chơi."
 					: playing
 						? "Quan sát chấm trên phím di chuyển theo âm mẫu."
@@ -158,10 +160,35 @@ function Rehearsal({ lesson, task, piano }: Props) {
 		group: index,
 		errors: Math.min(99, state.errors),
 	};
+	const attach = useCallback((handle: LiveHandle | null) => {
+		live.current = handle;
+		if (!handle) {
+			clearTimeout(tellTimer.current);
+			pointAt(null);
+			propose(null);
+		}
+	}, []);
+	// Fast playing is summarized once instead of interrupting Gemini on each key.
+	const tell = useCallback((now: Trial, note = "", delay = 900) => {
+		clearTimeout(tellTimer.current);
+		if (!live.current) return;
+		tellTimer.current = setTimeout(
+			() => live.current?.say(describe(now, note)),
+			delay,
+		);
+	}, []);
+	useEffect(() => {
+		if (point)
+			root.current
+				?.querySelector('[data-focus="true"]')
+				?.scrollIntoView({ block: "nearest" });
+	}, [point]);
 	useEffect(() => {
 		if (playing || done || paused) return;
 		onInput.current = (e) => {
+			const { index, errors } = trial;
 			trial.input(e);
+			if (trial.index !== index || trial.errors !== errors) tell(trial);
 			update({
 				index: trial.index,
 				errors: trial.errors,
@@ -171,7 +198,7 @@ function Rehearsal({ lesson, task, piano }: Props) {
 		return () => {
 			onInput.current = null;
 		};
-	}, [trial, done, playing, paused, onInput]);
+	}, [trial, done, playing, paused, onInput, tell]);
 	useEffect(() => {
 		setIdle(false);
 		if (playing || state.index === trial.end || paused || chat) return;
@@ -196,18 +223,23 @@ function Rehearsal({ lesson, task, piano }: Props) {
 		cancel.current();
 		play(null);
 		release();
-		replace(new Trial(steps, pedal, start, end));
+		pointAt(null);
+		propose(null);
+		const fresh = new Trial(steps, pedal, start, end);
+		replace(fresh);
 		update({ index: start, errors: 0, feedback: "" });
 		highlight(true);
 		heard(false);
+		return fresh;
 	}
-	function sample(bpm: number) {
+	function sample(bpm: number): Promise<string> | null {
+		if (paused || playing) return null;
 		if (piano.state.held.length) {
 			update({ ...state, feedback: "Nhả hết phím trước khi nghe mẫu." });
-			return;
+			return null;
 		}
 		const ctx = piano.audioContext();
-		if (!ctx) return;
+		if (!ctx) return null;
 		const { first, stop, notes } = sampleRange(
 			task,
 			steps,
@@ -216,7 +248,10 @@ function Rehearsal({ lesson, task, piano }: Props) {
 		);
 		const start = ctx.currentTime + 0.08;
 		const time = (tick: number) => start + ((tick - first) * 60) / (bpm * ppq);
-		showChat(false);
+		clearTimeout(tellTimer.current);
+		pointAt(null);
+		propose(null);
+		const { promise, resolve } = Promise.withResolvers<string>();
 		setSpeed(bpm);
 		heard(true);
 		play({ index: trial.start, keys: [] });
@@ -236,6 +271,7 @@ function Rehearsal({ lesson, task, piano }: Props) {
 			if (now >= time(stop)) {
 				play(null);
 				cancel.current = () => {};
+				resolve("Mẫu đã phát xong. Đến lượt người học.");
 				return;
 			}
 			const tick = first + Math.floor(((now - start) * bpm * ppq) / 60);
@@ -262,28 +298,76 @@ function Rehearsal({ lesson, task, piano }: Props) {
 			cancelAnimationFrame(frame);
 			for (const off of stops) off(true);
 			cancel.current = () => {};
+			resolve("Mẫu đã dừng sớm.");
 		};
+		return promise;
 	}
-	function apply(a: Action) {
-		if (paused || playing) return;
-		if (a === "hint") {
-			highlight(true);
-			showChat(false);
-			return;
-		}
-		if (a === "again") {
-			showChat(false);
-			reset();
-			return;
-		}
-		if (a === "split") {
-			showChat(false);
-			const { start, end } = section(steps.length, index);
-			reset(start, end);
-			return;
-		}
-		sample(a === "slow" ? 40 : 60);
+	function listen(bpm: number) {
+		void sample(bpm)?.then((note) => tell(trial, note, 0));
 	}
+	function restart(kind: Proposal | "all") {
+		const range =
+			kind === "split"
+				? section(steps.length, index)
+				: kind === "again"
+					? trial
+					: { start: 0, end: steps.length };
+		const fresh = reset(range.start, range.end);
+		tell(
+			fresh,
+			kind === "split"
+				? "Người học vừa chia nhỏ đoạn."
+				: "Người học vừa tập lại từ đầu đoạn.",
+			0,
+		);
+	}
+	const splittable = !pedal && steps.length > 2;
+	function show(target: Target): ToolResult {
+		const hidden =
+			(target === "keys" && done) ||
+			(pedal && (target === "sample" || target === "slow")) ||
+			(target === "split" && !splittable);
+		if (hidden)
+			return {
+				ok: false,
+				message: `Hiện không có ${targets[target]} trên màn hình.`,
+			};
+		if (target === "keys") highlight(true);
+		showTour(false);
+		pointAt(target);
+		return { ok: true, message: `Đã làm nổi ${targets[target]}.` };
+	}
+	const execute: RunTool = async (name, args, spoken) => {
+		const call = parseCall(name, args);
+		if (!call) return { ok: false, message: "Công cụ không hợp lệ." };
+		if (paused || playing)
+			return { ok: false, message: "Đang phát mẫu hoặc tạm dừng. Hãy chờ." };
+		if (call.name === "point_at") return show(call.target);
+		if (call.name === "propose") {
+			if (call.action === "split" && !splittable)
+				return { ok: false, message: "Đoạn này đã đủ ngắn để tập." };
+			propose(call.action);
+			return {
+				ok: true,
+				message: `Đã hiện nút Đồng ý · ${targets[call.action]}. Chờ người học nhấn.`,
+			};
+		}
+		if (pedal) return { ok: false, message: "Bài pedal không có âm mẫu." };
+		await spoken();
+		const finished = latest.current.sample(call.bpm);
+		return finished
+			? { ok: true, message: await finished }
+			: { ok: false, message: "Nhắc người học nhả hết phím rồi thử lại." };
+	};
+	// A tool can run long after the render that opened the session.
+	const latest = useRef({ execute, sample });
+	useEffect(() => {
+		latest.current = { execute, sample };
+	});
+	const runTool = useCallback<RunTool>(
+		(...call) => latest.current.execute(...call),
+		[],
+	);
 	const cue = demo
 		? demo.keys.length
 			? current.cue
@@ -308,7 +392,7 @@ function Rehearsal({ lesson, task, piano }: Props) {
 					? "Chơi theo dấu chấm. Thả hết phím để sang nhóm tiếp theo."
 					: "Tự tìm nốt. Chọn Chỉ phím nếu cần gợi ý.");
 	return (
-		<div className="coach grid min-w-0 gap-2 sm:gap-3">
+		<div ref={root} className="coach grid min-w-0 gap-2 sm:gap-3">
 			<div className="flex flex-wrap justify-between gap-1 text-sm text-muted">
 				<span>
 					{piano.touch ? "Đàn mô phỏng" : paused ? "Đã tạm dừng" : "Đàn MIDI"} ·{" "}
@@ -468,7 +552,8 @@ function Rehearsal({ lesson, task, piano }: Props) {
 							<>
 								<Button
 									variant={help ? "outline" : "default"}
-									onClick={() => apply("sample")}
+									data-focus={focus === "sample"}
+									onClick={() => listen(60)}
 								>
 									<Play size={16} />
 									Nghe mẫu
@@ -476,15 +561,15 @@ function Rehearsal({ lesson, task, piano }: Props) {
 								<Button
 									variant={help ? "default" : "outline"}
 									data-focus={focus === "slow"}
-									onClick={() => apply("slow")}
+									onClick={() => listen(40)}
 								>
 									Nghe chậm
 								</Button>
-								{steps.length > 2 && (
+								{splittable && (
 									<Button
 										variant="outline"
 										data-focus={focus === "split"}
-										onClick={() => apply("split")}
+										onClick={() => restart("split")}
 									>
 										<Scissors size={16} />
 										Chia nhỏ
@@ -494,13 +579,14 @@ function Rehearsal({ lesson, task, piano }: Props) {
 						)}
 						<Button
 							variant="outline"
-							onClick={() => reset(trial.start, trial.end)}
+							data-focus={focus === "again"}
+							onClick={() => restart("again")}
 						>
 							<RotateCcw size={16} />
 							{short ? "Lặp đoạn" : "Tập lại"}
 						</Button>
 						{short && (
-							<Button variant="outline" onClick={() => reset()}>
+							<Button variant="outline" onClick={() => restart("all")}>
 								Cả bài
 							</Button>
 						)}
@@ -510,6 +596,7 @@ function Rehearsal({ lesson, task, piano }: Props) {
 								aria-pressed={hint}
 								onClick={() => {
 									showTour(false);
+									pointAt(null);
 									highlight(!hint);
 								}}
 							>
@@ -527,40 +614,70 @@ function Rehearsal({ lesson, task, piano }: Props) {
 					</Button>
 				</SheetClose>
 			</div>
-			{!playing && !paused && (
+			{!paused && (
 				<>
-					<div className="flex flex-wrap items-center justify-between gap-2">
-						{!chat && !tour && (
+					{!playing && (
+						<div className="flex flex-wrap items-center justify-between gap-2">
+							{!chat && !tour && (
+								<Button
+									variant="ghost"
+									className="px-1"
+									onClick={() => {
+										highlight(true);
+										showTour(true);
+									}}
+								>
+									Chỉ cách tập
+								</Button>
+							)}
+							{!chat && (
+								<Narration
+									text={`${tour ? guide : ""} ${cue} ${state.feedback} ${help ? lesson.fix : ""}`}
+								/>
+							)}
 							<Button
-								variant="ghost"
-								className="px-1"
+								variant="outline"
+								aria-expanded={chat}
 								onClick={() => {
-									highlight(true);
-									showTour(true);
+									showTour(false);
+									showChat(!chat);
 								}}
 							>
-								Chỉ cách tập
+								<AudioLines size={17} />
+								{chat ? "Đóng Live" : "Hướng dẫn cùng Live"}
 							</Button>
-						)}
-						{!chat && (
-							<Narration
-								text={`${tour ? guide : ""} ${cue} ${state.feedback} ${help ? lesson.fix : ""}`}
-							/>
-						)}
-						<Button
-							variant="outline"
-							aria-expanded={chat}
-							onClick={() => {
-								showTour(false);
-								showChat(!chat);
+						</div>
+					)}
+					{chat && (
+						<Conversation
+							context={context}
+							guide={{
+								opening: describe(
+									trial,
+									"Người học vừa mở Live. Chào một câu rồi dẫn bước đầu tiên.",
+								),
+								tool: runTool,
+								quiet: playing || held.length > 0,
+								attach,
 							}}
 						>
-							<AudioLines size={17} />
-							{chat ? "Đóng Live" : "Hỏi Gemini Live"}
-						</Button>
-					</div>
-					{chat && (
-						<Conversation context={context} apply={pedal ? undefined : apply} />
+							{proposal && !playing && (
+								<div className="flex flex-wrap items-center gap-2">
+									<Button onClick={() => restart(proposal)}>
+										Đồng ý · {targets[proposal]}
+									</Button>
+									<Button
+										variant="ghost"
+										onClick={() => {
+											propose(null);
+											tell(trial, "Người học bỏ qua đề nghị.", 0);
+										}}
+									>
+										Bỏ qua
+									</Button>
+								</div>
+							)}
+						</Conversation>
 					)}
 				</>
 			)}

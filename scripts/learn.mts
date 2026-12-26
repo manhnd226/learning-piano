@@ -1,6 +1,7 @@
 import { testCoach } from "./lesson-coach.mts";
 import { DatabaseSync } from "node:sqlite";
 import { testTutor } from "./tutor.mts";
+import { testAssistant } from "./assistant.mts";
 import { testLibrary } from "./library.mts";
 import { chromium, webkit, type Page } from "playwright";
 import { once } from "node:events";
@@ -146,6 +147,7 @@ try {
 	mkdirSync("test-results", { recursive: true });
 	await capture("today");
 	await testCoach(page);
+	await testAssistant(page);
 	await testTutor(page, capture);
 	const savedMusic = await testLibrary(page, capture);
 	await page.getByRole("link", { name: "Bắt đầu học" }).click();

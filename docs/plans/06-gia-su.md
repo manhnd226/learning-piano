@@ -12,7 +12,7 @@
 
 ## Gemini miễn phí
 
-- Kiểm tra [bảng giá](https://ai.google.dev/gemini-api/docs/pricing), [hạn mức](https://ai.google.dev/gemini-api/docs/rate-limits) và model trong dự án thật trước khi bật. Ứng viên cấu hình là gemini-3.5-flash-lite cho chat và gemini-live-1 cho thoại. Không phụ thuộc vào tên cố định.
+- Kiểm tra [bảng giá](https://ai.google.dev/gemini-api/docs/pricing), [hạn mức](https://ai.google.dev/gemini-api/docs/rate-limits) và model trong dự án thật trước khi bật. Ứng viên cấu hình là gemini-3.5-flash-lite cho chat và gemini-4-live cho thoại. Không phụ thuộc vào tên cố định.
 - Dùng dự án Free Tier chưa bật thanh toán. Bật riêng từng tính năng sau khi xác nhận quyền truy cập. Đặt giới hạn phiên, thời gian và lượt gọi phía máy chủ. Khi không đủ điều kiện, báo lý do và dùng hướng dẫn tại máy. Không tự chuyển sang trả phí.
 - Chat đi qua máy chủ. Chỉ gửi câu hỏi, mục tiêu và số liệu tóm tắt cần thiết. Nêu rõ điều khoản dữ liệu gói miễn phí trước lần dùng đầu. Không gửi email, file nhạc, khóa dịch vụ hoặc lịch sử đầy đủ.
 - Live dùng [token ngắn hạn](https://ai.google.dev/gemini-api/docs/ephemeral-tokens) do máy chủ cấp khi model hỗ trợ. Nếu không hỗ trợ, thử kết nối qua máy chủ có xác thực. Không nhúng API key dài hạn vào trình duyệt.
@@ -31,5 +31,5 @@
 - `/tutor` đã có kế hoạch 15, 30, 45 hoặc 60 phút. Người học tự đánh dấu hoàn thành hoặc bỏ qua. Hướng dẫn tại máy dùng nội dung giáo trình và số đo đã đồng bộ. Mỗi ngày lấy tối đa một bài ôn đến hạn. Đã kiểm tra quay lại sau 90 ngày, đổi trọng tâm và giữ mục hoàn thành.
 - Kiểm thử tại máy đạt 34 ca, build Next.js, smoke, phòng luyện, WebKit cảm ứng, giáo trình và thư viện. Chrome kiểm tra giao diện ở 1366×768, 1024×768, 768×1024 và 390×844. Hai lượt mô phỏng đạt ở 60 BPM mở đúng phòng luyện ở 65 BPM.
 - Thiếu khóa được kiểm tra trên localhost. Gemini, WebSocket và mic được mô phỏng khi thử 429, token hết hạn, từ chối quyền, mất kết nối và dừng truyền. Đã kiểm tra yêu cầu sai nguồn hoặc chưa đồng ý bị từ chối. Khóa giả không xuất hiện trong tài nguyên client hoặc log build và kiểm thử.
-- Chưa nghiệm thu với dự án Gemini thật. Cần xác nhận quyền và hạn mức của từng model trong AI Studio, sau đó thử hỏi đáp tiếng Việt và hội thoại trên MacBook, Windows và iPad. Ứng viên là `gemini-3.5-flash-lite` và `gemini-live-1`. Chỉ dùng Live khi dịch vụ hỗ trợ token ngắn hạn. Khi không cấp được token, giao diện giữ hướng dẫn tại máy và lệnh thủ công. Chưa kiểm tra đàn thật hay triển khai VPS.
+- Chưa nghiệm thu với dự án Gemini thật. Cần xác nhận quyền và hạn mức của từng model trong AI Studio, sau đó thử hỏi đáp tiếng Việt và hội thoại trên MacBook, Windows và iPad. Ứng viên là `gemini-3.5-flash-lite` và `gemini-4-live`. Chỉ dùng Live khi dịch vụ hỗ trợ token ngắn hạn. Khi không cấp được token, giao diện giữ hướng dẫn tại máy và lệnh thủ công. Chưa kiểm tra đàn thật hay triển khai VPS.
 - Bước kế tiếp là [Phase 07](07-noi-dung.md). Giữ riêng điều kiện nghiệm thu Gemini thật khi chuyển giai đoạn.

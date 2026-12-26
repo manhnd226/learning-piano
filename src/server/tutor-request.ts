@@ -1,4 +1,4 @@
-import { liveConsent, promptFor } from "./lesson-context";
+import { lessonTools, liveConsent, promptFor } from "./lesson-context";
 import { tutorUser, json } from "./tutor";
 import {
 	service,
@@ -8,6 +8,9 @@ import {
 	chatBody,
 	liveBody,
 } from "./gemini";
+import { liveSeconds } from "../lib/tutor/live-tools";
+import { assistantTools } from "../lib/tutor/assistant-tools";
+import { assistantPrompt } from "./screen";
 import { database } from "./database";
 import { plan } from "./plan";
 export async function ask(request: Request, kind: "chat" | "live") {
@@ -26,7 +29,8 @@ export async function ask(request: Request, kind: "chat" | "live") {
 		);
 	const ctx =
 		"lessonContext" in input.data ? input.data.lessonContext : undefined;
-	const prompt = ctx ? promptFor(ctx) : "";
+	const assistant = "assistant" in input.data && input.data.assistant;
+	const prompt = ctx ? promptFor(ctx) : assistant ? assistantPrompt : "";
 	if (prompt === null)
 		return json({ error: "Bài tập không có trong giáo trình đang mở." }, 400);
 	const { model, error } = service(kind);
@@ -44,7 +48,12 @@ export async function ask(request: Request, kind: "chat" | "live") {
 	const payload =
 		"question" in input.data
 			? chatBody(String(input.data.question), plan(db, user.id))
-			: liveBody(model, now, prompt);
+			: liveBody(
+						model,
+						now,
+						prompt,
+						ctx ? lessonTools(ctx) : assistant ? assistantTools : [],
+					);
 	const result = await generate(kind, model, payload);
 	if (result.status !== 200)
 		return json(
@@ -61,7 +70,10 @@ export async function ask(request: Request, kind: "chat" | "live") {
 			? {
 					token: result.token,
 					model,
-					seconds: Math.max(0, 180 - Math.ceil((Date.now() - now) / 1000)),
+					seconds: Math.max(
+						0,
+						liveSeconds - Math.ceil((Date.now() - now) / 1000),
+					),
 				}
 			: { answer: result.answer },
 	);

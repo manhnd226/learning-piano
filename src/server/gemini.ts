@@ -1,8 +1,9 @@
 import { and, desc, eq, gt } from "drizzle-orm";
 import { z } from "zod";
+import { liveSeconds } from "../lib/tutor/live-tools";
 import type { Db } from "./database";
-import { aiUsage } from "./schema";
 import type { Plan } from "./plan";
+import { aiUsage } from "./schema";
 
 type Kind = "chat" | "live";
 const instructions =
@@ -44,8 +45,8 @@ export function reserve(
 	model: string,
 	at = Date.now(),
 ) {
-	const max = kind === "live" ? 3 : 20;
-	const cooldown = kind === "live" ? 180000 : 5000;
+	const max = 20;
+	const cooldown = kind === "live" ? 10000 : 5000;
 	return db.transaction(
 		(tx) => {
 			const recent = tx
@@ -97,15 +98,26 @@ export function chatBody(q: string, plan: Plan) {
 		generationConfig: { maxOutputTokens: 800 },
 	};
 }
-export function liveBody(model: string, now: number, context = "") {
+export function liveBody(
+	model: string,
+	now: number,
+	context = "",
+	tools: { name: string }[] = [],
+) {
 	return {
 		uses: 1,
-		expireTime: new Date(now + 180000).toISOString(),
+		expireTime: new Date(now + liveSeconds * 1000).toISOString(),
 		newSessionExpireTime: new Date(now + 60000).toISOString(),
 		bidiGenerateContentSetup: {
 			model: `models/${model}`,
 			generationConfig: { responseModalities: ["AUDIO"] },
 			inputAudioTranscription: {},
+			...(tools.length
+				? {
+						outputAudioTranscription: {},
+						tools: [{ functionDeclarations: tools }],
+					}
+				: {}),
 			systemInstruction: { parts: [{ text: instructions + context }] },
 		},
 	};

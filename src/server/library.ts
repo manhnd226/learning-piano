@@ -19,6 +19,7 @@ import type { options } from "./import-music";
 import type { z } from "zod";
 // Study pieces stay first so the tutor keeps its default choice.
 const catalog = [...studies, ...tunes];
+export const isPersonal = (id: string) => !catalog.some((s) => s.id === id);
 export function findPiece(
 	db: Db,
 	owner: string,

@@ -58,7 +58,7 @@ Nút Hướng dẫn dùng Button viền, mở Sheet từ dưới để bàn phí
 
 Trong Sheet Hướng dẫn, dùng Tabs cho Từng bước và Gia sư. Đặt nguồn phím, số bước và Progress trước bàn phím. Tên ngón và số ngón được tô sáng khi có chỉ dẫn cụ thể. Dùng viền primary và câu hướng dẫn khi chọn Chỉ cách tập, giữ mọi điều khiển trong tầm chạm. Không tự chuyển focus bàn phím khi người học đang chơi.
 
-Lượt thử không tính điểm. Hiển thị phản hồi ngay dưới phím. Khi có lỗi lặp lại, đề xuất nghe chậm hoặc chia nhỏ. Tách giọng đọc tại máy khỏi Live. Mỗi lệnh Live hợp lệ cần nút xác nhận có tên thao tác và lựa chọn Bỏ qua.
+Lượt thử không tính điểm. Hiển thị phản hồi ngay dưới phím. Khi có lỗi lặp lại, đề xuất nghe chậm hoặc chia nhỏ. Tách giọng đọc tại máy khỏi Live. Khi Live dẫn học, dùng viền primary cho đúng một phím hoặc nút được nhắc tới. Chỉ chỗ và nghe mẫu chạy ngay. Chia nhỏ và Tập lại cần nút Đồng ý có tên thao tác và lựa chọn Bỏ qua. Hiện lời Gemini bằng chữ, ghi rõ lúc không gửi tiếng mic.
 
 ## Thư viện
 
@@ -73,6 +73,10 @@ Mở bộ lọc và nhập tệp trong Sheet. Dùng Input, Select và Switch có
 Trang /tutor ưu tiên buổi tập. Trên màn hình rộng, đặt kế hoạch bên trái và khung hỗ trợ bên phải. Ở chiều rộng tối đa 930 px, xếp thành một cột với liên kết Hỏi gia sư ở đầu trang. Progress ghi rõ số mục đã hoàn thành. Mục tiếp theo dùng viền border, nền card pha primary và nút chính. Mục đã xong và bỏ qua có nhãn riêng, cho mở lại.
 
 Dùng Select cho thời lượng và kỹ năng. Tách hướng dẫn tại máy, Chat và Live bằng Tabs. Dùng Accordion cho ví dụ và lỗi thường gặp. Đặt Switch đồng ý sau thông báo về dữ liệu. Khi đang thu, luôn có trạng thái bằng chữ và nút Tắt mic. Trong phòng luyện, mở Sheet để tạm dừng và xác nhận từng lệnh trước khi áp dụng.
+
+### Trợ lý nổi
+
+Nút Hỏi AI bo tròn nằm ở góc dưới bên phải của mọi trang sau đăng nhập, dưới lớp Sheet. Khung mở rộng tối đa 360 px, không làm mờ hay khóa trang, thu gọn được trong khi Live vẫn chạy. Khi thu gọn, nút ghi Live đang mở. Ẩn nút lúc đang chơi hoặc phát mẫu nếu Live không chạy. Điều khiển được nhắc tới có viền primary 3 px. Chừa khoảng trống cuối trang để nút không che nội dung.
 
 ## Khuông bài học và mục tiêu
 

@@ -1,10 +1,17 @@
 "use client";
-import { useRef, useEffect, useState } from "react";
 import { Mic, MicOff } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import type { LessonContext } from "@/lib/tutor/lesson";
-import { connect } from "@/lib/tutor/live";
+import { connect, type LiveHandle, type RunTool } from "@/lib/tutor/live";
+import { liveSeconds } from "@/lib/tutor/live-tools";
+export type LiveGuide = {
+	opening: string;
+	tool: RunTool;
+	quiet: boolean;
+	attach: (live: LiveHandle | null) => void;
+};
 export function Consent({
 	checked,
 	onChange,
@@ -41,22 +48,50 @@ export function LivePanel({
 	disabled,
 	transcript,
 	lessonContext,
+	guide,
+	assistant,
 }: {
 	partition: string;
 	lessonContext?: LessonContext;
 	disabled?: string;
+	guide?: LiveGuide;
+	assistant?: boolean;
 	transcript?: (line: string) => void;
 }) {
 	const session = useRef<AbortController | null>(null);
 	const [consent, agree] = useState(false);
 	const [active, set] = useState(false);
 	const [message, report] = useState("");
+	const [live, setLive] = useState<LiveHandle | null>(null);
+	const [caption, setCaption] = useState("");
+	const [held, hold] = useState(false);
+	const quiet = guide?.quiet ?? false;
+	const attach = guide?.attach;
 	useEffect(() => () => session.current?.abort(), []);
-	function stop() {
-		if (lessonContext) transcript?.("");
-		session.current?.abort();
-		session.current = null;
+	useEffect(() => {
+		attach?.(live);
+		return () => attach?.(null);
+	}, [attach, live]);
+	useEffect(() => {
+		if (!live) return;
+		if (quiet || held) {
+			live.mute(true);
+			return;
+		}
+		// Let the last note fade before the mic can hear the room again.
+		const timer = setTimeout(() => live.mute(false), 600);
+		return () => clearTimeout(timer);
+	}, [live, quiet, held]);
+	function close() {
+		setLive(null);
+		setCaption("");
+		hold(false);
 		set(false);
+		session.current = null;
+	}
+	function stop() {
+		session.current?.abort();
+		close();
 		report("Đã tắt mic.");
 	}
 	function start() {
@@ -69,42 +104,76 @@ export function LivePanel({
 			partition,
 			signal: controller.signal,
 			lessonContext,
+			assistant,
 			transcript,
+			caption: setCaption,
+			tool: guide?.tool,
+			opening: guide?.opening,
+			ready: setLive,
 			status: (text) => {
 				report(text);
-				if (!text.startsWith("Đang ")) {
-					if (lessonContext) transcript?.("");
-					set(false);
-					session.current = null;
-				}
+				if (!text.startsWith("Đang ")) close();
 			},
 		});
 	}
 	return (
 		<div className="grid gap-4 text-sm leading-6">
-			{lessonContext && (
-				<p>
-					Khi mở phiên, Gemini nhận tên bài, yêu cầu, vị trí đang tập và số lỗi
-					trong lượt thử. Không gửi dữ liệu MIDI. Muốn cập nhật vị trí, hãy mở
-					phiên mới.
-				</p>
+			{!active && (
+				<>
+					{lessonContext && (
+						<p>
+							Gemini nhận tên bài, yêu cầu, vị trí đang tập và số lỗi trong lượt
+							thử.{" "}
+							{guide
+								? "Kết quả từng bước được gửi trong lúc tập để Gemini chỉ phím, chỉ nút và phát mẫu. "
+								: ""}
+							Không gửi dữ liệu MIDI.
+						</p>
+					)}
+					{assistant && (
+						<p>
+							Gemini nhận nội dung bài học hoặc nốt của đoạn đang mở và tên các
+							nút trên trang khi cần trả lời.
+						</p>
+					)}
+					<p>
+						Live gửi tiếng mic trực tiếp tới Google và có thể thu cả tiếng đàn.
+						Aria không lưu âm thanh. Phiên tối đa {liveSeconds / 60} phút.
+					</p>
+				</>
 			)}
-			<p>
-				Live gửi tiếng mic trực tiếp tới Google và có thể thu cả tiếng đàn. Aria
-				không lưu âm thanh. Phiên tối đa 3 phút.
-			</p>
 			{disabled ? (
 				<p>{disabled} Hãy dùng hướng dẫn tại máy.</p>
 			) : (
 				<>
 					{!active && (
-						<Consent id="live-consent" checked={consent} onChange={agree} />
+						<Consent
+							id={assistant ? "assistant-consent" : "live-consent"}
+							checked={consent}
+							onChange={agree}
+						/>
 					)}
-					<Button disabled={!consent} onClick={active ? stop : start}>
-						{active ? <MicOff /> : <Mic />}
-						{active ? "Tắt mic" : "Bật mic và bắt đầu Live"}
-					</Button>
-					<p role="status">{message}</p>
+					{active && caption && <p>Gemini: {caption}</p>}
+					<div className="flex flex-wrap items-center gap-2">
+						<Button disabled={!consent} onClick={active ? stop : start}>
+							{active ? <MicOff /> : <Mic />}
+							{active ? "Tắt mic" : "Bật mic và bắt đầu Live"}
+						</Button>
+						{guide && live && (
+							<Button
+								variant="outline"
+								aria-pressed={held}
+								onClick={() => hold(!held)}
+							>
+								{held ? "Gửi tiếng mic" : "Tạm ngưng gửi mic"}
+							</Button>
+						)}
+						<p role="status">
+							{live && (quiet || held)
+								? "Live đang mở · Không gửi tiếng mic"
+								: message}
+						</p>
+					</div>
 				</>
 			)}
 		</div>

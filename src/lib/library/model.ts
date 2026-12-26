@@ -34,6 +34,8 @@ export type Piece = {
 	music: Music;
 	warnings: string[];
 };
+// Imported pieces use a UUID, built-in pieces a readable slug.
+export const personal = (id: string) => /^[\da-f]{8}-[\da-f-]{27}$/.test(id);
 export type Card = Omit<Piece, "music"> & {
 	duration: number;
 	bars: number;

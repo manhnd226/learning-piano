@@ -1,23 +1,48 @@
 import type { LessonContext } from "./lesson";
+import { liveSeconds, type ToolResult } from "./live-tools";
+export type LiveHandle = {
+	say: (text: string) => void;
+	mute: (on: boolean) => void;
+};
+// `spoken` resolves once the audio already received has finished playing.
+export type RunTool = (
+	name: unknown,
+	args: unknown,
+	spoken: () => Promise<void>,
+) => Promise<ToolResult>;
+type FunctionCall = { id?: string; name?: string; args?: unknown };
 type LiveOptions = {
 	partition: string;
 	lessonContext?: LessonContext;
+	assistant?: boolean;
 	signal: AbortSignal;
 	status: (msg: string) => void;
 	transcript?: (line: string) => void;
+	caption?: (line: string) => void;
+	tool?: RunTool;
+	opening?: string;
+	ready?: (live: LiveHandle) => void;
 };
 type Content = {
 	interrupted?: boolean;
 	turnComplete?: boolean;
 	inputTranscription?: { text?: string; finished?: boolean };
+	outputTranscription?: { text?: string };
 	modelTurn?: { parts?: { inlineData?: { data: string; mimeType: string } }[] };
 };
+// Two open sessions would hear and answer each other.
+let endCurrent: ((message: string) => void) | undefined;
 export async function connect({
 	partition,
 	lessonContext,
+	assistant,
 	signal,
 	status,
 	transcript,
+	caption,
+	tool,
+	opening,
+	ready,
 }: LiveOptions) {
 	if (signal.aborted) return;
 	let ctx: AudioContext | undefined,
@@ -26,8 +51,12 @@ export async function connect({
 		node: AudioWorkletNode | undefined;
 	let stopped = false,
 		requestedMic = false,
+		muted = false,
 		next = 0,
-		line = "";
+		line = "",
+		spokenLine = "",
+		turnEnded = true;
+	const waiting = new Set<string>();
 	const sources = new Set<AudioBufferSourceNode>();
 	const interrupt = () => {
 		for (const src of sources) src.stop();
@@ -38,6 +67,7 @@ export async function connect({
 	function end(message: string) {
 		if (stopped) return;
 		stopped = true;
+		if (endCurrent === end) endCurrent = undefined;
 		clearTimeout(timeout);
 		signal.removeEventListener("abort", cancel);
 		document.removeEventListener("visibilitychange", hide);
@@ -55,6 +85,8 @@ export async function connect({
 		void ctx?.close();
 		if (!signal.aborted) status(message);
 	}
+	endCurrent?.("Đã chuyển sang phiên Live khác. Mic đã tắt.");
+	endCurrent = end;
 	const cancel = () => end("Đã tắt mic.");
 	const hide = () => {
 		if (document.hidden) cancel();
@@ -64,6 +96,13 @@ export async function connect({
 	window.addEventListener("pagehide", cancel);
 	function receive(content: Content, audio: AudioContext) {
 		if (content.interrupted) interrupt();
+		if (content.outputTranscription?.text) {
+			if (turnEnded) spokenLine = "";
+			turnEnded = false;
+			spokenLine = (spokenLine + content.outputTranscription.text).slice(-500);
+			caption?.(spokenLine.trim());
+		}
+		if (content.interrupted || content.turnComplete) turnEnded = true;
 		if (content.inputTranscription?.text)
 			line = (line + content.inputTranscription.text).slice(0, 500);
 		if (
@@ -93,6 +132,32 @@ export async function connect({
 			next += buffer.duration;
 		}
 	}
+	const send = (data: unknown) => {
+		if (!stopped && socket?.readyState === WebSocket.OPEN)
+			socket.send(JSON.stringify(data));
+	};
+	async function respond(calls: FunctionCall[], audio: AudioContext) {
+		const spoken = async () => {
+			const left = next - audio.currentTime;
+			if (left > 0) await new Promise((done) => setTimeout(done, left * 1000));
+		};
+		for (const { id } of calls) if (id) waiting.add(id);
+		const functionResponses = await Promise.all(
+			calls.map(async ({ id, name, args }) => {
+				let response: ToolResult = {
+					ok: false,
+					message: "Không thực hiện được thao tác.",
+				};
+				try {
+					if (tool) response = await tool(name, args, spoken);
+				} catch {}
+				return { id, name, response };
+			}),
+		);
+		// Skip calls the server cancelled while they were running.
+		const kept = functionResponses.filter((r) => r.id && waiting.delete(r.id));
+		if (kept.length) send({ toolResponse: { functionResponses: kept } });
+	}
 	try {
 		const audio = new AudioContext({ sampleRate: 16000 });
 		ctx = audio;
@@ -106,7 +171,7 @@ export async function connect({
 				"Content-Type": "application/json",
 				"X-Practice-Scope": partition,
 			},
-			body: JSON.stringify({ consent: true, lessonContext }),
+			body: JSON.stringify({ consent: true, lessonContext, assistant }),
 			signal,
 		});
 		const data = await res.json();
@@ -115,7 +180,7 @@ export async function connect({
 			return end(data.error ?? "Không cấp được phiên Live.");
 		if (!Number.isInteger(data.seconds) || data.seconds <= 0)
 			return end("Phiên đã hết hạn. Mic đã tắt.");
-		const remaining = Math.min(180, data.seconds) * 1000;
+		const remaining = Math.min(liveSeconds, data.seconds) * 1000;
 		const expires = Date.now() + remaining;
 		if (remaining < 30000) {
 			clearTimeout(timeout);
@@ -153,6 +218,10 @@ export async function connect({
 				if (message.goAway || message.error || Date.now() >= expires)
 					return end("Phiên đã hết hạn. Mic đã tắt.");
 				if (message.serverContent && mic) receive(message.serverContent, audio);
+				if (message.toolCall?.functionCalls && mic)
+					void respond(message.toolCall.functionCalls, audio);
+				for (const id of message.toolCallCancellation?.ids ?? [])
+					waiting.delete(id);
 				if (!message.setupComplete || requestedMic) return;
 				requestedMic = true;
 				status("Đang chờ quyền mic…");
@@ -174,6 +243,7 @@ export async function connect({
 						return end("Đã hết thời gian Live. Mic đã tắt.");
 					if (
 						stopped ||
+						muted ||
 						ws.readyState !== WebSocket.OPEN ||
 						ws.bufferedAmount > 64000
 					)
@@ -195,6 +265,14 @@ export async function connect({
 					Math.max(0, expires - Date.now()),
 				);
 				status("Đang thu âm · Live");
+				ready?.({
+					say: (text) => send({ realtimeInput: { text } }),
+					mute: (on) => {
+						if (on && !muted) send({ realtimeInput: { audioStreamEnd: true } });
+						muted = on;
+					},
+				});
+				if (opening) send({ realtimeInput: { text: opening } });
 			} catch (e) {
 				end(
 					e instanceof Error && e.name === "NotAllowedError"
