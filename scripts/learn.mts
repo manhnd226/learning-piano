@@ -1,3 +1,4 @@
+import { DatabaseSync } from "node:sqlite";
 import { testTutor } from "./tutor.mts";
 import { testLibrary } from "./library.mts";
 import { chromium, webkit, type Page } from "playwright";
@@ -261,6 +262,12 @@ try {
 		Object.defineProperty(navigator, "requestMIDIAccess", {
 			value: async () => ({ inputs: new Map([["virtual", port]]) }),
 		});
+		Object.assign(window, {
+			pressGuide: (key: number) => {
+				for (const status of [144, 128])
+					port.onmidimessage?.({ data: [status, key, 88] });
+			},
+		});
 		const original = OscillatorNode.prototype.start;
 		let count = 0;
 		OscillatorNode.prototype.start = function (when = 0) {
@@ -292,6 +299,94 @@ try {
 	await page.getByText("Hoàn thành bài 24").waitFor({ timeout: 17000 });
 	await synced(page);
 	await page.getByText(/8 đúng · 0 lỗi · Ẩn gợi ý · 60 BPM/).waitFor();
+
+	function savedSteps() {
+		const db = new DatabaseSync(env.DATABASE_PATH, { readOnly: true });
+		try {
+			return db.prepare("select count(*) as n from learning_events").get()?.n;
+		} finally {
+			db.close();
+		}
+	}
+	for (const [id, patterns] of [
+		[
+			"05",
+			[
+				[61, 63],
+				[49, 51],
+			],
+		],
+		[
+			"06",
+			[
+				[66, 68, 70],
+				[58, 56, 54],
+			],
+		],
+	] as const) {
+		await page.goto(`/learn/${id}`);
+		await synced(page);
+		await button(page, "Vào bài tập").click();
+		await synced(page);
+		if (id === "06") {
+			await button(page, "Kết nối đàn").click();
+			await page.getByRole("combobox", { name: "Cổng đàn" }).waitFor();
+		}
+		for (const [i, pattern] of patterns.entries()) {
+			const prior = savedSteps();
+			await button(page, "Hướng dẫn").click();
+			const dialog = page.getByRole("dialog");
+			await button(page, "Tiếp theo").click();
+			await button(page, "Chơi thử").click();
+			await dialog.getByText(/Dùng ngón trỏ tay/).waitFor();
+			if (!i) await capture(`guide-${id}`);
+			const playKey = async (pitch: number, inDialog: boolean) => {
+				if (id === "06")
+					return page.evaluate(
+						(key) => Reflect.get(window, "pressGuide")(key),
+						pitch,
+					);
+				const keys = (inDialog ? dialog : page.locator(".drill")).locator(
+					".keys",
+				);
+				const box = await keys.boundingBox();
+				assert.ok(box);
+				await keys.click({
+					position: {
+						x:
+							(box.width *
+								({ 49: 1, 51: 2, 61: 8, 63: 9 } as Record<number, number>)[
+									pitch
+								]) /
+							15,
+						y: box.height * 0.3,
+					},
+				});
+			};
+			await playKey(pattern[0] + (i ? 12 : -12), true);
+			await dialog.getByText(/nhầm cụm/).waitFor();
+			for (const pitch of pattern) await playKey(pitch, true);
+			await dialog.getByText(/đã chơi đúng cả cụm/i).waitFor();
+			await button(page, "Về bài học").click();
+			await dialog.waitFor({ state: "hidden" });
+			assert.deepEqual(savedSteps(), prior);
+			if (i)
+				assert.equal(
+					await page.getByRole("switch", { name: "Chỉ phím" }).count(),
+					0,
+				);
+			await button(page, "Bắt đầu").click();
+			for (const pitch of pattern) await playKey(pitch, false);
+			await page
+				.getByText(i ? `Hoàn thành bài ${id}` : /ngay bên trái|cụm ba kế bên/)
+				.first()
+				.waitFor();
+			await synced(page);
+		}
+	}
+	console.log(
+		"OK · Hướng dẫn 05 cảm ứng và 06 MIDI mô phỏng · không ghi lượt thử",
+	);
 	assert.deepEqual(errors, []);
 	console.log("OK · Bài 01, 07, 24 · Chrome → WebKit · ngoại tuyến và học lại");
 

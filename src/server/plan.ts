@@ -56,6 +56,10 @@ export function plan(
 		: { ...initial, locked: {} };
 	const events = records(db, userId),
 		lessons = activeLessons();
+	// Hide unavailable lesson links after a rollback without losing the saved plan.
+	const available = new Set(lessons.map((l) => l.id));
+	const effectiveFocus = () =>
+		available.has(prefs.focus) ? prefs.focus : "auto";
 	const cards = library(db, userId);
 	const goal = getGoal(db, userId);
 	const piece =
@@ -102,10 +106,20 @@ export function plan(
 			? proposed
 			: null;
 	const generate = () => {
+		const locked = { ...prefs.locked };
+		for (const [slot, item] of Object.entries(locked)) {
+			if (item.href.startsWith("/learn/") && !available.has(item.href.slice(7)))
+				delete locked[Number(slot)];
+		}
+		const focus = effectiveFocus();
 		const result = composePlan(
 			events,
 			lessons,
-			goal && prefs.focus === "auto" ? { ...prefs, focus: goal.lesson } : prefs,
+			{
+				...prefs,
+				locked,
+				focus: goal && focus === "auto" ? goal.lesson : focus,
+			},
 			now,
 			zone,
 			piece,
@@ -141,7 +155,7 @@ export function plan(
 	return {
 		...generate(),
 		minutes: prefs.minutes,
-		focus: prefs.focus,
+		focus: effectiveFocus(),
 		goalPiece: goal,
 		piece: piece.id,
 		advice,

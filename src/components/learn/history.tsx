@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { Entry } from "@/lib/learn/progress";
 import { lookup } from "@/lib/learn/course";
-export function History({ data }: { data: Entry[] }) {
+export function History({ data, total }: { data: Entry[]; total: number }) {
 	const [limit, more] = useState(6);
 	const attempts = data.filter((e) => e.step).reverse();
 	return (
@@ -14,9 +14,16 @@ export function History({ data }: { data: Entry[] }) {
 				attempts.slice(0, limit).map((e) => (
 					<div key={e.id} className="row">
 						<div>
-							<Link href={`/learn/${e.lesson}`}>
-								{e.lesson} · {lookup(e.lesson, e.version)?.title}
-							</Link>
+							{Number(e.lesson) > total ? (
+								<span>
+									{e.lesson} · {lookup(e.lesson, e.version)?.title} · Chưa mở ở
+									bản này
+								</span>
+							) : (
+								<Link href={`/learn/${e.lesson}`}>
+									{e.lesson} · {lookup(e.lesson, e.version)?.title}
+								</Link>
+							)}
 							<p>
 								Bài tập {e.step} · Bản {e.version} ·{" "}
 								{new Date(e.at).toLocaleString("vi-VN", {

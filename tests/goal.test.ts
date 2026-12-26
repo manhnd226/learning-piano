@@ -32,10 +32,16 @@ test("music goals stay private, drive practice and survive chapter rollback", (t
 	const daily = plan(db, "me");
 	assert.equal(daily.items[2].href, "/learn/113");
 	assert.equal(daily.items[3].href, "/practice/vet-sao?a=1&b=3");
+	plan(db, "me", { focus: "113" });
+	plan(db, "me", { slot: 2, state: "done", href: "/learn/113" });
 	process.env.COURSE_RELEASE = "2";
+	const old = plan(db, "me");
+	assert.equal(old.focus, "auto");
+	assert.notEqual(old.items[2].href, "/learn/113");
 	assert.equal(getGoal(db, "me"), null);
 	assert.equal(setGoal(db, "me", target), false);
 	process.env.COURSE_RELEASE = "7";
+	assert.equal(plan(db, "me").items[2].state, "done");
 	assert.deepEqual(getGoal(db, "me"), { ...target, title: "Vệt sao" });
 	assert.ok(setGoal(db, "me", null));
 	assert.equal(getGoal(db, "me"), null);

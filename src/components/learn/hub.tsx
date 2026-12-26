@@ -182,7 +182,7 @@ export function Hub({
 						</Link>
 					)}
 					<h2 id="history">Lịch sử học</h2>
-					<History data={events} />
+					<History total={count} data={events} />
 				</>
 			) : (
 				<>

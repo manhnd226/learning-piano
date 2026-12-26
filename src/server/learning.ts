@@ -4,7 +4,10 @@ import { learningEvents } from "./schema";
 import { course, versions } from "../lib/learn/course";
 import type { Entry } from "../lib/learn/progress";
 export function activeLessons() {
-	return versions[Number(process.env.COURSE_RELEASE) - 1] ?? course;
+	return (
+		versions[Number(process.env.COURSE_RELEASE) - 1] ??
+		(process.env.APP_ENV === "production" ? versions[1] : course)
+	);
 }
 export function records(db: Db, userId: string): Entry[] {
 	return db

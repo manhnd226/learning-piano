@@ -52,6 +52,8 @@ Trang chủ ưu tiên bài đang học và giải thích lý do đề xuất. Hi
 
 Phần giải thích có hình minh họa cạnh ví dụ, chuyển hình lên trên ở màn hình dọc. Đặt điều khiển và phản hồi sát bàn phím. Khi tự tìm nốt, bỏ chấm chỉ phím và nhãn quãng tám. Phân biệt tự đánh giá, mô phỏng và MIDI bằng chữ. Luôn hiển thị trạng thái đồng bộ.
 
+Nút Hướng dẫn dùng Button viền, mở Sheet từ dưới để bàn phím nằm trong tầm nhìn. Progress đi cùng số bước bằng chữ. Trong lượt thử 05–06, chấm màu primary chỉ cả cụm rồi từng phím. Ghi rõ tay, hướng đi và trạng thái không tính điểm. Đóng bảng phải dừng giọng đọc và trả lại bài đang học. Khi đang chơi hoặc phát mẫu, dừng trước khi mở hướng dẫn.
+
 ## Thư viện
 
 Dùng Tabs của shadcn cho Có sẵn và Của tôi. Giữ ô tìm kiếm, Yêu thích và Bộ lọc cạnh nhau khi đủ chỗ. Thẻ bản nhạc dùng nền card, tên bài theo kiểu chữ tiêu đề, kỹ năng và thời lượng theo kiểu chữ nội dung. Nút mở hoặc tập tiếp ghi rõ đoạn A–B. Đưa nguồn và quyền vào Accordion. Chuyển lưới hai cột thành một cột khi màn hình rộng tối đa 900 px.

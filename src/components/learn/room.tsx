@@ -15,6 +15,7 @@ import { type Lesson, lookup } from "@/lib/learn/course";
 import { useMidi } from "@/components/piano/use-midi";
 import { History } from "./history";
 import { Diagram } from "./diagram";
+import { Guide } from "./guide";
 import { Drill } from "./drill";
 export function LessonRoom({
 	lesson: l,
@@ -120,14 +121,17 @@ export function LessonRoom({
 								Mở {piece.title} để thực hành <ArrowRight size={16} />
 							</Link>
 						)}
-						<Button onClick={review ? () => preview(false) : confirm}>
-							{review
-								? "Trở lại bài tập"
-								: step === 0
-									? "Vào bài tập"
-									: "Tôi đã làm được"}
-							<ArrowRight size={17} />
-						</Button>
+						<div className="flex flex-wrap gap-2">
+							<Button onClick={review ? () => preview(false) : confirm}>
+								{review
+									? "Trở lại bài tập"
+									: step === 0
+										? "Vào bài tập"
+										: "Tôi đã làm được"}
+								<ArrowRight size={17} />
+							</Button>
+							<Guide lesson={l} task={task} />
+						</div>
 					</div>
 					<Diagram lesson={l} />
 				</section>
@@ -163,6 +167,7 @@ export function LessonRoom({
 								<RotateCcw size={16} />
 								Học lại
 							</Button>
+							<Guide lesson={l} />
 						</div>
 					</div>
 					<Diagram lesson={l} />
@@ -204,7 +209,7 @@ export function LessonRoom({
 						Lịch sử bài này {done ? "· Đã đạt" : ""}
 					</AccordionTrigger>
 					<AccordionContent>
-						<History data={history} />
+						<History total={total} data={history} />
 					</AccordionContent>
 				</AccordionItem>
 			</Accordion>

@@ -19,6 +19,13 @@ Mở [localhost:3100](http://localhost:3100) bằng Chrome hoặc Edge. Local ch
 
 ## Học từ đầu
 
+Trong bài học, nhấn **Hướng dẫn**. Nếu đang chơi hoặc nghe mẫu, nhấn **Dừng** trước. Chọn **Đọc từng bước** nếu máy có giọng Việt cục bộ. Hướng dẫn không cần mic hoặc khóa Gemini.
+
+- [Bài 05](http://localhost:3100/learn/05) · Đếm đủ hai phím đen nằm giữa hai khoảng rộng. Bài tập 2 yêu cầu bỏ qua cụm ba bên trái để đến cụm hai kế tiếp.
+- [Bài 06](http://localhost:3100/learn/06) · Lượt đầu chơi cụm ba từ trái sang phải. Lượt sau chuyển sang cụm ba kế bên phía trái, dùng tay trái chơi từ phải sang trái.
+- Nhấn **Tiếp theo** rồi **Chơi thử**. Nhấn và nhả từng phím theo chấm vàng. Trong phần tìm hiểu, dùng đàn mô phỏng. Nếu muốn dùng Yamaha, vào bài tập, chọn **Kết nối đàn** rồi mở hướng dẫn. Lượt thử không lưu điểm. Chọn **Về bài học** để làm bài chính.
+
+
 Sau khi đăng nhập, [trang chủ](http://localhost:3100/) đề xuất bài tiếp theo. Mở [giáo trình](http://localhost:3100/learn) để chọn bài hoặc học lại. Bắt đầu với [bài 01](http://localhost:3100/learn/01) để thử kết nối, [bài 07](http://localhost:3100/learn/07) để tìm Đô giữa và [bài 24](http://localhost:3100/learn/24) để thử chơi tám phách.
 
 - Đọc ví dụ, chọn **Vào bài tập**. Tự kiểm tra tư thế theo hình. Khi thấy bàn phím, chọn **Kết nối đàn** để dùng USB hoặc chạm phím mô phỏng. Bật **Tiếng web** khi cần. Chọn **Bắt đầu** trước khi chơi.
@@ -60,6 +67,8 @@ Sau khi đăng nhập, vào [phòng đàn](http://localhost:3100/setup) và ch�
 Để thử riêng image production trên máy có Docker, chạy `docker build -t aria-piano:phase08-test .` rồi `sh scripts/docker-smoke.sh`. Bài thử dùng khóa giả, kiểm tra URL chuyển hướng Google, HTTP, lưu SQLite qua restart, phục hồi sang volume mới và dọn container, volume thử. Không cần tạo npm_network để chạy bài thử này.
 
 ## Production trên VPS
+
+Xem [các mục còn thiếu theo tám phase](docs/plans/kiem-tra-production.md).
 
 Làm theo [hướng dẫn triển khai, cập nhật và phục hồi](docs/van-hanh.md) và [biên bản Phase 08](docs/plans/08-van-hanh.md). Dùng một instance, volume SQLite tại `/data`, Google OAuth và mạng ngoài `npm_network`. Chỉ nâng cấp sau khi đã thử phục hồi vào volume khác. Khoá sao lưu được cấp riêng cho lệnh vận hành.
 

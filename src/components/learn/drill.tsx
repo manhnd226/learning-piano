@@ -27,6 +27,7 @@ import { voice } from "@/lib/music/sound";
 import { ClickTrack } from "@/lib/music/clock";
 import { offsetKey } from "@/lib/music/calibration";
 import { note } from "@/lib/midi";
+import { Guide } from "./guide";
 import { Notation } from "./notation";
 import { ppq } from "@/lib/practice/score";
 
@@ -236,6 +237,12 @@ export function Drill({
 							{feedback ? "Thử lại" : "Bắt đầu"}
 						</Button>
 					)}
+					<Guide
+						lesson={lesson}
+						task={task}
+						piano={piano}
+						disabled={busy || paused || loading}
+					/>
 					{!task.blind && !pedal && (
 						<Button
 							variant="outline"
