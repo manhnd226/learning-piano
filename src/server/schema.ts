@@ -1,6 +1,7 @@
 import { relations, sql } from "drizzle-orm";
 import {
 	sqliteTable,
+	blob,
 	text,
 	integer,
 	index,
@@ -156,4 +157,34 @@ export const learningEvents = sqliteTable(
 		uniqueIndex("learning_once").on(t.userId, t.clientId),
 		index("learning_history").on(t.userId, t.lesson, t.revision, t.createdAt),
 	],
+);
+export const arrangements = sqliteTable(
+	"arrangements",
+	{
+		id: text("id").primaryKey(),
+		owner: text("owner_id")
+			.notNull()
+			.references(() => user.id),
+		fingerprint: text("fingerprint").notNull(),
+		filename: text("filename").notNull(),
+		original: blob("original", { mode: "buffer" }).notNull(),
+		version: integer("version").notNull(),
+		parser: integer("parser").notNull(),
+		payload: text("payload").notNull(),
+		createdAt: integer("created_at").notNull(),
+	},
+	(t) => [uniqueIndex("owner_file").on(t.owner, t.fingerprint)],
+);
+export const librarySettings = sqliteTable(
+	"library_settings",
+	{
+		owner: text("owner_id")
+			.notNull()
+			.references(() => user.id),
+		piece: text("piece").notNull(),
+		favorite: integer("favorite", { mode: "boolean" }).default(false).notNull(),
+		settings: text("settings"),
+		updated: integer("updated_at"),
+	},
+	(t) => [uniqueIndex("owner_piece").on(t.owner, t.piece)],
 );

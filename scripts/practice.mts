@@ -45,6 +45,7 @@ try {
 			},
 		});
 	});
+	await page.route("**/api/library", (route) => route.fulfill({ status: 204 }));
 	await page.goto("/login");
 	await page.locator('button[type="submit"]:enabled').waitFor();
 	await page.fill("#email", process.env.ALLOWED_EMAIL ?? "");

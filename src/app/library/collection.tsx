@@ -1,0 +1,341 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import {
+	ArrowUpFromLine,
+	BookOpen,
+	Piano,
+	Star,
+	SlidersHorizontal,
+	Play,
+	Download,
+	Music2,
+} from "lucide-react";
+import { Brand } from "@/components/brand";
+import { Button, variants } from "@/components/ui/button";
+import { Choice } from "@/components/ui/choice";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import {
+	Sheet,
+	SheetTrigger,
+	SheetContent,
+	SheetTitle,
+	SheetDescription,
+} from "@/components/ui/sheet";
+import { Input } from "@/components/ui/input";
+import {
+	Accordion,
+	AccordionItem,
+	AccordionContent,
+	AccordionTrigger,
+} from "@/components/ui/accordion";
+import { duration, type Card } from "@/lib/library/model";
+import { Importer } from "./importer";
+const empty = { level: "", style: "", skill: "", time: "", recent: "" };
+export function Collection({
+	items,
+	partition,
+}: {
+	items: Card[];
+	partition: string;
+}) {
+	const [cards, set] = useState(items);
+	const [tab, select] = useState("built");
+	const [query, search] = useState("");
+	const [only, toggle] = useState(false);
+	const [filters, filter] = useState(empty);
+	const [open, show] = useState(false);
+	const [error, report] = useState("");
+	const [saving, busy] = useState(false);
+	const count = Object.values(filters).filter(Boolean).length;
+	const mine = cards.filter((c) => c.format !== "Aria").length;
+	function reset() {
+		filter(empty);
+		search("");
+		toggle(false);
+	}
+	function change(v: string) {
+		select(v);
+		reset();
+	}
+	async function favorite(item: Card) {
+		report("");
+		busy(true);
+		try {
+			const res = await fetch("/api/library", {
+				method: "POST",
+				headers: {
+					"X-Practice-Scope": partition,
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify({ id: item.id, favorite: !item.favorite }),
+			});
+			if (!res.ok) throw Error();
+			set(
+				cards.map((c) =>
+					c.id === item.id ? { ...c, favorite: !c.favorite } : c,
+				),
+			);
+		} catch {
+			report("Chưa lưu được yêu thích. Kiểm tra mạng rồi thử lại.");
+		} finally {
+			busy(false);
+		}
+	}
+	const matching = cards.filter(
+		(c) =>
+			(c.format === "Aria") === (tab === "built") &&
+			(!only || c.favorite) &&
+			[c.title, c.author, c.skill, c.style]
+				.join(" ")
+				.toLocaleLowerCase("vi")
+				.includes(query.trim().toLocaleLowerCase("vi")) &&
+			(!filters.level || filters.level === c.level) &&
+			(!filters.style || filters.style === c.style) &&
+			(!filters.skill || filters.skill === c.skill) &&
+			(!filters.time ||
+				(filters.time === "short"
+					? c.duration < 30
+					: filters.time === "medium"
+						? c.duration >= 30 && c.duration < 120
+						: c.duration >= 120)) &&
+			(!filters.recent ||
+				(filters.recent === "new" ? !c.latest : Boolean(c.latest))),
+	);
+	if (filters.recent === "played")
+		matching.sort((a, b) => (b.latest ?? 0) - (a.latest ?? 0));
+	function field(
+		key: keyof typeof empty,
+		label: string,
+		values?: Record<string, string>,
+	) {
+		const choices =
+			values ??
+			Object.fromEntries(
+				[
+					...new Set(cards.map((c) => c[key as "level" | "style" | "skill"])),
+				].map((v) => [v, v]),
+			);
+		return (
+			<div className="grid gap-2">
+				{label}
+				<Choice
+					title={label}
+					options={{ all: "Tất cả", ...choices }}
+					value={filters[key] || "all"}
+					choose={(v) => filter({ ...filters, [key]: v === "all" ? "" : v })}
+				/>
+			</div>
+		);
+	}
+	return (
+		<main className="studio school collection">
+			<header>
+				<Link href="/" aria-label="Trang chủ">
+					<Brand />
+				</Link>
+				<nav>
+					<Link href="/learn">
+						<BookOpen size={18} />
+						Giáo trình
+					</Link>
+					<Link href="/setup">
+						<Piano size={18} />
+						Phòng đàn
+					</Link>
+				</nav>
+			</header>
+			<div className="row">
+				<div>
+					<p className="eyebrow">Bộ sưu tập cá nhân</p>
+					<h1>Thư viện nhạc</h1>
+				</div>
+				<Sheet open={open} onOpenChange={show}>
+					<SheetTrigger asChild>
+						<Button>
+							<ArrowUpFromLine size={18} />
+							Nhập bản nhạc
+						</Button>
+					</SheetTrigger>
+					<SheetContent className="overflow-y-auto p-6 sm:max-w-lg">
+						<SheetTitle>Nhập bản nhạc</SheetTitle>
+						<SheetDescription>
+							Chọn tệp MIDI hoặc MusicXML tối đa 2 MB. Chỉ bạn có quyền mở bản
+							đã lưu.
+						</SheetDescription>
+						<Importer partition={partition} cancel={() => show(false)} />
+					</SheetContent>
+				</Sheet>
+			</div>
+			<Tabs value={tab} onValueChange={change}>
+				<div className="row shelf">
+					<TabsList aria-label="Nguồn bản nhạc">
+						<TabsTrigger value="built">
+							Có sẵn · {cards.length - mine}
+						</TabsTrigger>
+						<TabsTrigger value="mine">Của tôi · {mine}</TabsTrigger>
+					</TabsList>
+					<Input
+						type="search"
+						aria-label="Tìm bản nhạc"
+						placeholder="Tìm bài, tác giả, kỹ thuật…"
+						className="min-w-44 flex-1"
+						value={query}
+						onChange={(e) => search(e.target.value)}
+					/>
+					<Button
+						variant="outline"
+						aria-pressed={only}
+						onClick={() => toggle(!only)}
+					>
+						<Star size={17} fill={only ? "currentColor" : "none"} />
+						Yêu thích
+					</Button>
+					<Sheet>
+						<SheetTrigger asChild>
+							<Button variant="outline">
+								<SlidersHorizontal size={17} />
+								Bộ lọc{count ? ` · ${count}` : ""}
+							</Button>
+						</SheetTrigger>
+						<SheetContent className="p-6 overflow-y-auto">
+							<SheetTitle>Bộ lọc</SheetTitle>
+							<SheetDescription>
+								{matching.length} bản nhạc phù hợp
+							</SheetDescription>
+							{field("level", "Độ khó")}
+							{field("style", "Phong cách")}
+							{field("skill", "Kỹ thuật")}
+							{field("time", "Thời lượng", {
+								short: "Dưới 30 giây",
+								medium: "30 giây đến dưới 2 phút",
+								long: "Từ 2 phút",
+							})}
+							{field("recent", "Lần tập gần nhất", {
+								played: "Đã tập · Mới nhất trước",
+								new: "Chưa tập",
+							})}
+							<Button variant="outline" onClick={reset}>
+								Xóa bộ lọc
+							</Button>
+						</SheetContent>
+					</Sheet>
+				</div>
+				{error && <p role="alert">{error}</p>}
+				<TabsContent value={tab}>
+					{!matching.length ? (
+						<section className="instrument grid justify-items-start gap-4">
+							<Music2 />
+							<h2>
+								{tab === "mine" && !mine
+									? "Thêm bản nhạc đầu tiên"
+									: "Không tìm thấy bài phù hợp"}
+							</h2>
+							{tab === "mine" && !mine ? (
+								<>
+									<p className="lead">
+										Có thể tập Oogway Ascends hoặc Optimus Theme khi bạn cung
+										cấp tệp được phép sử dụng. Hai tác phẩm này chưa có trong
+										thư viện.
+									</p>
+									<Button variant="outline" onClick={() => show(true)}>
+										Chọn tệp của tôi
+									</Button>
+								</>
+							) : (
+								<Button variant="outline" onClick={reset}>
+									Xóa bộ lọc
+								</Button>
+							)}
+						</section>
+					) : (
+						<div className="pieces">
+							{matching.map((c, i) => (
+								<article key={c.id}>
+									<div className="row">
+										<span className="eyebrow">
+											{String(i + 1).padStart(2, "0")} · {c.style}
+										</span>
+										<Button
+											variant="ghost"
+											disabled={saving}
+											aria-label={`Yêu thích ${c.title}`}
+											aria-pressed={c.favorite}
+											onClick={() => void favorite(c)}
+										>
+											<Star
+												size={20}
+												fill={c.favorite ? "currentColor" : "none"}
+											/>
+										</Button>
+									</div>
+									<h2>{c.title}</h2>
+									<p className="text-muted text-sm">
+										{c.author} · {c.level}
+									</p>
+									<p className="skill">
+										{c.skill} · {c.bars} ô · {duration(c.duration)}
+									</p>
+									<div className="row">
+										<Link
+											className={variants({ variant: "outline" })}
+											href={`/practice/${c.id}`}
+										>
+											<Play size={16} />
+											{c.resume
+												? `Tập tiếp ô ${c.resume.a}–${c.resume.b}`
+												: "Mở phòng luyện"}
+										</Link>
+										<span className="text-muted text-sm">
+											{c.latest
+												? "Đã tập " +
+													new Date(c.latest).toLocaleDateString("vi-VN", {
+														timeZone: "Asia/Ho_Chi_Minh",
+													})
+												: "Chưa tập"}
+										</span>
+									</div>
+									<Accordion type="single" collapsible>
+										<AccordionItem value="details">
+											<AccordionTrigger>
+												Nguồn và kỹ năng cần có
+											</AccordionTrigger>
+											<AccordionContent>
+												<p>Kỹ năng · {c.skill}</p>
+												<p>
+													{c.credit} · {c.count} nốt · Bản {c.version}
+												</p>
+												<p>{c.rights}</p>
+												{c.evidence.startsWith("https://") ? (
+													<a
+														className="lesson-link"
+														href={c.evidence}
+														target="_blank"
+														rel="noreferrer"
+													>
+														Đối chiếu ấn bản tại IMSLP
+													</a>
+												) : (
+													<p>{c.evidence}</p>
+												)}
+												{c.format !== "Aria" && (
+													<a
+														className="lesson-link"
+														href={`/api/arrangements/${c.id}?original=1`}
+													>
+														<Download size={16} />
+														Tải bản gốc
+													</a>
+												)}
+											</AccordionContent>
+										</AccordionItem>
+									</Accordion>
+								</article>
+							))}
+						</div>
+					)}
+				</TabsContent>
+			</Tabs>
+		</main>
+	);
+}

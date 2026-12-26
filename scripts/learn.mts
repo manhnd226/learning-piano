@@ -1,3 +1,4 @@
+import { testLibrary } from "./library.mts";
 import { chromium, webkit, type Page } from "playwright";
 import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
@@ -82,6 +83,10 @@ try {
 		await p.getByText("Đã đồng bộ", { exact: true }).waitFor();
 	}
 	assert.equal((await page.request.get("/api/today")).status(), 401);
+	assert.equal(
+		(await page.request.get("/api/arrangements/test?original=1")).status(),
+		401,
+	);
 	await login(page);
 	const button = (p: Page, name: string) =>
 		p.getByRole("button", { name, exact: true });
@@ -111,6 +116,7 @@ try {
 	};
 	mkdirSync("test-results", { recursive: true });
 	await capture("today");
+	await testLibrary(page, capture);
 	await page.getByRole("link", { name: "Bắt đầu học" }).click();
 	await button(page, "Vào bài tập").click();
 	await button(page, "Tôi đã làm được").click();

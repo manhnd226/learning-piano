@@ -1,6 +1,6 @@
 # Kế hoạch tổng thể · Tự học piano với Yamaha YDP-105
 
-Đã duyệt ngày 26/12/2026. Đang nghiệm thu [Phase 04](04-giao-trinh.md). Mốc [Phase 03](03-luyen-tap.md) ở commit `bec5c9c`. Mốc [Phase 02](02-dan.md) ở commit `24c4bb7`. Mốc Phase 01 ở commit `45240e7`. Người mới có thể tự kết nối đàn, hoàn thành một bài học bằng tiếng Việt, hiểu mình cần sửa gì và tập tiếp trên thiết bị khác. Đích dài hạn là đọc nhạc và chơi độc lập những bản nhạc phim yêu thích.
+Đã duyệt ngày 26/12/2026. Đang nghiệm thu [Phase 05](05-thu-vien.md). Mốc [Phase 04](04-giao-trinh.md) ở commit `82a8236`. Mốc [Phase 03](03-luyen-tap.md) ở commit `bec5c9c`. Mốc [Phase 02](02-dan.md) ở commit `24c4bb7`. Mốc Phase 01 ở commit `45240e7`. Người mới có thể tự kết nối đàn, hoàn thành một bài học bằng tiếng Việt, hiểu mình cần sửa gì và tập tiếp trên thiết bị khác. Đích dài hạn là đọc nhạc và chơi độc lập những bản nhạc phim yêu thích.
 
 ## Phạm vi đã chọn
 

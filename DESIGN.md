@@ -52,5 +52,11 @@ Trang chủ ưu tiên bài đang học và giải thích lý do đề xuất. Hi
 
 Phần giải thích có hình minh họa cạnh ví dụ, chuyển hình lên trên ở màn hình dọc. Đặt điều khiển và phản hồi sát bàn phím. Khi tự tìm nốt, bỏ chấm chỉ phím và nhãn quãng tám. Phân biệt tự đánh giá, mô phỏng và MIDI bằng chữ. Luôn hiển thị trạng thái đồng bộ.
 
+## Thư viện
+
+Dùng Tabs của shadcn cho Có sẵn và Của tôi. Giữ ô tìm kiếm, Yêu thích và Bộ lọc cạnh nhau khi đủ chỗ. Thẻ bản nhạc dùng nền card, tên bài theo kiểu chữ tiêu đề, kỹ năng và thời lượng theo kiểu chữ nội dung. Nút mở hoặc tập tiếp ghi rõ đoạn A–B. Đưa nguồn và quyền vào Accordion. Chuyển lưới hai cột thành một cột khi màn hình rộng tối đa 900 px.
+
+Mở bộ lọc và nhập tệp trong Sheet. Dùng Input, Select và Switch có tên tiếng Việt. Hiện cảnh báo trước xác nhận. Dấu ? trên nốt màu primary chỉ tay chưa xác định. Luôn kèm chữ giải thích khi khuông là bản ước lượng.
+
 ## Kiểm tra
 Giữ chữ có dấu, tương phản 4,5:1, thứ tự Tab và thao tác cảm ứng. Tránh chuyển động nền trong lúc luyện, hỗ trợ giảm chuyển động. Không hardcode bảng màu trong component. Đối chiếu [màn hình](docs/plans/giao-dien.md) sau khi xoay iPad.

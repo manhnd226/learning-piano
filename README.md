@@ -1,6 +1,6 @@
 # Aria Piano
 
-Phòng tập piano tiếng Việt cho Yamaha YDP-105. Phase 04 có 24 bài nhập môn, 48 bài tập và phòng luyện với khuông nhạc, nốt rơi và chấm điểm. Xem [kế hoạch](docs/plans/README.md), [quy chuẩn giao diện](DESIGN.md) và [hướng dẫn agent](AGENTS.md).
+Phòng tập piano tiếng Việt cho Yamaha YDP-105. Phase 05 có thư viện nhạc riêng, 24 bài nhập môn, 48 bài tập và phòng luyện với khuông nhạc, nốt rơi và chấm điểm. Xem [kế hoạch](docs/plans/README.md), [quy chuẩn giao diện](DESIGN.md) và [hướng dẫn agent](AGENTS.md).
 
 ## Mở trên máy cá nhân
 
@@ -48,7 +48,7 @@ Sau khi đăng nhập, vào [phòng đàn](http://localhost:3100/setup) và ch�
 ## Kiểm thử
 
 - `pnpm check` kiểm tra TypeScript, Biome, định dạng DESIGN.md, màu theme, chủ sở hữu và sự kiện MIDI.
-- `pnpm test:learn` kiểm tra bài 01, 07 và 24 trên cổng 3199, dùng SQLite tạm và bộ nhớ đệm pnpm sau khi cài phụ thuộc. Cần Chrome và WebKit của Playwright.
+- `pnpm test:learn` kiểm tra thư viện, nhập nhạc, lưu đoạn A–B và bài 01, 07, 24 trên cổng 3199, dùng SQLite tạm và bộ nhớ đệm pnpm sau khi cài phụ thuộc. Cần Chrome và WebKit của Playwright.
 - `pnpm test:practice` thử phòng luyện tại localhost bằng Chrome với MIDI mô phỏng. Đặt `PRACTICE_BROWSER=webkit` để chạy bằng WebKit. Bài thử chặn yêu cầu ghi lượt để tránh đưa dữ liệu thử vào lịch sử cá nhân.
 - `pnpm smoke` trong terminal thứ hai khi dev đang mở. Dùng Chrome đã cài, tài khoản local, MIDI và micro giả lập. Ảnh 4 kích thước lưu ở test-results. Có thể dùng Chromium qua `pnpm exec playwright install chromium` rồi `CHROME_CHANNEL=chromium pnpm smoke`.
 - `pnpm exec playwright install webkit` rồi `pnpm test:touch` để kiểm tra thao tác chạm và xoay màn hình trên WebKit khi local đang chạy.
@@ -75,4 +75,14 @@ Sau khi đăng nhập, vào [phòng đàn](http://localhost:3100/setup) và ch�
 
 ## Giới hạn hiện tại
 
-Giáo trình hiện có sáu chương nhập môn. Nhập bản nhạc và Gemini thuộc các giai đoạn sau. Cầu nối iPad là phương án dự phòng sau kiểm tra thiết bị. Xem [Phase 01](docs/plans/01-nen-tang.md), [Phase 02](docs/plans/02-dan.md), [Phase 03](docs/plans/03-luyen-tap.md) và [Phase 04](docs/plans/04-giao-trinh.md).
+Giáo trình hiện có sáu chương nhập môn. Gemini thuộc Phase 06. Cầu nối iPad là phương án dự phòng sau kiểm tra thiết bị. Xem [Phase 01](docs/plans/01-nen-tang.md), [Phase 02](docs/plans/02-dan.md), [Phase 03](docs/plans/03-luyen-tap.md), [Phase 04](docs/plans/04-giao-trinh.md) và [Phase 05](docs/plans/05-thu-vien.md).
+
+## Tập một bản nhạc riêng
+
+1. Mở [Thư viện](http://localhost:3100/library). Nếu mới tập, thử **Bình minh** trong **Có sẵn**. Mở **Nguồn và kỹ năng cần có** để xem kỹ thuật và xuất xứ của bản phối.
+2. Chọn **Nhập bản nhạc** rồi **Chọn tệp**. Dùng tệp bạn có quyền sử dụng. Chọn **Nghe thử** để nghe tối đa 12 giây từ nốt đầu. Có thể hủy trước khi lưu.
+3. Với MIDI, chọn phần piano và bỏ qua phần nhạc cụ khác. Kênh trống số 10 được loại tự động. Nếu hai tay cùng một track, giữ **Chưa phân tay** và luyện **Hai tay**. Với MusicXML, kiểm tra từng khuông trước khi gán tay.
+4. Khuông MIDI được ước lượng. Thử 1/8 cho nhịp đơn giản hoặc 1/16, 1/32 nếu có nhiều nốt nhanh. Lựa chọn này chỉ đổi cách viết khuông. Máy vẫn phát và chấm theo thời điểm gốc.
+5. Đặt tên và phân loại, xác nhận quyền sử dụng rồi chọn **Lưu và mở phòng luyện**. Trong **Tùy chỉnh**, đặt A và B cùng một ô. Chọn **Chờ đúng nốt** và **Bắt đầu**. Khi đã quen, thử **Theo nhịp**. Mở lại đoạn gần nhất từ trang chủ hoặc **Của tôi**. Mục nguồn cho phép tải lại bản gốc.
+
+Nhận MIDI loại 0/1 dùng PPQ và MusicXML score-partwise UTF-8 không DTD. Giới hạn mỗi tệp là 2 MB, 4.096 nốt, 256 ô sau khi trải dấu lặp và 30 phút. Với .mxl, hãy xuất lại thành .musicxml không nén. Khuông dựng lại có thể thiếu sắc thái, trang trí và pedal XML. Nếu không dựng được khuông, dùng nốt rơi. Không hỗ trợ khung thay đổi, nhảy đoạn hoặc nốt hoa mỹ. Tệp riêng nằm trong SQLite cùng lịch sử nên cần bảo vệ cả bản sao lưu.

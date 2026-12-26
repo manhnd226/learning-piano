@@ -1,4 +1,4 @@
-import { baseBpm, ppq, score, type Target } from "./score";
+import { ppq, score as original, type Target } from "./score";
 export const modes = {
 	wait: "Chờ đúng nốt",
 	listen: "Nghe mẫu",
@@ -26,7 +26,7 @@ export const defaults: Settings = {
 	hand: "P",
 	names: "vi",
 	a: 1,
-	b: score.measures.length,
+	b: original.measures.length,
 	bpm: 80,
 	loop: false,
 	staff: true,
@@ -35,7 +35,7 @@ export const defaults: Settings = {
 	accompany: true,
 	scale: 100,
 };
-export function section(s: Settings) {
+export function section(s: Settings, score = original) {
 	const start = score.measures[s.a - 1].start,
 		end = score.measures[s.b - 1].end;
 	const notes = score.notes
@@ -46,9 +46,19 @@ export function section(s: Settings) {
 			end: Math.min(end, n.end),
 			bar: Math.max(n.bar, s.a),
 		}));
-	const targets = notes.filter((n) => s.hand === "both" || n.hand === s.hand);
+	// Unison voices share a physical key, so expect only one attack.
+	const attacks = new Map<string, Target>();
+	for (const n of notes) {
+		if (s.hand !== "both" && n.hand !== s.hand) continue;
+		const key = `${n.tick}:${n.pitch}`;
+		const prior = attacks.get(key);
+		if (!prior || prior.end < n.end) attacks.set(key, n);
+	}
+	const targets = [...attacks.values()];
 	const audio = notes.filter(
-		(n) => s.mode === "listen" || (s.accompany && !targets.includes(n)),
+		(n) =>
+			s.mode === "listen" ||
+			(s.accompany && s.hand !== "both" && n.hand !== s.hand),
 	);
 	return { start, end, targets, audio };
 }
@@ -59,6 +69,7 @@ export class Transport {
 	constructor(
 		start: number,
 		public rate: number,
+		score = original,
 	) {
 		this.position = score.milliseconds(start);
 	}
@@ -98,20 +109,26 @@ export class Judge {
 	constructor(
 		readonly targets: Target[],
 		readonly wait: boolean,
+		private score = original,
 	) {
-		this.pending = targets.map((note) => {
-			const time = score.milliseconds(note.tick);
-			const gap = Math.min(
-				...targets
-					.filter((n) => n !== note && n.pitch === note.pitch)
-					.map((n) => Math.abs(score.milliseconds(n.tick) - time)),
-			);
-			return {
-				note,
-				time,
-				window: (rate: number) => Math.min(150 * rate, gap / 2),
-			};
-		});
+		const gaps = new Map<Target, number>(),
+			prior = new Map<number, Target>();
+		for (const note of targets) {
+			const last = prior.get(note.pitch);
+			if (last) {
+				const gap =
+					score.milliseconds(note.tick) - score.milliseconds(last.tick);
+				gaps.set(last, Math.min(gap, gaps.get(last) ?? Infinity));
+				gaps.set(note, gap);
+			}
+			prior.set(note.pitch, note);
+		}
+		this.pending = targets.map((note) => ({
+			note,
+			time: score.milliseconds(note.tick),
+			window: (rate: number) =>
+				Math.min(150 * rate, (gaps.get(note) ?? Infinity) / 2),
+		}));
 	}
 	get next() {
 		return this.pending[0]?.note.tick;
@@ -162,7 +179,8 @@ export class Judge {
 		const n = this.held.get(pitch);
 		if (n) {
 			const duration =
-				score.milliseconds(n.note.end) - score.milliseconds(n.note.tick);
+				this.score.milliseconds(n.note.end) -
+				this.score.milliseconds(n.note.tick);
 			this.lengths.push((time - n.down - duration) / rate);
 		}
 		this.held.delete(pitch);
@@ -193,13 +211,21 @@ export class Round {
 	readonly segment;
 	readonly judge;
 	readonly clock;
-	constructor(readonly settings: Settings) {
-		this.segment = section(settings);
-		this.judge = new Judge(this.segment.targets, settings.mode === "wait");
+	constructor(
+		readonly settings: Settings,
+		readonly score = original,
+	) {
+		this.segment = section(settings, score);
+		this.judge = new Judge(
+			this.segment.targets,
+			settings.mode === "wait",
+			score,
+		);
 		const lead = settings.mode === "tempo" || settings.mode === "stage" ? 2 : 0;
 		this.clock = new Transport(
 			this.segment.start - lead * ppq,
-			settings.bpm / baseBpm,
+			settings.bpm / Math.round(score.measures[0].bpm),
+			score,
 		);
 	}
 	get waiting() {
@@ -208,14 +234,14 @@ export class Round {
 	tick(now: number) {
 		return this.waiting
 			? (this.judge.next ?? this.segment.end)
-			: Math.min(this.segment.end, score.position(this.clock.time(now)));
+			: Math.min(this.segment.end, this.score.position(this.clock.time(now)));
 	}
 	bar(tick: number) {
 		return Math.max(
 			this.settings.a,
 			Math.min(
 				this.settings.b,
-				1 + score.measures.indexOf(score.measureAt(tick)),
+				1 + this.score.measures.indexOf(this.score.measureAt(tick)),
 			),
 		);
 	}

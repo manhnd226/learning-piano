@@ -14,7 +14,14 @@
 
 ## Nghiệm thu
 
-- [ ] Thử MIDI một track, nhiều track, đổi tempo, thiếu nhả phím, MusicXML có bè và dấu lặp. Đối chiếu số nốt, nhịp đầu/cuối và chỗ chuyển tempo.
-- [ ] File hỏng, quá giới hạn, loại chưa hỗ trợ hoặc trùng có thông báo và cách xử lý. Không tạo bản phối dở dang.
-- [ ] Người chưa đăng nhập không tải được file. Không tự gửi bản phối sang Gemini.
-- [ ] Kiểm tra toàn bộ bản tích hợp có nguồn. Phân biệt mục tiêu âm nhạc với tác phẩm đã có file chơi được. Không tính biến thể tốc độ là bài mới.
+- [x] Thử MIDI một track, nhiều track, đổi tempo, thiếu nhả phím, MusicXML có bè và dấu lặp. Đối chiếu số nốt, nhịp đầu/cuối và chỗ chuyển tempo.
+- [x] File hỏng, quá giới hạn, loại chưa hỗ trợ hoặc trùng có thông báo và cách xử lý. Không tạo bản phối dở dang.
+- [x] Người chưa đăng nhập không tải được file. Không tự gửi bản phối sang Gemini.
+- [x] Kiểm tra toàn bộ bản tích hợp có nguồn. Phân biệt mục tiêu âm nhạc với tác phẩm đã có file chơi được. Không tính biến thể tốc độ là bài mới.
+
+## Bàn giao bộ đọc phiên bản 1
+
+- Có 4 bài tập gốc và 4 ô đầu BWV 846 giản lược độ ngân. Mỗi mục ghi tác giả, nguồn, kỹ năng và quyền. Hai nhạc phim yêu thích là gợi ý để tự nhập.
+- `tests/library.test.ts` kiểm tra MIDI 0/1, đổi tempo, pedal, kênh trống, thiếu nhả, lượng tử, số chỉ nhịp, dấu hóa, bè, nối, lặp và giới hạn đầu vào. SQLite trong bộ nhớ kiểm tra chống trùng và phân tách người dùng.
+- `pnpm test:learn` dùng SQLite tạm. Chrome thử lọc, mở khuông Bach, đổi độ chia MIDI, gán tay, hủy, lưu MusicXML, tải lại bản gốc, tập ô 1, lưu điểm, mở lại từ trang chủ, đánh dấu yêu thích và nhập trùng. Kiểm tra từ chối tải bản gốc khi chưa đăng nhập. Chụp giao diện ở 1366×768, 1024×768, 768×1024 và 390×844.
+- Chưa hỗ trợ MXL. Trước khi mở rộng cần kiểm tra kích thước sau giải nén, số mục và đường dẫn trong gói. Một số ký hiệu MusicXML chỉ giữ trong bản gốc. Chưa thử tệp xuất thực tế của người học, đàn YDP-105, iPad thật và VPS. Bước tiếp theo là [Phase 06](06-gia-su.md).

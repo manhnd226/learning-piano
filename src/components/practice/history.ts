@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 import { set, del, entries } from "idb-keyval";
 import type { Attempt } from "@/lib/practice/attempt";
 
-export function useHistory(partition: string) {
+export function useHistory(partition: string, id: string) {
 	const [history, update] = useState<Attempt[]>([]);
 	const [status, report] = useState("");
 	const prefix = `aria.attempt.${partition}.`;
@@ -34,7 +34,11 @@ export function useHistory(partition: string) {
 					if (!result.ok) throw Error();
 					await del(key).catch(() => {});
 				}
-				const response = await fetch("/api/attempts");
+				const response = await fetch(
+					id === "binh-minh"
+						? "/api/attempts"
+						: `/api/attempts?id=${encodeURIComponent(id)}`,
+				);
 				if (!response.ok) throw Error();
 				update(await response.json());
 				report(
@@ -50,7 +54,7 @@ export function useHistory(partition: string) {
 				);
 			}
 		},
-		[partition, prefix],
+		[partition, prefix, id],
 	);
 	useEffect(() => {
 		const retry = () => void sync();

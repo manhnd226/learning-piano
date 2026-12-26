@@ -66,3 +66,11 @@ Nội dung, kỹ năng, điều kiện nền và bài tập được quản lý 
 
 - `GET /api/today` trả mã bài, bước, lý do và số bài hoàn thành.
 - `GET /api/learning` trả lịch sử theo chủ tài khoản. `POST /api/learning` kiểm tra phiên, phân vùng đồng bộ, mã bài, phiên bản, bước và kết quả. Mã lượt là UUID duy nhất trong từng tài khoản. Lượt ngoại tuyến giữ thời điểm tạo tại máy học, do đó cần đồng hồ thiết bị chính xác.
+
+## Thư viện Phase 05
+
+- Migration `0003_library` lưu mỗi bản riêng trong một hàng `arrangements`, gồm tệp gốc dạng BLOB, SHA-256, tên tệp, phiên bản bộ đọc và bản phối chuẩn dạng JSON. Chỉ mục duy nhất theo chủ sở hữu và fingerprint chống nhập trùng kể cả khi xác nhận đồng thời. Bản tích hợp lấy từ `src/lib/library/catalog.ts`.
+- `POST /api/imports` đọc luồng nhị phân có giới hạn. Tên và lựa chọn nằm trong X-Filename và X-Options đã mã hóa URL. X-Practice-Scope ràng buộc yêu cầu với người đang đăng nhập. Xem trước chỉ dùng bộ nhớ. Khi xác nhận, gửi lại cùng tệp, kiểm tra lại nội dung, fingerprint và quyền sử dụng trước khi ghi. Hủy không tạo tệp tạm.
+- `GET /api/arrangements/{id}` trả bản phối. Thêm `?original=1` để tải tệp riêng dưới dạng đính kèm. Mọi lần đọc đều kiểm tra phiên và chủ sở hữu. Khuông dựng từ trường nhạc đã kiểm tra. XML gốc không đưa vào DOM.
+- `POST /api/library` cập nhật yêu thích hoặc thiết lập tập trong `library_settings`. Trang chủ chọn đoạn gần nhất từ thiết lập và lượt đã lưu. API lượt tập đối chiếu mã, phiên bản và số nốt của đoạn theo bản phối phía máy chủ.
+- Timeline chuẩn 480 tick mỗi nốt đen. Tick phát và chấm giữ nguyên độ chính xác khi quy đổi. Khuông MIDI dùng displayTick riêng. Các bè trùng cao độ cùng lúc chỉ yêu cầu một lần bấm phím.

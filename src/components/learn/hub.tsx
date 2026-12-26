@@ -28,12 +28,14 @@ import { useState } from "react";
 
 import { History } from "./history";
 export function Hub({
+	recent,
 	view,
 	id,
 	revision,
 	initial,
 	partition,
 }: {
+	recent: { id: string; title: string; a: number; b: number } | null;
 	view: "home" | "catalog" | "lesson";
 	id?: string;
 	revision: number;
@@ -72,6 +74,7 @@ export function Hub({
 						<BookOpen size={17} />
 						Giáo trình
 					</Link>
+					<Link href="/library">Thư viện</Link>
 					<Link href="/setup">
 						<Piano size={18} />
 						Phòng đàn
@@ -153,6 +156,17 @@ export function Hub({
 							Luyện bài Bình minh
 						</Link>
 					</div>
+					{recent && (
+						<Link href={`/practice/${recent.id}`} className="lesson-row mb-5">
+							<div>
+								Tiếp tục luyện · {recent.title}
+								<p>
+									Ô {recent.a}–{recent.b}
+								</p>
+							</div>
+							<ChevronRight size={17} />
+						</Link>
+					)}
 					<h2>Lịch sử học</h2>
 					<History data={events} />
 				</>

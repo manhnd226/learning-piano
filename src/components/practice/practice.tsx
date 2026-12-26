@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useMemo } from "react";
 import {
 	Play,
 	Pause,
@@ -9,13 +9,6 @@ import {
 	Plus,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "@/components/ui/select";
 import {
 	Sheet,
 	SheetContent,
@@ -29,7 +22,9 @@ import { Switch } from "@/components/ui/switch";
 import type { usePiano } from "@/components/piano/use-piano";
 import { Keyboard } from "@/components/piano/keyboard";
 import { offsetKey } from "@/lib/music/calibration";
-import { score, label } from "@/lib/practice/score";
+import { timeline, available, type Piece } from "@/lib/library/model";
+
+import { score as original, label } from "@/lib/practice/score";
 import { Player } from "@/lib/practice/player";
 import {
 	defaults,
@@ -39,36 +34,11 @@ import {
 	Round,
 	type Settings,
 } from "@/lib/practice/engine";
-import { preferences, type Attempt } from "@/lib/practice/attempt";
+import { preferencesFor, type Attempt } from "@/lib/practice/attempt";
 import { Stage, type Paint } from "./stage";
 import { useHistory } from "./history";
 
-function Choice<K extends string>({
-	title,
-	options,
-	value,
-	choose,
-}: {
-	title: string;
-	options: Record<K, string>;
-	value: K;
-	choose: (v: K) => void;
-}) {
-	return (
-		<Select value={value} onValueChange={(v) => choose(v as K)}>
-			<SelectTrigger size="sm" aria-label={title}>
-				<SelectValue />
-			</SelectTrigger>
-			<SelectContent position="popper" sideOffset={5}>
-				{Object.entries<string>(options).map(([k, v]) => (
-					<SelectItem key={k} value={k}>
-						{v}
-					</SelectItem>
-				))}
-			</SelectContent>
-		</Select>
-	);
-}
+import { Choice } from "@/components/ui/choice";
 const tips = {
 	wait: "Nhấn các nốt ở sát phím. Khi có nhiều nốt cùng lúc, hãy chơi đủ nhóm để đi tiếp.",
 	listen:
@@ -78,23 +48,45 @@ const tips = {
 	stage:
 		"Sau hai tiếng đếm, chơi từ đầu đến cuối đoạn. Xem kết quả khi hoàn thành.",
 };
-const bars = Object.fromEntries(
-	score.measures.map((_, i) => [i + 1, `Ô ${i + 1}`]),
-);
 export function Practice({
+	piece,
+	updated,
+	resume,
 	piano,
 	zoom,
 	partition,
 	device,
 }: {
+	piece?: Piece;
+	resume?: Settings;
+	updated?: number;
 	piano: ReturnType<typeof usePiano>;
 	zoom: boolean;
 	partition: string;
 	device?: string;
 }) {
+	const score = useMemo(
+		() => (piece ? timeline(piece.music) : original),
+		[piece],
+	);
+	const id = piece?.id ?? "binh-minh",
+		version = piece?.version ?? 1;
+	const valid = useMemo(() => preferencesFor(score), [score]);
+	const allowed = available(score);
+	const max = Math.round(score.measures[0].bpm),
+		min = Math.ceil(max / 2);
+	const bars = Object.fromEntries(
+		score.measures.map((_, i) => [i + 1, `Ô ${i + 1}`]),
+	);
 	const { onPause, onInput } = piano;
-	const key = `aria.binh-minh.1.${partition}`;
-	const [s, set] = useState(defaults);
+	const key = `aria.${id}.${version}.${partition}`;
+	const [s, set] = useState<Settings>({
+		...defaults,
+		b: score.measures.length,
+		bpm: max,
+		hand: id === "binh-minh" ? "P" : "both",
+		staff: Boolean(score.xml),
+	});
 	const [ready, enable] = useState(false);
 	const [state, status] = useState<"idle" | "playing" | "paused" | "done">(
 		"idle",
@@ -107,23 +99,26 @@ export function Practice({
 	const source = useRef(device);
 	const player = useRef<Player | null>(null);
 	const paint = useRef<Paint>(() => {});
-	const { history, sync, status: storage } = useHistory(partition);
+	const { history, sync, status: storage } = useHistory(partition, id);
 	useEffect(() => {
 		try {
-			const saved = preferences.safeParse(
-				JSON.parse(localStorage.getItem(key) ?? "null"),
+			const saved = valid.safeParse(
+				resume &&
+					(updated ?? 0) >= Number(localStorage.getItem(`${key}.updated`) ?? 0)
+					? resume
+					: JSON.parse(localStorage.getItem(key) ?? "null"),
 			);
 			if (saved.success) set(saved.data);
 		} catch {}
 		enable(true);
-	}, [key]);
+	}, [key, valid, resume, updated]);
 	useEffect(() => {
 		if (!ready) return;
 		try {
 			localStorage.setItem(key, JSON.stringify(s));
 		} catch {}
 		if (!player.current) {
-			const r = new Round(s);
+			const r = new Round(s, score);
 			paint.current(r.waiting ? r.tick(0) : r.segment.start, r.clock.rate);
 			mark(s.a);
 			suggest(
@@ -132,7 +127,7 @@ export function Practice({
 					.join("  +  "),
 			);
 		}
-	}, [key, s, ready]);
+	}, [key, s, ready, score]);
 	useEffect(() => {
 		onPause.current = () => {
 			const p = player.current;
@@ -167,10 +162,58 @@ export function Practice({
 		if (restart) reset();
 		else player.current?.change(next);
 		set(next);
+		persist(next);
 	}
+	const pendingSave = useRef<Settings | null>(null);
+	const writing = useRef(false);
+	async function persist(settings: Settings) {
+		try {
+			localStorage.setItem(`${key}.updated`, String(Date.now()));
+		} catch {}
+		pendingSave.current = settings;
+		if (writing.current) return;
+		writing.current = true;
+		try {
+			while (pendingSave.current) {
+				const snapshot = pendingSave.current;
+				pendingSave.current = null;
+				try {
+					const response = await fetch("/api/library", {
+						method: "POST",
+						keepalive: true,
+						headers: {
+							"Content-Type": "application/json",
+							"X-Practice-Scope": partition,
+						},
+						body: JSON.stringify({ id, settings: snapshot }),
+					});
+					if (!response.ok) throw Error();
+				} catch {
+					notify("Đoạn tập chỉ được lưu trên máy này.");
+				}
+			}
+		} finally {
+			writing.current = false;
+		}
+	}
+
 	function start() {
 		if (playing) {
 			onPause.current?.();
+			return;
+		}
+		if (
+			s.mode !== "listen" &&
+			!score.notes.some(
+				(n) =>
+					n.tick < score.measures[s.b - 1].end &&
+					n.end > score.measures[s.a - 1].start &&
+					(s.hand === "both" || n.hand === s.hand),
+			)
+		) {
+			notify(
+				"Đoạn này không có nốt cho tay đã chọn. Đổi tay hoặc chọn lại đoạn A–B.",
+			);
 			return;
 		}
 		const audio = piano.audioContext();
@@ -180,6 +223,7 @@ export function Practice({
 			player.current.start();
 			return;
 		}
+		persist(s);
 		source.current = device;
 		let correction = 0;
 		try {
@@ -213,8 +257,8 @@ export function Practice({
 				if (!result) return;
 				const item: Attempt = {
 					clientId: crypto.randomUUID(),
-					arrangement: "binh-minh",
-					version: 1,
+					arrangement: id,
+					version,
 					source: device ? "midi" : "touch",
 					settings: { ...p.round.settings },
 					result,
@@ -222,6 +266,7 @@ export function Practice({
 				save(item);
 				void sync(item);
 			},
+			score,
 		);
 		player.current = p;
 		p.start();
@@ -274,7 +319,11 @@ export function Practice({
 				/>
 				<Choice
 					title="Chọn tay"
-					options={hands}
+					options={
+						Object.fromEntries(
+							Object.entries(hands).filter(([k]) => allowed.includes(k)),
+						) as typeof hands
+					}
 					value={s.hand}
 					choose={(hand) => change({ hand }, true)}
 				/>
@@ -345,8 +394,9 @@ export function Practice({
 							/>
 						</div>
 						<p className="text-muted text-sm">
-							T là tay trái, P là tay phải. Số 1 là ngón cái, số 5 là ngón út.
-							MIDI không xác nhận được ngón tay hoặc tư thế.
+							T là tay trái, P là tay phải. Dấu ? nghĩa là chưa phân tay. Số 1
+							là ngón cái, số 5 là ngón út. MIDI không xác nhận được ngón tay
+							hoặc tư thế.
 						</p>
 					</SheetContent>
 				</Sheet>
@@ -366,7 +416,7 @@ export function Practice({
 					<Button
 						variant="ghost"
 						aria-label="Giảm BPM"
-						disabled={s.bpm <= 40}
+						disabled={s.bpm <= min}
 						onClick={() => change({ bpm: s.bpm - 1 })}
 					>
 						<Minus />
@@ -374,15 +424,15 @@ export function Practice({
 					<Slider
 						className="w-28"
 						aria-label="Tốc độ luyện"
-						min={40}
-						max={80}
+						min={min}
+						max={max}
 						value={[s.bpm]}
 						onValueChange={([bpm]) => change({ bpm })}
 					/>
 					<Button
 						variant="ghost"
 						aria-label="Tăng BPM"
-						disabled={s.bpm >= 80}
+						disabled={s.bpm >= max}
 						onClick={() => change({ bpm: s.bpm + 1 })}
 					>
 						<Plus />
@@ -390,7 +440,7 @@ export function Practice({
 					{s.bpm} BPM
 				</div>
 			</div>
-			<Stage settings={s} zoom={zoom} paint={paint} />
+			<Stage score={score} settings={s} zoom={zoom} paint={paint} />
 			<Keyboard
 				key={piano.generation}
 				state={piano.state}
@@ -434,36 +484,40 @@ export function Practice({
 					)}
 				</div>
 			)}
-			<details className="text-sm leading-6">
-				<summary className="cursor-pointer py-3 text-primary">
-					Cách tập bài Bình minh
-				</summary>
-				<ol className="list-decimal space-y-2 pl-5 text-muted">
-					<li>
-						Chọn Nghe mẫu và nhấn Bắt đầu. Mỗi ô có bốn phách. Dòng trên là tay
-						phải (P), dòng dưới là tay trái (T).
-					</li>
-					<li>
-						Chọn Chờ đúng nốt và Tay phải. Đặt ngón cái lên Đô giữa (C4), ngay
-						bên trái nhóm hai phím đen gần giữa đàn. Đặt bốn ngón còn lại lần
-						lượt lên Rê, Mi, Fa, Sol.
-					</li>
-					<li>
-						Chơi nốt sát vạch dưới. Số sau chữ P hoặc T chỉ ngón tay, từ 1 ở
-						ngón cái đến 5 ở ngón út. Thanh càng dài thì giữ phím càng lâu. Chơi
-						các nốt thẳng hàng cùng lúc.
-					</li>
-					<li>
-						Thử riêng tay trái, đặt ngón út lên C3. Khi đã quen, chọn Hai tay và
-						Theo nhịp ở 40 BPM. Nghe hai tiếng đếm rồi bắt đầu.
-					</li>
-					<li>
-						Mở Tùy chỉnh để lặp một ô khó. Khi chơi đều ở 80 BPM, thử Biểu diễn.
-						Điểm chính xác tính theo số nốt đúng chia cho tổng số nốt cần chơi
-						và nốt thừa.
-					</li>
-				</ol>
-			</details>
+			{id === "binh-minh" ? (
+				<details className="text-sm leading-6">
+					<summary className="cursor-pointer py-3 text-primary">
+						Cách tập bài Bình minh
+					</summary>
+					<ol className="list-decimal space-y-2 pl-5 text-muted">
+						<li>
+							Chọn Nghe mẫu và nhấn Bắt đầu. Mỗi ô có bốn phách. Dòng trên là
+							tay phải (P), dòng dưới là tay trái (T).
+						</li>
+						<li>
+							Chọn Chờ đúng nốt và Tay phải. Đặt ngón cái lên Đô giữa (C4), ngay
+							bên trái nhóm hai phím đen gần giữa đàn. Đặt bốn ngón còn lại lần
+							lượt lên Rê, Mi, Fa, Sol.
+						</li>
+						<li>
+							Chơi nốt sát vạch dưới. Số sau chữ P hoặc T chỉ ngón tay, từ 1 ở
+							ngón cái đến 5 ở ngón út. Thanh càng dài thì giữ phím càng lâu.
+							Chơi các nốt thẳng hàng cùng lúc.
+						</li>
+						<li>
+							Thử riêng tay trái, đặt ngón út lên C3. Khi đã quen, chọn Hai tay
+							và Theo nhịp ở 40 BPM. Nghe hai tiếng đếm rồi bắt đầu.
+						</li>
+						<li>
+							Mở Tùy chỉnh để lặp một ô khó. Khi chơi đều ở 80 BPM, thử Biểu
+							diễn. Điểm chính xác tính theo số nốt đúng chia cho tổng số nốt
+							cần chơi và nốt thừa.
+						</li>
+					</ol>
+				</details>
+			) : (
+				<p className="text-sm text-muted">{piece?.warnings.join(" ")}</p>
+			)}
 			{history.length > 0 && (
 				<details>
 					<summary className="cursor-pointer py-3">Các lượt gần nhất</summary>

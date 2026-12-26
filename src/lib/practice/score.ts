@@ -19,15 +19,23 @@ export type Bar = {
 export type Target = {
 	id: string;
 	pitch: number;
-	hand: Hand;
+	hand: Hand | "?";
+	clef?: string;
+	spelling?: { step: string; octave: number; alter: number };
+	track?: string;
+	voice?: string;
+	velocity?: number;
+	soundEnd?: number;
+	displayTick?: number;
 	finger?: number;
 	bar: number;
 	tick: number;
 	end: number;
 };
 const steps = ["C", "", "D", "", "E", "F", "", "G", "", "A", "", "B"];
-export function label(pitch: number, system: string) {
+export function label(pitch: number, system: string): string {
 	const index = pitch % 12;
+	if (!steps[index]) return `${label(pitch - 1, system)}♯`;
 	return system === "abc"
 		? steps[index] + (Math.floor(pitch / 12) - 1)
 		: ["Đô", "", "Rê", "", "Mi", "Fa", "", "Sol", "", "La", "", "Si"][index];
@@ -85,6 +93,7 @@ export function compile(bars: Bar[]) {
 					xml += `<backup><duration>${length}</duration></backup>`;
 				for (const [beats, chord, fingers, tie] of bar[hand]) {
 					const kind = new Map([
+						[0.25, "16th"],
 						[0.5, "eighth"],
 						[1, "quarter"],
 						[2, "half"],

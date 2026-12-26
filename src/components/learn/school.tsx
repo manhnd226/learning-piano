@@ -4,6 +4,7 @@ import { records, activeLessons } from "@/server/learning";
 import { database } from "@/server/database";
 import { scope } from "@/server/practice";
 import { versions } from "@/lib/learn/course";
+import { lastPiece } from "@/server/library";
 import { Hub } from "./hub";
 export async function School({
 	view,
@@ -18,6 +19,7 @@ export async function School({
 	if (view === "lesson" && !lessons.some((l) => l.id === id)) notFound();
 	return (
 		<Hub
+			recent={view === "home" ? lastPiece(database(), owner.id) : null}
 			key={id ?? view}
 			view={view}
 			id={id}

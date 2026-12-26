@@ -19,6 +19,8 @@ import {
 	SelectItem,
 } from "@/components/ui/select";
 import { Practice } from "@/components/practice/practice";
+import type { Piece } from "@/lib/library/model";
+import type { Settings } from "@/lib/practice/engine";
 import Link from "next/link";
 import { useMidi } from "@/components/piano/use-midi";
 import { Brand } from "@/components/brand";
@@ -31,9 +33,15 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 
 export function Setup({
+	piece,
+	updated,
+	resume,
 	initial = "setup",
 	partition,
 }: {
+	piece?: Piece;
+	resume?: Settings;
+	updated?: number;
 	initial?: string;
 	partition: string;
 }) {
@@ -41,7 +49,8 @@ export function Setup({
 	const [tab, setTab] = useState(initial);
 	const practice = tab === "practice";
 	const playing = tab !== "setup";
-	const [zoom, setZoom] = useState(initial === "practice");
+	const canZoom = !piece?.music.notes.some((n) => n.pitch < 48 || n.pitch > 72);
+	const [zoom, setZoom] = useState(initial === "practice" && canZoom);
 	const { ports, id, choose, selected, message, setMessage, loading, connect } =
 		useMidi();
 	const piano = usePiano(selected, playing);
@@ -151,6 +160,9 @@ export function Setup({
 				<Link className="lesson-link" href="/learn">
 					Giáo trình
 				</Link>
+				<Link href="/library" className="lesson-link">
+					Thư viện
+				</Link>
 				<Button
 					variant="ghost"
 					onClick={async () => {
@@ -171,19 +183,21 @@ export function Setup({
 					piano.onPause.current?.();
 					piano.release();
 					piano.toggleMonitor(false);
-					if (v === "practice") setZoom(true);
+					if (v === "practice") setZoom(canZoom);
 					setTab(v);
 					window.history.replaceState(
 						null,
 						"",
-						v === "practice" ? "/practice/binh-minh" : "/setup",
+						v === "practice"
+							? `/practice/${piece?.id ?? "binh-minh"}`
+							: "/setup",
 					);
 				}}
 			>
 				<div className="row heading">
 					<h1>
 						{practice
-							? "Bình minh"
+							? (piece?.title ?? "Bình minh")
 							: playing
 								? "Chơi tự do"
 								: "Kết nối đàn piano"}
@@ -229,6 +243,7 @@ export function Setup({
 										<label htmlFor="zoom">Phóng to</label>
 										<Switch
 											id="zoom"
+											disabled={practice && !canZoom}
 											checked={zoom}
 											onCheckedChange={(v) => {
 												piano.release();
@@ -298,6 +313,9 @@ export function Setup({
 					{practice ? (
 						<TabsContent value="practice">
 							<Practice
+								piece={piece}
+								resume={resume}
+								updated={updated}
 								device={selected?.id}
 								partition={partition}
 								zoom={zoom}
