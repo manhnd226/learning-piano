@@ -1,0 +1,222 @@
+import { baseBpm, ppq, score, type Target } from "./score";
+export const modes = {
+	wait: "Chờ đúng nốt",
+	listen: "Nghe mẫu",
+	tempo: "Theo nhịp",
+	stage: "Biểu diễn",
+};
+export const hands = { both: "Hai tay", P: "Tay phải", T: "Tay trái" };
+export const names = { vi: "Đô – Rê – Mi", abc: "C – D – E", none: "Ẩn tên" };
+export type Settings = {
+	mode: keyof typeof modes;
+	hand: keyof typeof hands;
+	names: keyof typeof names;
+	a: number;
+	b: number;
+	bpm: number;
+	loop: boolean;
+	staff: boolean;
+	fall: boolean;
+	fingers: boolean;
+	accompany: boolean;
+	scale: number;
+};
+export const defaults: Settings = {
+	mode: "wait",
+	hand: "P",
+	names: "vi",
+	a: 1,
+	b: score.measures.length,
+	bpm: 80,
+	loop: false,
+	staff: true,
+	fall: true,
+	fingers: true,
+	accompany: true,
+	scale: 100,
+};
+export function section(s: Settings) {
+	const start = score.measures[s.a - 1].start,
+		end = score.measures[s.b - 1].end;
+	const notes = score.notes
+		.filter((n) => n.tick < end && n.end > start)
+		.map((n) => ({
+			...n,
+			tick: Math.max(start, n.tick),
+			end: Math.min(end, n.end),
+			bar: Math.max(n.bar, s.a),
+		}));
+	const targets = notes.filter((n) => s.hand === "both" || n.hand === s.hand);
+	const audio = notes.filter(
+		(n) => s.mode === "listen" || (s.accompany && !targets.includes(n)),
+	);
+	return { start, end, targets, audio };
+}
+export class Transport {
+	private anchor = 0;
+	private position: number;
+	running = false;
+	constructor(
+		start: number,
+		public rate: number,
+	) {
+		this.position = score.milliseconds(start);
+	}
+	time(now: number) {
+		return this.position + (this.running ? (now - this.anchor) * this.rate : 0);
+	}
+	start(now: number) {
+		this.anchor = now;
+		this.running = true;
+	}
+	pause(now: number) {
+		this.position = this.time(now);
+		this.running = false;
+	}
+	speed(now: number, rate: number) {
+		this.position = this.time(now);
+		this.anchor = now;
+		this.rate = rate;
+	}
+}
+function median(values: number[]) {
+	const v = values.map(Math.abs).sort((a, b) => a - b);
+	return v.length
+		? Math.round(
+				(v[Math.floor((v.length - 1) / 2)] + v[Math.floor(v.length / 2)]) / 2,
+			)
+		: null;
+}
+export class Judge {
+	private pending;
+	private held = new Map<number, { note: Target; down: number }>();
+	private errors = new Map<number, number>();
+	private deviations: number[] = [];
+	private lengths: number[] = [];
+	hits = 0;
+	extras = 0;
+	constructor(
+		readonly targets: Target[],
+		readonly wait: boolean,
+	) {
+		this.pending = targets.map((note) => {
+			const time = score.milliseconds(note.tick);
+			const gap = Math.min(
+				...targets
+					.filter((n) => n !== note && n.pitch === note.pitch)
+					.map((n) => Math.abs(score.milliseconds(n.tick) - time)),
+			);
+			return {
+				note,
+				time,
+				window: (rate: number) => Math.min(150 * rate, gap / 2),
+			};
+		});
+	}
+	get next() {
+		return this.pending[0]?.note.tick;
+	}
+	get group() {
+		return this.pending
+			.filter((t) => t.note.tick === this.next)
+			.map((t) => t.note);
+	}
+	private error(bar: number) {
+		this.errors.set(bar, (this.errors.get(bar) ?? 0) + 1);
+	}
+	expire(time: number, rate: number) {
+		if (this.wait) return 0;
+		const before = this.pending.length;
+		this.pending = this.pending.filter((t) => {
+			if (time <= t.time + t.window(rate)) return true;
+			this.error(t.note.bar);
+			return false;
+		});
+		return before - this.pending.length;
+	}
+	down(pitch: number, time: number, rate: number, bar: number) {
+		const candidate = this.pending
+			.filter(
+				(t) =>
+					t.note.pitch === pitch &&
+					(this.wait
+						? t.note.tick === this.next
+						: Math.abs(time - t.time) <= t.window(rate)),
+			)
+			.sort((a, b) => Math.abs(time - a.time) - Math.abs(time - b.time))[0];
+		if (!candidate) {
+			this.extras++;
+			this.error(bar);
+			return null;
+		}
+		this.pending.splice(this.pending.indexOf(candidate), 1);
+		this.hits++;
+		const delta = (time - candidate.time) / rate;
+		if (!this.wait) {
+			this.deviations.push(delta);
+			this.held.set(pitch, { note: candidate.note, down: time });
+		}
+		return delta;
+	}
+	up(pitch: number, time: number, rate: number) {
+		const n = this.held.get(pitch);
+		if (n) {
+			const duration =
+				score.milliseconds(n.note.end) - score.milliseconds(n.note.tick);
+			this.lengths.push((time - n.down - duration) / rate);
+		}
+		this.held.delete(pitch);
+	}
+	clearHeld() {
+		this.held.clear();
+	}
+	summary() {
+		const count = this.targets.length;
+		const worst =
+			[...this.errors].sort(([a, x], [b, y]) => y - x || a - b)[0]?.[0] ?? null;
+		return {
+			hits: this.hits,
+			misses: count - this.hits,
+			extras: this.extras,
+			accuracy: count
+				? Math.round((100 * this.hits) / (count + this.extras))
+				: null,
+			early: this.deviations.filter((d) => d < 0).length,
+			late: this.deviations.filter((d) => d > 0).length,
+			timing: median(this.deviations),
+			release: median(this.lengths),
+			worst,
+		};
+	}
+}
+export class Round {
+	readonly segment;
+	readonly judge;
+	readonly clock;
+	constructor(readonly settings: Settings) {
+		this.segment = section(settings);
+		this.judge = new Judge(this.segment.targets, settings.mode === "wait");
+		const lead = settings.mode === "tempo" || settings.mode === "stage" ? 2 : 0;
+		this.clock = new Transport(
+			this.segment.start - lead * ppq,
+			settings.bpm / baseBpm,
+		);
+	}
+	get waiting() {
+		return this.settings.mode === "wait";
+	}
+	tick(now: number) {
+		return this.waiting
+			? (this.judge.next ?? this.segment.end)
+			: Math.min(this.segment.end, score.position(this.clock.time(now)));
+	}
+	bar(tick: number) {
+		return Math.max(
+			this.settings.a,
+			Math.min(
+				this.settings.b,
+				1 + score.measures.indexOf(score.measureAt(tick)),
+			),
+		);
+	}
+}

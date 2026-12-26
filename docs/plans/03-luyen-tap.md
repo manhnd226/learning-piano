@@ -19,9 +19,22 @@
 
 ## Nghiệm thu
 
-- [ ] Bài có 10 nốt đích, 8 đúng và 2 thừa cho kết quả 8/12, hai nốt thiếu. Lặp lại cùng dữ liệu cho cùng kết quả.
-- [ ] Test hợp âm đảo thứ tự, nốt nối không cần đánh lại, tạm dừng, lặp liên tiếp và thay đổi 50%–100% tốc độ.
+- [x] Bài có 10 nốt đích, 8 đúng và 2 thừa cho kết quả 8/12, hai nốt thiếu. Lặp lại cùng dữ liệu cho cùng kết quả.
+- [x] Test hợp âm đảo thứ tự, nốt nối không cần đánh lại, tạm dừng, lặp liên tiếp và thay đổi 50%–100% tốc độ.
 - [ ] Chơi thử trên ba thiết bị. Mục tiêu lệch con trỏ so với nốt rơi dưới một khung hình ở tốc độ ổn định. Khi xoay iPad, nốt rơi vẫn khớp bàn phím.
-- [ ] Mất MIDI dừng chấm và không tính phần còn lại thành lỗi. Nếu hỏng khuông, báo rõ và cho tập phần nốt đã xác minh.
+- [x] Với MIDI mô phỏng, mất MIDI dừng chấm và không tính phần còn lại thành lỗi. Nếu hỏng khuông, báo rõ và cho tập phần nốt đã xác minh.
 
 Tham khảo [OpenSheetMusicDisplay](https://opensheetmusicdisplay.org/blog/blog-music-xml-introduction-comparison/).
+
+## Bàn giao ngày 26/12/2026
+
+Từ mốc Phase 02 `24c4bb7`, mở tab **Luyện tập** hoặc `/practice/binh-minh`. Bài nguyên bản Bình minh gồm bốn ô 4/4, 13 nốt phải, 5 nốt trái và một hợp âm ở cuối. Mặc định tập tay phải ở chế độ Chờ đúng nốt với phần đệm tay trái. Xem [cách tập](../../README.md#tập-bài-bình-minh).
+
+- [Bản phối](../../src/lib/practice/score.ts) biên dịch dữ liệu nội bộ ở 480 tick mỗi phách đen thành MusicXML và nốt đích. Kết xuất SVG bằng OpenSheetMusicDisplay. Đoạn lặp viết ra theo lượt. Ký hiệu hiện hỗ trợ gồm các nốt tự nhiên từ móc đơn đến tròn, dấu lặng, hợp âm, dấu nối hai nốt, lấy đà và thay tempo đầu ô. Bài tập này đã phân tay. Bộ biên dịch từ chối dữ liệu vượt phạm vi. Nhập tệp tùy ý thuộc Phase 05.
+- [Trình phát](../../src/lib/practice/player.ts) dùng thời gian Web Audio, vẽ con trỏ và nốt rơi trong cùng lượt cập nhật. Chờ đúng nốt tiến theo nhóm, không đo thời gian. Nghe mẫu phát cả hai tay, không lưu điểm. Theo nhịp và Biểu diễn có hai tiếng đếm. Bản phối cố định ở 80 BPM, có thể giảm đến 40 BPM.
+- [Bộ chấm](../../src/lib/practice/engine.ts) trừ hiệu chỉnh theo nguồn phím. Lỗi cao độ gồm nốt thiếu và nốt thừa. Độ lệch thời điểm và độ dài tính riêng, chỉ dùng sự kiện nhả phím có thể ghép. Không chấm lực, pedal, ngón hoặc tư thế. Khi mất cổng, giữ vị trí và chờ kết nối lại cùng nguồn. Đổi nguồn cần bắt đầu lượt mới.
+- [API lượt tập](../../src/app/api/attempts/route.ts) chỉ nhận chủ tài khoản. Migration `0001_practice.sql` lưu kết quả và thiết lập đã kiểm tra cho bản phối phiên bản 1. Gửi lại cùng mã và nội dung không tạo bản sao. Cùng mã khác nội dung trả 409. Trình duyệt giữ thiết lập gần nhất theo tài khoản và lưu lượt chờ trong IndexedDB. Tự gửi lại khi có mạng hoặc mở phòng. Không lưu luồng MIDI thô.
+- `pnpm test:practice` và `PRACTICE_BROWSER=webkit pnpm test:practice` kiểm tra bố cục, dòng phát, bốn chế độ, mất MIDI giả lập, hiển thị dự phòng, mất mạng và lặp. Ghi lượt được mô phỏng trong trình duyệt. Kiểm thử riêng bằng SQLite trong bộ nhớ cho xác thực nội dung và chống ghi trùng.
+- Đã kiểm tra ở 1366×768, 1024×768, 768×1024 và 390×844. So sánh vị trí con trỏ và nốt rơi khi tạm dừng giữa hai phách đầu với ngưỡng 16,67 ms. Đây là phép đo vị trí DOM. Còn phải đo liên tục trên màn hình thật và kiểm tra cổng USB, loa, pedal trên YDP-105 với MacBook, Windows và iPad.
+
+Bước tiếp theo trong kế hoạch là [Phase 04 · 24 bài đầu tiên](04-giao-trinh.md).

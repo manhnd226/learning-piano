@@ -1,5 +1,11 @@
 import { relations, sql } from "drizzle-orm";
-import { sqliteTable, text, integer, index } from "drizzle-orm/sqlite-core";
+import {
+	sqliteTable,
+	text,
+	integer,
+	index,
+	uniqueIndex,
+} from "drizzle-orm/sqlite-core";
 
 export const user = sqliteTable("user", {
 	id: text("id").primaryKey(),
@@ -115,3 +121,20 @@ export const owner = sqliteTable("owner_profile", {
 	sub: text("google_sub").notNull().unique(),
 	timezone: text("timezone").default("Asia/Ho_Chi_Minh").notNull(),
 });
+
+export const attempts = sqliteTable(
+	"attempts",
+	{
+		id: integer("id").primaryKey(),
+		userId: text("user_id")
+			.notNull()
+			.references(() => user.id),
+		clientId: text("client_attempt_id").notNull(),
+		payload: text("payload").notNull(),
+		createdAt: integer("created_at").notNull(),
+	},
+	(t) => [
+		uniqueIndex("attempt_owner_client").on(t.userId, t.clientId),
+		index("attempt_history").on(t.userId, t.createdAt),
+	],
+);

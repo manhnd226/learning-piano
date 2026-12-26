@@ -1,9 +1,14 @@
 import type { InputEvent, PianoState } from "../midi";
 
 // Original additive timbre, triggered only by the player. No MIDI output.
-function voice(ctx: AudioContext, key: number, velocity: number) {
+export function voice(
+	ctx: AudioContext,
+	key: number,
+	velocity: number,
+	start = ctx.currentTime,
+	end = start + 7.1,
+) {
 	const level = ctx.createGain();
-	const start = ctx.currentTime;
 	const peak = 0.07 * (velocity / 127) ** 1.35;
 	level.gain.setValueAtTime(0, start);
 	level.gain.linearRampToValueAtTime(peak, start + 0.006);
@@ -19,18 +24,25 @@ function voice(ctx: AudioContext, key: number, velocity: number) {
 		),
 	);
 	tone.connect(level);
-	tone.start();
-	tone.stop(start + 7.1);
+	tone.start(start);
+	tone.stop(Math.min(end, start + 7.1));
 	tone.onended = () => {
 		level.disconnect();
 		tone.disconnect();
 	};
-	return () => {
+	return (cut = false) => {
+		if (cut) {
+			level.disconnect();
+			tone.stop(ctx.currentTime);
+			return;
+		}
 		if (typeof level.gain.cancelAndHoldAtTime === "function")
 			level.gain.cancelAndHoldAtTime(ctx.currentTime);
 		else level.gain.cancelScheduledValues(ctx.currentTime);
 		level.gain.setTargetAtTime(0, ctx.currentTime, 0.03);
-		tone.stop(ctx.currentTime + 0.18);
+		tone.stop(
+			start > ctx.currentTime ? ctx.currentTime : ctx.currentTime + 0.18,
+		);
 	};
 }
 export class Monitor {

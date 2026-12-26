@@ -1,6 +1,12 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { applyEvent, empty, normalize, silence } from "@/lib/midi";
+import {
+	type InputEvent,
+	applyEvent,
+	empty,
+	normalize,
+	silence,
+} from "@/lib/midi";
 import { Monitor } from "@/lib/music/sound";
 import { percentile } from "@/lib/music/geometry";
 
@@ -19,6 +25,7 @@ export function usePiano(selected: MIDIInput | undefined, playing: boolean) {
 	const drawn = useRef<number[]>([]);
 	const samples = useRef<number[]>([]);
 	const [metrics, setMetrics] = useState({ p50: 0, p95: 0, count: 0 });
+	const onInput = useRef<((event: InputEvent) => void) | null>(null);
 	const onPause = useRef<(() => void) | null>(null);
 	const audioContext = useCallback(() => {
 		try {
@@ -93,6 +100,7 @@ export function usePiano(selected: MIDIInput | undefined, playing: boolean) {
 			if (next === current.current) return;
 			if (source !== "touch") started.current.push(time);
 			current.current = next;
+			onInput.current?.(event);
 			render(next);
 			if (listening && playing && audio.current)
 				monitor.current.update(audio.current, event, next);
@@ -157,6 +165,7 @@ export function usePiano(selected: MIDIInput | undefined, playing: boolean) {
 		generation,
 		painted,
 		onPause,
+		onInput,
 		error,
 		listening,
 		toggleMonitor,

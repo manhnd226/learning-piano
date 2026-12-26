@@ -18,6 +18,7 @@ import {
 	SelectContent,
 	SelectItem,
 } from "@/components/ui/select";
+import { Practice } from "@/components/practice/practice";
 import { Brand } from "@/components/brand";
 import { client } from "@/lib/client";
 import { note } from "@/lib/midi";
@@ -27,11 +28,18 @@ import { usePiano } from "@/components/piano/use-piano";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 
-export function Setup() {
+export function Setup({
+	initial = "setup",
+	partition,
+}: {
+	initial?: string;
+	partition: string;
+}) {
 	const [ready, setReady] = useState(false);
-	const [tab, setTab] = useState("setup");
-	const playing = tab === "play";
-	const [zoom, setZoom] = useState(false);
+	const [tab, setTab] = useState(initial);
+	const practice = tab === "practice";
+	const playing = tab !== "setup";
+	const [zoom, setZoom] = useState(initial === "practice");
 	const [ports, setPorts] = useState<MIDIInput[]>([]);
 	const [id, choose] = useState("");
 	const selected = ports.find((p) => p.id === id);
@@ -182,7 +190,7 @@ export function Setup() {
 		setTimeout(() => URL.revokeObjectURL(url), 2000);
 	}
 	return (
-		<main className="studio">
+		<main className={practice ? "studio rehearsing" : "studio"}>
 			<header>
 				<Brand />
 				<Button
@@ -205,11 +213,23 @@ export function Setup() {
 					piano.onPause.current?.();
 					piano.release();
 					piano.toggleMonitor(false);
+					if (v === "practice") setZoom(true);
 					setTab(v);
+					window.history.replaceState(
+						null,
+						"",
+						v === "practice" ? "/practice/binh-minh" : "/setup",
+					);
 				}}
 			>
 				<div className="row heading">
-					<h1>{playing ? "Chơi tự do" : "Kết nối đàn piano"}</h1>
+					<h1>
+						{practice
+							? "Bình minh"
+							: playing
+								? "Chơi tự do"
+								: "Kết nối đàn piano"}
+					</h1>
 					<TabsList aria-label="Chế độ đàn">
 						<TabsTrigger value="setup">
 							<Cable size={17} />
@@ -219,9 +239,10 @@ export function Setup() {
 							<Piano size={17} />
 							Chơi tự do
 						</TabsTrigger>
+						<TabsTrigger value="practice">Luyện tập</TabsTrigger>
 					</TabsList>
 				</div>
-				{playing ? (
+				{practice ? null : playing ? (
 					<p className="intro">
 						{selected
 							? "Chơi trên đàn thật. Bật tiếng web nếu bạn đã tắt loa đàn để tránh nghe hai lần."
@@ -269,12 +290,22 @@ export function Setup() {
 								</>
 							)}
 							{selected ? (
-								<Button variant="outline" onClick={piano.reset}>
+								<Button
+									variant="outline"
+									onClick={() => {
+										piano.onPause.current?.();
+										piano.reset();
+									}}
+								>
 									<RotateCcw size={16} />
 									Đặt lại
 								</Button>
 							) : (
-								<Button onClick={connect} disabled={!ready || loading}>
+								<Button
+									variant={practice ? "outline" : "default"}
+									onClick={connect}
+									disabled={!ready || loading}
+								>
 									<Cable size={19} />
 									{loading ? "Đang tìm đàn…" : "Kết nối đàn"}
 								</Button>
@@ -306,13 +337,24 @@ export function Setup() {
 							<Button onClick={piano.resume}>Tiếp tục nhận phím</Button>
 						</div>
 					)}
-					<Keyboard
-						key={piano.generation}
-						state={state}
-						zoom={playing && zoom}
-						play={piano.touch}
-						painted={piano.painted}
-					/>
+					{practice ? (
+						<TabsContent value="practice">
+							<Practice
+								device={selected?.id}
+								partition={partition}
+								zoom={zoom}
+								piano={piano}
+							/>
+						</TabsContent>
+					) : (
+						<Keyboard
+							key={piano.generation}
+							state={state}
+							zoom={playing && zoom}
+							play={piano.touch}
+							painted={piano.painted}
+						/>
+					)}
 					<div className="row readings" aria-live="polite">
 						<strong>
 							{state.held.map(note).join(" · ") ||
@@ -332,12 +374,14 @@ export function Setup() {
 					forceMount
 					className="data-[state=inactive]:hidden"
 				>
-					<Metronome
-						audioContext={piano.audioContext}
-						onPause={piano.onPause}
-						disabled={piano.paused}
-						device={selected?.id ?? "touch"}
-					/>
+					{!practice && (
+						<Metronome
+							audioContext={piano.audioContext}
+							onPause={piano.onPause}
+							disabled={piano.paused}
+							device={selected?.id ?? "touch"}
+						/>
+					)}
 				</TabsContent>
 				<TabsContent value="setup">
 					<div className="panels">

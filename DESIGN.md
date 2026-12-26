@@ -36,9 +36,15 @@ Tiêu đề Lora co giãn 36–56px. Nội dung Be Vietnam Pro 16px. Button shad
 
 ## Phòng đàn
 
-Dùng Tabs của shadcn cho Thiết lập và Chơi tự do. Điều chỉnh tốc độ bằng Slider cùng hai nút tăng giảm. Dùng Select cho cổng và số chỉ nhịp, Switch cho tùy chọn bật tắt. Vùng chạm cao ít nhất 44px. Trên màn hình thấp, ưu tiên nhìn thấy cả bàn phím lẫn nút bắt đầu.
+Dùng Tabs của shadcn cho Thiết lập, Chơi tự do và Luyện tập. Điều chỉnh tốc độ bằng Slider cùng hai nút tăng giảm. Dùng Select cho cổng và số chỉ nhịp, Switch cho tùy chọn bật tắt. Vùng chạm cao ít nhất 44px. Trên màn hình thấp, ưu tiên nhìn thấy cả bàn phím lẫn nút bắt đầu.
 
 Canvas dùng màu foreground cho phím trắng, background và card cho phím đen. Phím đang giữ chuyển sang primary và hạ xuống một chút. Nốt còn ngân dùng success. Dòng bên dưới ghi tên nốt và trạng thái pedal. Giữ nhãn Đô giữa C4 ở cả hai mức phóng. Không dùng màu tay trái và tay phải để suy đoán tay người chơi.
+
+## Luyện tập
+
+Đặt phát và tạm dừng cùng hàng với lựa chọn chế độ và tay. Dùng Sheet của shadcn cho đoạn A–B, lặp và các lớp gợi ý. Khi mở bảng, tạm dừng để người học có thời gian đọc. Trên màn hình hẹp, tách hai Select xuống hàng thứ hai.
+
+Khuông SVG trên nền background dùng vạch primary. Nốt rơi canh theo hình học phím, ghi T trên nền left và P trên nền right với chữ background. Thời lượng quyết định chiều dài thanh. Giữ tên nốt đích bằng chữ trong Chờ đúng nốt. Biểu diễn ẩn vạch, nốt rơi và phản hồi tức thời.
 
 ## Kiểm tra
 Giữ chữ có dấu, tương phản 4,5:1, thứ tự Tab và thao tác cảm ứng. Tránh chuyển động nền trong lúc luyện, hỗ trợ giảm chuyển động. Không hardcode bảng màu trong component. Đối chiếu [màn hình](docs/plans/giao-dien.md) sau khi xoay iPad.

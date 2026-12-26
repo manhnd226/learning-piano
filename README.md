@@ -1,6 +1,6 @@
 # Aria Piano
 
-Phòng tập piano tiếng Việt cho Yamaha YDP-105. Phase 02 có đàn tương tác, nhịp, hiệu chỉnh và báo cáo MIDI. Xem [kế hoạch](docs/plans/README.md), [quy chuẩn giao diện](DESIGN.md) và [hướng dẫn agent](AGENTS.md).
+Phòng tập piano tiếng Việt cho Yamaha YDP-105. Phase 03 có phòng luyện với khuông nhạc, nốt rơi và chấm điểm. Xem [kế hoạch](docs/plans/README.md), [quy chuẩn giao diện](DESIGN.md) và [hướng dẫn agent](AGENTS.md).
 
 ## Mở trên máy cá nhân
 
@@ -39,6 +39,7 @@ Sau khi đăng nhập, vào [phòng đàn](http://localhost:3100/setup) và ch�
 ## Kiểm thử
 
 - `pnpm check` kiểm tra TypeScript, Biome, định dạng DESIGN.md, màu theme, chủ sở hữu và sự kiện MIDI.
+- `pnpm test:practice` thử phòng luyện tại localhost bằng Chrome với MIDI mô phỏng. Đặt `PRACTICE_BROWSER=webkit` để chạy bằng WebKit. Bài thử chặn yêu cầu ghi lượt để tránh đưa dữ liệu thử vào lịch sử cá nhân.
 - `pnpm smoke` trong terminal thứ hai khi dev đang mở. Dùng Chrome đã cài, tài khoản local, MIDI và micro giả lập. Ảnh 4 kích thước lưu ở test-results. Có thể dùng Chromium qua `pnpm exec playwright install chromium` rồi `CHROME_CHANNEL=chromium pnpm smoke`.
 - `pnpm exec playwright install webkit` rồi `pnpm test:touch` để kiểm tra thao tác chạm và xoay màn hình trên WebKit khi local đang chạy.
 - `pnpm test:clock` dùng Chrome tắt tiếng trong 10 phút. Kiểm tra số phách và sai lệch lịch Web Audio, không đo âm phát từ loa.
@@ -54,6 +55,14 @@ Sau khi đăng nhập, vào [phòng đàn](http://localhost:3100/setup) và ch�
 4. Kiểm tra `/api/health`, đăng nhập Google bằng email được phép rồi thử tài khoản khác. DB ghim Google sub của chủ sở hữu. Chỉ thay ALLOWED_EMAIL sẽ không chuyển quyền sang danh tính mới.
 5. Volume piano-data tại /data giữ DB qua restart. Sao lưu trước khi nâng cấp theo [quy trình vận hành](docs/plans/08-van-hanh.md). Dừng bằng `docker compose --env-file .env.production down` và giữ volume.
 
+## Tập bài Bình minh
+
+1. Sau khi đăng nhập, mở **Luyện tập** hoặc [phòng luyện](http://localhost:3100/practice/binh-minh). Chọn **Kết nối đàn** nếu dùng USB. Nếu chưa có đàn, chạm phím trên màn hình và bật **Tiếng web**. Trên YDP-105, tắt tiếng web khi đã nghe loa đàn.
+2. Chọn **Nghe mẫu** để nghe cả hai tay. Chọn **Chờ đúng nốt** và **Tay phải** để tập theo từng nhóm. Chữ P chỉ tay phải, T chỉ tay trái. Số sau chữ là ngón gợi ý, từ ngón cái số 1 đến ngón út số 5.
+3. Trong **Tùy chỉnh**, chọn ô đầu A và ô cuối B. Chọn cùng một ô để tập riêng. Khi lặp, ứng dụng tính từng lượt độc lập. Mở bảng sẽ tạm dừng. Đổi đoạn, tay, phần đệm hoặc chế độ sẽ bắt đầu lượt mới.
+4. Chọn **Theo nhịp** ở 40 BPM rồi tăng dần đến 80 BPM. Chờ hai tiếng đếm trước khi vào bài. Chọn **Biểu diễn** khi muốn tự đọc khuông. Xem kết quả dưới bàn phím và chọn ô có nhiều lỗi nhất để tập lại.
+5. Lựa chọn hiển thị được giữ trên trình duyệt. SQLite lưu thông số và kết quả từng lượt đã chấm. Khi mất mạng, giữ dữ liệu trình duyệt và mở lại phòng bằng đúng tài khoản để đồng bộ.
+
 ## Giới hạn hiện tại
 
-Chưa có bài học, bản nhạc mẫu hoặc Gemini trong Phase 02. Cầu nối iPad là phương án dự phòng sau kiểm tra thiết bị. Xem [Phase 01](docs/plans/01-nen-tang.md) và [Phase 02](docs/plans/02-dan.md).
+Phase 03 có một bài tập nguyên bản. Giáo trình 24 bài, nhập bản nhạc và Gemini thuộc các giai đoạn sau. Cầu nối iPad là phương án dự phòng sau kiểm tra thiết bị. Xem [Phase 01](docs/plans/01-nen-tang.md), [Phase 02](docs/plans/02-dan.md) và [Phase 03](docs/plans/03-luyen-tap.md).
