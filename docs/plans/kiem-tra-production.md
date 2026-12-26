@@ -8,7 +8,7 @@
 
 1. **Hạ tầng và đăng nhập** · Xác nhận DNS, TLS, NPM, alias mạng, dung lượng, quyền ghi và image ID trên VPS. Chạy smoke từ mạng ngoài qua HTTPS. Kiểm tra Google đúng chủ, từ chối tài khoản khác, hết phiên, đăng xuất và đăng nhập lại. Chưa có kết quả tài khoản Google thật.
 2. **Dữ liệu** · Chốt nơi lưu, khóa riêng và lịch sao lưu. Diễn tập migration và rollback trên bản sao kích thước thực. So tệp gốc, số lượt, mục tiêu và khả năng đăng nhập trước khi đổi lưu lượng. Các số đo local chỉ áp dụng cho DB thử nhỏ. Chưa có lịch sao lưu tự động.
-3. **Cấu hình phát hành** · Giữ `COURSE_RELEASE=2` và Gemini tắt trong buổi đầu. Biến này giới hạn bài học, thư viện vẫn hiển thị 32 bản. Kiểm tra từng bản nếu cần giới hạn nội dung xuất hiện trên máy chủ.
+3. **Cấu hình phát hành** · Giữ `COURSE_RELEASE=2` và Gemini tắt trong buổi đầu. Biến này giới hạn bài học, thư viện vẫn hiển thị 61 bản. Kiểm tra từng bản nếu cần giới hạn nội dung xuất hiện trên máy chủ.
 
 ## Đối chiếu từng phase
 

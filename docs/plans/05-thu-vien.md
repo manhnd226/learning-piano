@@ -25,3 +25,11 @@
 - `tests/library.test.ts` kiểm tra MIDI 0/1, đổi tempo, pedal, kênh trống, thiếu nhả, lượng tử, số chỉ nhịp, dấu hóa, bè, nối, lặp và giới hạn đầu vào. SQLite trong bộ nhớ kiểm tra chống trùng và phân tách người dùng.
 - `pnpm test:learn` dùng SQLite tạm. Chrome thử lọc, mở khuông Bach, đổi độ chia MIDI, gán tay, hủy, lưu MusicXML, tải lại bản gốc, tập ô 1, lưu điểm, mở lại từ trang chủ, đánh dấu yêu thích và nhập trùng. Kiểm tra từ chối tải bản gốc khi chưa đăng nhập. Chụp giao diện ở 1366×768, 1024×768, 768×1024 và 390×844.
 - Chưa hỗ trợ MXL. Trước khi mở rộng cần kiểm tra kích thước sau giải nén, số mục và đường dẫn trong gói. Một số ký hiệu MusicXML chỉ giữ trong bản gốc. Chưa thử tệp xuất thực tế của người học, đàn YDP-105, iPad thật và VPS. Bước tiếp theo là [Phase 06](06-gia-su.md).
+
+## Bổ sung bài quen thuộc · 26/12/2026
+
+- Thêm 29 bản trong `src/lib/library/songs.ts`, tổng 61. Có 13 bài quen thuộc, 6 bài Giáng sinh, 8 trích đoạn cổ điển và 2 bản điện ảnh nguyên bản. Giai điệu thuộc phạm vi công cộng, phần đệm do Aria soạn, mỗi mục liên kết tới trang Wikipedia về bài. Giữ nguyên 32 bản cũ vì giáo trình và lịch sử phụ thuộc vào chúng.
+- Không chép lại Oogway Ascends, Optimus hay nhạc Liên Minh Huyền Thoại vì còn bản quyền. Người học nhập tệp được phép sử dụng. Hai bản gốc và nhóm cổ điển hùng tráng đáp ứng cùng không khí.
+- Bộ dựng mới hỗ trợ nốt chấm dôi, dấu hóa, lấy đà, nhịp 2/4, 3/4, 3/8, 6/8 và đổi tempo. Kiểm thử đọc lại MusicXML, so cao độ và thời điểm, kiểm tra hai tay không giữ cùng phím và mỗi tay không vượt quãng tám. `pnpm test:learn` dựng cả 61 khuông.
+- Một phần giai điệu được đối chiếu với bản ký âm trên Wikipedia. Các bài không có ký âm ở đó được soạn theo giai điệu phổ biến: Mary Had a Little Lamb, Old MacDonald, When the Saints, Oh! Susanna, Jingle Bells, We Wish You a Merry Christmas, Deck the Halls, Greensleeves, Carol of the Bells, New World và Swan Lake. Cần nghe duyệt từng bài trên đàn thật. Chưa ghi số ngón.
+- Với nhịp 6/8 và 3/8, máy vẫn đếm vào hai phách đen.

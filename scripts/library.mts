@@ -21,9 +21,15 @@ export async function testLibrary(
 	await button("Bộ lọc").click();
 	await page.getByRole("combobox", { name: "Phong cách" }).click();
 	await page.getByRole("option", { name: "Cổ điển" }).click();
-	await page.getByText("1 bản nhạc phù hợp").waitFor();
+	await page.getByText("9 bản nhạc phù hợp").waitFor();
 	await button("Đóng").click();
-	await page.getByRole("link", { name: "Mở phòng luyện" }).click();
+	await button("Giáng sinh").click();
+	await page.getByRole("heading", { name: "Jingle Bells" }).waitFor();
+	await button("Cổ điển").click();
+	await page
+		.locator("article", { hasText: "BWV 846" })
+		.getByRole("link", { name: "Mở phòng luyện" })
+		.click();
 	await page.locator(".score-strip svg").waitFor();
 	await page.goto("/library");
 	await button("Nhập bản nhạc").click();

@@ -32,6 +32,7 @@ import {
 import { duration, type Card } from "@/lib/library/model";
 import { GoalSheet, type Goal } from "./goal";
 import { Importer } from "./importer";
+const shelves = ["Quen thuộc", "Giáng sinh", "Cổ điển", "Điện ảnh"];
 const empty = {
 	mood: "",
 	level: "",
@@ -118,6 +119,10 @@ export function Collection({
 	);
 	if (filters.recent === "played")
 		matching.sort((a, b) => (b.latest ?? 0) - (a.latest ?? 0));
+	else if (tab === "built")
+		matching.sort(
+			(a, b) => shelves.indexOf(a.style) - shelves.indexOf(b.style),
+		);
 	function field(
 		key: keyof typeof empty,
 		label: string,
@@ -262,6 +267,21 @@ export function Collection({
 						</SheetContent>
 					</Sheet>
 				</div>
+				{tab === "built" && (
+					<fieldset className="styles">
+						<legend className="sr-only">Chọn nhanh</legend>
+						{["", ...shelves].map((style) => (
+							<Button
+								key={style}
+								variant="outline"
+								aria-pressed={filters.style === style}
+								onClick={() => filter({ ...filters, style })}
+							>
+								{style || "Tất cả"}
+							</Button>
+						))}
+					</fieldset>
+				)}
 				{error && <p role="alert">{error}</p>}
 				<TabsContent value={tab}>
 					{!matching.length ? (
@@ -275,18 +295,31 @@ export function Collection({
 							{tab === "mine" && !mine ? (
 								<>
 									<p className="lead">
-										Có thể tập Oogway Ascends hoặc Optimus Theme khi bạn cung
-										cấp tệp được phép sử dụng. Hai tác phẩm này chưa có trong
-										thư viện.
+										Nhạc phim và game còn bản quyền như Oogway Ascends, Optimus
+										hoặc nhạc Liên Minh Huyền Thoại không có sẵn. Bạn có thể
+										nhập tệp MIDI hoặc MusicXML được phép sử dụng để tập tại
+										đây.
 									</p>
 									<Button variant="outline" onClick={() => show(true)}>
 										Chọn tệp của tôi
 									</Button>
 								</>
 							) : (
-								<Button variant="outline" onClick={reset}>
-									Xóa bộ lọc
-								</Button>
+								<>
+									<p className="lead">
+										Nhạc phim và game còn bản quyền không có sẵn. Nếu có tệp
+										MIDI hoặc MusicXML được phép sử dụng, bạn có thể nhập để
+										tập.
+									</p>
+									<div className="flex flex-wrap gap-3">
+										<Button variant="outline" onClick={reset}>
+											Xóa bộ lọc
+										</Button>
+										<Button variant="outline" onClick={() => show(true)}>
+											Nhập tệp của tôi
+										</Button>
+									</div>
+								</>
 							)}
 						</section>
 					) : (
@@ -360,7 +393,9 @@ export function Collection({
 														target="_blank"
 														rel="noreferrer"
 													>
-														Đối chiếu ấn bản tại IMSLP
+														{c.evidence.includes("imslp.org")
+															? "Đối chiếu ấn bản tại IMSLP"
+															: "Xem lịch sử bài trên Wikipedia"}
 													</a>
 												) : (
 													<p>{c.evidence}</p>

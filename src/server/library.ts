@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { and, eq, desc, sql } from "drizzle-orm";
-import { catalog } from "../lib/library/catalog";
+import { catalog as studies } from "../lib/library/catalog";
+import { songs as tunes } from "../lib/library/songs";
 import {
 	seconds,
 	type Card,
@@ -16,6 +17,8 @@ import {
 } from "./schema";
 import type { options } from "./import-music";
 import type { z } from "zod";
+// Study pieces stay first so the tutor keeps its default choice.
+const catalog = [...studies, ...tunes];
 export function findPiece(
 	db: Db,
 	owner: string,

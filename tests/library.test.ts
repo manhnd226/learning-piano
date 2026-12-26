@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { parseMusic, options, maxSize } from "../src/server/import-music";
 import { catalog } from "../src/lib/library/catalog";
+import { songs } from "../src/lib/library/songs";
 import { available, timeline } from "../src/lib/library/model";
 import { openDatabase } from "../src/server/database";
 import { user } from "../src/server/schema";
@@ -158,4 +159,41 @@ test("Retains compound meter and flat spelling in the reconstructed staff", () =
 	assert.equal(music.notes[0].pitch, 70);
 	assert.match(music.xml, /<beats>6<\/beats><beat-type>8/);
 	assert.match(music.xml, /<step>B<\/step><alter>-1/);
+});
+
+test("Songs keep notation, playback and timing in step without key clashes", () => {
+	assert.equal(songs.length, 29);
+	const all = [...catalog, ...songs];
+	assert.equal(new Set(all.map((p) => p.id)).size, all.length);
+	const events = (notes: (typeof songs)[number]["music"]["notes"]) =>
+		notes
+			.map((n) => [n.tick, n.pitch, n.end])
+			.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+	for (const { id, music, rights, evidence, mood } of songs) {
+		assert.ok(rights && evidence && mood, id);
+		const read = parseMusic(Buffer.from(music.xml), "song.musicxml").music;
+		assert.deepEqual(events(read.notes), events(music.notes), id);
+		assert.deepEqual(
+			read.measures.map((m) => [m.start, m.end, m.bpm, m.beats, m.unit]),
+			music.measures.map((m) => [m.start, m.end, m.bpm, m.beats, m.unit]),
+			id,
+		);
+		const held = new Map<number, number>();
+		for (const n of music.notes) {
+			assert.ok((held.get(n.pitch) ?? 0) <= n.tick, `${id} ô ${n.bar}`);
+			held.set(n.pitch, n.end);
+		}
+		for (const bar of music.measures.keys())
+			for (const hand of ["P", "T"]) {
+				for (const tick of new Set(music.notes.map((n) => n.tick))) {
+					const chord = music.notes
+						.filter(
+							(n) => n.bar === bar + 1 && n.hand === hand && n.tick === tick,
+						)
+						.map((n) => n.pitch);
+					if (chord.length)
+						assert.ok(Math.max(...chord) - Math.min(...chord) <= 12, id);
+				}
+			}
+	}
 });

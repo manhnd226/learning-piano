@@ -1,6 +1,6 @@
 # Aria Piano
 
-Phòng tập piano tiếng Việt cho Yamaha YDP-105. Ứng dụng có gia sư cá nhân, 32 bản nhạc tích hợp, 168 bài học, 336 bài tập và phòng luyện với khuông nhạc, nốt rơi và chấm điểm. Xem [kế hoạch](docs/plans/README.md), [quy chuẩn giao diện](DESIGN.md) và [hướng dẫn agent](AGENTS.md).
+Phòng tập piano tiếng Việt cho Yamaha YDP-105. Ứng dụng có gia sư cá nhân, 61 bản nhạc tích hợp gồm bài quen thuộc, Giáng sinh, cổ điển và điện ảnh nguyên bản, 168 bài học, 336 bài tập và phòng luyện với khuông nhạc, nốt rơi và chấm điểm. Xem [kế hoạch](docs/plans/README.md), [quy chuẩn giao diện](DESIGN.md) và [hướng dẫn agent](AGENTS.md).
 
 ## Mở trên máy cá nhân
 
@@ -44,7 +44,7 @@ Sau khi đăng nhập, [trang chủ](http://localhost:3100/) đề xuất bài t
 - Nếu mất mạng sau khi đã tải bài, có thể hoàn thành bài trong trang đang mở. Giữ dữ liệu trình duyệt. Chờ trạng thái **Đã đồng bộ** trước khi chuyển thiết bị. Đăng nhập cùng tài khoản trên cùng máy chủ để tiếp tục. Localhost của hai máy có hai cơ sở dữ liệu riêng.
 - Từ [bài 113](http://localhost:3100/learn/113), tập hợp âm rải, mẫu lặp, giai điệu nổi và cao trào. Trong bài học, mở **Áp dụng** để tập đúng đoạn nhạc. Đến [bài 168](http://localhost:3100/learn/168), thử chơi trọn bài ở chế độ Biểu diễn.
 - Trong [thư viện](http://localhost:3100/library), chọn **Chọn làm mục tiêu**, chọn bài bổ trợ và ô đầu, ô cuối. Với nhạc tự nhập, tự chọn kỹ năng. Mở [Gia sư](http://localhost:3100/tutor) để luyện đoạn này. Nếu đã chọn thủ công một kỹ năng cho hôm nay, chuyển về tự động để dùng bài bổ trợ.
-- Local mặc định dùng `COURSE_RELEASE=8`. Compose production vẫn mặc định bản 2. Đặt biến này trong môi trường và khởi động lại hoặc tạo lại container để chọn phiên bản. Bản 1 và 2 gồm 24 bài, bản 3–8 lần lượt mở đến bài 44, 68, 92, 112, 144 và 168. Đổi phiên bản giữ nguyên lịch sử SQLite. Mục tiêu cần bài chưa mở sẽ tạm ẩn. Biến này chỉ giới hạn giáo trình, thư viện vẫn có 32 bản.
+- Local mặc định dùng `COURSE_RELEASE=8`. Compose production vẫn mặc định bản 2. Đặt biến này trong môi trường và khởi động lại hoặc tạo lại container để chọn phiên bản. Bản 1 và 2 gồm 24 bài, bản 3–8 lần lượt mở đến bài 44, 68, 92, 112, 144 và 168. Đổi phiên bản giữ nguyên lịch sử SQLite. Mục tiêu cần bài chưa mở sẽ tạm ẩn. Biến này chỉ giới hạn giáo trình, thư viện vẫn có 61 bản.
 
 ## Thử YDP-105
 
@@ -68,7 +68,7 @@ Sau khi đăng nhập, vào [phòng đàn](http://localhost:3100/setup) và ch�
 ## Kiểm thử
 
 - `pnpm check` kiểm tra TypeScript, Biome, định dạng DESIGN.md, màu theme, chủ sở hữu và sự kiện MIDI.
-- `pnpm test:learn` kiểm tra gia sư với Gemini và mic mô phỏng, thư viện, nhập nhạc, lưu đoạn A–B và bài 01, 07, 24, 113, 168 cùng 32 khuông trên cổng 3199, dùng SQLite tạm và bộ nhớ đệm pnpm sau khi cài phụ thuộc. Cần Chrome và WebKit của Playwright.
+- `pnpm test:learn` kiểm tra gia sư với Gemini và mic mô phỏng, thư viện, nhập nhạc, lưu đoạn A–B và bài 01, 07, 24, 113, 168 cùng 61 khuông trên cổng 3199, dùng SQLite tạm và bộ nhớ đệm pnpm sau khi cài phụ thuộc. Cần Chrome và WebKit của Playwright.
 - `pnpm test:practice` thử phòng luyện tại localhost bằng Chrome với MIDI mô phỏng. Đặt `PRACTICE_BROWSER=webkit` để chạy bằng WebKit. Bài thử chặn yêu cầu ghi lượt để tránh đưa dữ liệu thử vào lịch sử cá nhân.
 - `pnpm smoke` trong terminal thứ hai khi dev đang mở. Dùng Chrome đã cài, tài khoản local, MIDI và micro giả lập. Ảnh 4 kích thước lưu ở test-results. Có thể dùng Chromium qua `pnpm exec playwright install chromium` rồi `CHROME_CHANNEL=chromium pnpm smoke`.
 - `pnpm exec playwright install webkit` rồi `pnpm test:touch` để kiểm tra thao tác chạm và xoay màn hình trên WebKit khi local đang chạy.
@@ -97,7 +97,7 @@ Giáo trình có tám chương, trong đó chương 3–8 đang thử nghiệm. 
 
 ## Tập một bản nhạc riêng
 
-1. Mở [Thư viện](http://localhost:3100/library). Nếu mới tập, thử **Bình minh** trong **Có sẵn**. Mở **Nguồn và kỹ năng cần có** để xem kỹ thuật và xuất xứ của bản phối.
+1. Mở [Thư viện](http://localhost:3100/library). Nếu mới tập, chọn nhanh **Quen thuộc** rồi thử **Hot Cross Buns** hoặc **Twinkle, Twinkle, Little Star**. Nhạc phim và game còn bản quyền không có sẵn, hãy nhập tệp bạn được phép sử dụng. Mở **Nguồn và kỹ năng cần có** để xem kỹ thuật và xuất xứ của bản phối.
 2. Chọn **Nhập bản nhạc** rồi **Chọn tệp**. Dùng tệp bạn có quyền sử dụng. Chọn **Nghe thử** để nghe tối đa 12 giây từ nốt đầu. Có thể hủy trước khi lưu.
 3. Với MIDI, chọn phần piano và bỏ qua phần nhạc cụ khác. Kênh trống số 10 được loại tự động. Nếu hai tay cùng một track, giữ **Chưa phân tay** và luyện **Hai tay**. Với MusicXML, kiểm tra từng khuông trước khi gán tay.
 4. Khuông MIDI được ước lượng. Thử 1/8 cho nhịp đơn giản hoặc 1/16, 1/32 nếu có nhiều nốt nhanh. Lựa chọn này chỉ đổi cách viết khuông. Máy vẫn phát và chấm theo thời điểm gốc.

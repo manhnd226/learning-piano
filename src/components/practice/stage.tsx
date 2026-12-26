@@ -82,7 +82,11 @@ export function Stage({
 			)
 				throw Error();
 			positions.current = marks;
-			svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+			// Ledger-line notes can extend past the page height OSMD reports.
+			const ink = svg.getBBox();
+			const top = Math.min(0, ink.y - 2);
+			const bottom = Math.max(height, ink.y + ink.height + 2);
+			svg.setAttribute("viewBox", `0 ${top} ${width} ${bottom - top}`);
 			svg.setAttribute("preserveAspectRatio", "none");
 			if (!long) root.style.width = "100%";
 			root.replaceChildren(svg);

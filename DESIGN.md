@@ -64,6 +64,8 @@ Lượt thử không tính điểm. Hiển thị phản hồi ngay dưới phím
 
 Dùng Tabs của shadcn cho Có sẵn và Của tôi. Giữ ô tìm kiếm, Yêu thích và Bộ lọc cạnh nhau khi đủ chỗ. Thẻ bản nhạc dùng nền card, tên bài theo kiểu chữ tiêu đề, kỹ năng và thời lượng theo kiểu chữ nội dung. Nút mở hoặc tập tiếp ghi rõ đoạn A–B. Đưa nguồn và quyền vào Accordion. Chuyển lưới hai cột thành một cột khi màn hình rộng tối đa 900 px.
 
+Trong Có sẵn, đặt hàng nút chọn nhanh theo phong cách ngay dưới thanh tìm kiếm. Dùng Button outline, nút đang chọn có chữ và viền primary cùng aria-pressed. Xếp bài quen thuộc trước. Khi không tìm thấy bài, cho xóa bộ lọc hoặc nhập tệp.
+
 Mở bộ lọc và nhập tệp trong Sheet. Dùng Input, Select và Switch có tên tiếng Việt. Hiện cảnh báo trước xác nhận. Dấu ? trên nốt màu primary chỉ tay chưa xác định. Luôn kèm chữ giải thích khi khuông là bản ước lượng.
 
 ## Gia sư

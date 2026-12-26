@@ -242,7 +242,7 @@ try {
 	const urls = await page
 		.locator(".pieces a[href^='/practice/']")
 		.evaluateAll((links) => links.map((l) => l.getAttribute("href")));
-	assert.equal(urls.length, 32);
+	assert.equal(urls.length, 61);
 	await page
 		.locator("article")
 		.filter({ hasText: "Vệt sao" })
@@ -261,7 +261,7 @@ try {
 		await page.locator(".score-strip svg").waitFor();
 		assert.ok(await page.locator(".score-strip").isVisible(), url);
 	}
-	console.log("OK · 32 khuông, Switch, bài 113, 168 và mục tiêu");
+	console.log("OK · 61 khuông, Switch, bài 113, 168 và mục tiêu");
 	await page.addInitScript(() => {
 		const port = {
 			id: "virtual",
