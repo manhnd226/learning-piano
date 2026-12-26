@@ -171,6 +171,39 @@ try {
 	await page.waitForTimeout(160);
 	assert.equal(await left(), paused);
 	await button("Tiếp tục").click();
+	const frames = await page.evaluate(async () => {
+		const roll = document.querySelector(".roll");
+		if (!roll || !document.querySelector(".score-strip svg"))
+			throw Error("Cần cả hai lớp");
+		const changes: number[] = [];
+		let previous = "";
+		const start = performance.now();
+		while (performance.now() - start < 3500) {
+			const now = await new Promise<number>((r) => requestAnimationFrame(r));
+			const current = roll.querySelector<HTMLElement>(
+				'div[style*="visibility: visible"]',
+			)?.style.bottom;
+			if (current && previous !== current) {
+				changes.push(now);
+				previous = current;
+			}
+		}
+		return changes;
+	});
+	assert.ok(frames.length > 1);
+	const gaps = frames
+		.slice(1)
+		.map((n, i) => n - frames[i])
+		.sort((a, b) => a - b);
+	console.log(
+		"Mô phỏng hai lớp · lần cập nhật/giây",
+		(
+			((frames.length - 1) * 1000) /
+			(frames[frames.length - 1] - frames[0])
+		).toFixed(1),
+		"· P95 giữa hai cập nhật (ms)",
+		gaps[Math.floor(gaps.length * 0.95)].toFixed(1),
+	);
 	await button("Chơi lại").waitFor();
 	assert.equal(saved.length, 1);
 	for (const mode of ["Theo nhịp", "Biểu diễn"]) {

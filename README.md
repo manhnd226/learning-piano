@@ -1,6 +1,6 @@
 # Aria Piano
 
-Phòng tập piano tiếng Việt cho Yamaha YDP-105. Phase 07 có gia sư cá nhân, 32 bản nhạc tích hợp, 168 bài học, 336 bài tập và phòng luyện với khuông nhạc, nốt rơi và chấm điểm. Xem [kế hoạch](docs/plans/README.md), [quy chuẩn giao diện](DESIGN.md) và [hướng dẫn agent](AGENTS.md).
+Phòng tập piano tiếng Việt cho Yamaha YDP-105. Ứng dụng có gia sư cá nhân, 32 bản nhạc tích hợp, 168 bài học, 336 bài tập và phòng luyện với khuông nhạc, nốt rơi và chấm điểm. Xem [kế hoạch](docs/plans/README.md), [quy chuẩn giao diện](DESIGN.md) và [hướng dẫn agent](AGENTS.md).
 
 ## Mở trên máy cá nhân
 
@@ -57,15 +57,11 @@ Sau khi đăng nhập, vào [phòng đàn](http://localhost:3100/setup) và ch�
 - `pnpm test:clock` dùng Chrome tắt tiếng trong 10 phút. Kiểm tra số phách và sai lệch lịch Web Audio, không đo âm phát từ loa.
 - `pnpm build` tạo bản Next.js standalone. Docker đóng gói thêm static và migration. `pnpm migrate` chạy trên DATABASE_PATH của tiến trình, mặc định data/aria.db. Ứng dụng tự áp dụng migration khi mở DB.
 
-Để thử riêng image production trên máy có Docker, chạy `docker build -t aria-piano:phase01 .` rồi `sh scripts/docker-smoke.sh`. Bài thử dùng khóa giả, kiểm tra URL chuyển hướng Google, HTTP, lưu SQLite qua restart và dọn container, volume thử. Không cần tạo npm_network để chạy bài thử này.
+Để thử riêng image production trên máy có Docker, chạy `docker build -t aria-piano:phase08-test .` rồi `sh scripts/docker-smoke.sh`. Bài thử dùng khóa giả, kiểm tra URL chuyển hướng Google, HTTP, lưu SQLite qua restart, phục hồi sang volume mới và dọn container, volume thử. Không cần tạo npm_network để chạy bài thử này.
 
 ## Production trên VPS
 
-1. Chuẩn bị tên miền và chứng chỉ TLS trong Nginx Proxy Manager. Trong Google Cloud tạo OAuth client loại Web, đăng ký URI dạng `https://piano.example.com/api/auth/callback/google`, thay đúng tên miền. URL phải khớp với BETTER_AUTH_URL.
-2. Tạo tệp `.env.production` riêng trên VPS với quyền 600. Khai báo BETTER_AUTH_URL là origin HTTPS, BETTER_AUTH_SECRET ngẫu nhiên (có thể tạo bằng `openssl rand -hex 32`), GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET và ALLOWED_EMAIL. Không đưa mật khẩu thử vào production.
-3. Kiểm tra `docker network inspect npm_network`. Nginx Proxy Manager phải cùng mạng này. Chạy `docker compose --env-file .env.production config -q` rồi `docker compose --env-file .env.production up -d --build`. Compose không công khai port ra host. NPM chuyển tiếp HTTP tới `learning-piano:3000`. Bật HTTPS và chuyển tiếp host, scheme gốc.
-4. Kiểm tra `/api/health`, đăng nhập Google bằng email được phép rồi thử tài khoản khác. DB ghim Google sub của chủ sở hữu. Chỉ thay ALLOWED_EMAIL sẽ không chuyển quyền sang danh tính mới.
-5. Volume piano-data tại /data giữ DB qua restart. Sao lưu trước khi nâng cấp theo [quy trình vận hành](docs/plans/08-van-hanh.md). Dừng bằng `docker compose --env-file .env.production down` và giữ volume.
+Làm theo [hướng dẫn triển khai, cập nhật và phục hồi](docs/van-hanh.md) và [biên bản Phase 08](docs/plans/08-van-hanh.md). Dùng một instance, volume SQLite tại `/data`, Google OAuth và mạng ngoài `npm_network`. Chỉ nâng cấp sau khi đã thử phục hồi vào volume khác. Khoá sao lưu được cấp riêng cho lệnh vận hành.
 
 ## Tập bài Bình minh
 

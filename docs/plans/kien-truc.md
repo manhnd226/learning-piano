@@ -87,3 +87,9 @@ Nội dung, kỹ năng, điều kiện nền và bài tập được quản lý 
 `COURSE_RELEASE` chọn tập bài khả dụng. Các bản đọc chung lịch sử theo mã bài và phiên bản. `units.ts` cung cấp bài kỹ thuật, `repertoire.ts` ánh xạ bài và đoạn nhạc, `advanced.ts` tạo bài áp dụng từ bản phối. Dùng chung nốt đích cho khuông, âm mẫu và bộ chấm.
 
 `POST /api/library` nhận `{goal: {piece, lesson, a, b}}` hoặc `{goal: null}` để bỏ mục tiêu. Server xác thực phiên, phạm vi tài khoản, bản phối, bài đang mở và đoạn có nốt. Bảng `music_goal` giữ một mục tiêu mỗi tài khoản kèm phiên bản bản phối. Gia sư chỉ dùng mục tiêu còn hợp lệ, giữ lựa chọn kỹ năng thủ công và các mục đã chốt trong ngày. `/practice/[id]?a=1&b=2` mở đoạn theo số ô tính từ 1. `?full=1` mở toàn bản ở chế độ biểu diễn.
+
+## Vận hành Phase 08
+
+Khi APP_ENV là production, instrumentation trên Node kiểm tra cấu hình HTTPS và Google, dung lượng, mở DB, chạy migration và thử giao dịch ghi trước khi phục vụ. Health công khai chỉ đọc các bảng bắt buộc, kiểm tra chỗ trống và trả `{ok: boolean}` với HTTP 200 hoặc 503. Không gọi Gemini.
+
+CLI Node 24 trong image sử dụng SQLite Online Backup. Bản sao gồm cả blob gốc. Manifest chứa số bản ghi từng bảng, migration hiện tại, phiên bản công cụ, thời gian, IV và SHA-256. AES-256-GCM xác thực cả manifest và dữ liệu. Chỉ sau khi xác thực, so SHA-256, chạy integrity_check, foreign_key_check và so số lượng mới tạo liên kết tới DB đích trống trên cùng volume. Khóa sao lưu không thuộc cấu hình web. Xem [quy trình vận hành](../van-hanh.md).

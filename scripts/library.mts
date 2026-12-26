@@ -92,4 +92,9 @@ export async function testLibrary(
 	await page.getByText(/đã có trong Của tôi/).waitFor();
 	await page.goto("/");
 	await page.getByText("Đã đồng bộ", { exact: true }).waitFor();
+	return {
+		url,
+		original: `/api/arrangements/${url.split("/").pop()}?original=1`,
+		bytes: file.buffer,
+	};
 }

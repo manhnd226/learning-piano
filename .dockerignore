@@ -8,3 +8,8 @@ data/
 next-env.d.ts
 test-results/
 .git
+
+backups/
+*.key
+*.sqlite*
+*.aria

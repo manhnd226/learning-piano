@@ -1,7 +1,9 @@
 import { testTutor } from "./tutor.mts";
 import { testLibrary } from "./library.mts";
 import { chromium, webkit, type Page } from "playwright";
-import { randomUUID } from "node:crypto";
+import { once } from "node:events";
+import { writeFileSync, readFileSync } from "node:fs";
+import { randomBytes, randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
 import { realpathSync, cpSync, mkdtempSync, mkdirSync, rmSync } from "node:fs";
 
@@ -55,27 +57,30 @@ try {
 		env,
 	});
 	execFileSync("pnpm", ["seed"], { cwd, env });
-	server = spawn(
-		"node",
-		[
-			realpathSync(join(cwd, "node_modules/next/dist/bin/next")),
-			"dev",
-			"-H",
-			"127.0.0.1",
-			"-p",
-			"3199",
-		],
-		{ cwd, env, stdio: "inherit", detached: true },
-	);
-	for (let n = 0; n < 24; n++) {
-		if (
-			await fetch(`${baseURL}/login`)
-				.then((r) => r.ok)
-				.catch(() => false)
-		)
-			break;
-		await new Promise((resolve) => setTimeout(resolve, 500));
+	async function startServer() {
+		server = spawn(
+			"node",
+			[
+				realpathSync(join(cwd, "node_modules/next/dist/bin/next")),
+				"dev",
+				"-H",
+				"127.0.0.1",
+				"-p",
+				"3199",
+			],
+			{ cwd, env, stdio: "inherit", detached: true },
+		);
+		for (let n = 0; n < 24; n++) {
+			if (
+				await fetch(`${baseURL}/login`)
+					.then((r) => r.ok)
+					.catch(() => false)
+			)
+				break;
+			await new Promise((resolve) => setTimeout(resolve, 500));
+		}
 	}
+	await startServer();
 	const browser = await chromium.launch({
 		channel: process.env.CHROME_CHANNEL || "chrome",
 		args: ["--mute-audio"],
@@ -130,7 +135,7 @@ try {
 	mkdirSync("test-results", { recursive: true });
 	await capture("today");
 	await testTutor(page, capture);
-	await testLibrary(page, capture);
+	const savedMusic = await testLibrary(page, capture);
 	await page.getByRole("link", { name: "Bắt đầu học" }).click();
 	await button(page, "Vào bài tập").click();
 	await button(page, "Tôi đã làm được").click();
@@ -289,6 +294,53 @@ try {
 	await page.getByText(/8 đúng · 0 lỗi · Ẩn gợi ý · 60 BPM/).waitFor();
 	assert.deepEqual(errors, []);
 	console.log("OK · Bài 01, 07, 24 · Chrome → WebKit · ngoại tuyến và học lại");
+
+	// Allow all writes to finish, then restore into a separate, unused database.
+	await page.close();
+	await second.close();
+	const running = server as ReturnType<typeof spawn> | undefined;
+	assert.ok(running?.pid);
+	const stopped = once(running, "exit");
+	process.kill(-running.pid, "SIGTERM");
+	await stopped;
+	server = undefined;
+	const archive = join(cwd, "snapshot");
+	const key = join(cwd, "recovery.key");
+	writeFileSync(key, randomBytes(32).toString("hex"), { mode: 0o600 });
+	for (const operation of ["backup", "restore"]) {
+		if (operation === "restore") env.DATABASE_PATH = join(cwd, "restored.db");
+		execFileSync("node", ["scripts/recovery.mts", operation, archive], {
+			cwd,
+			env: { ...env, BACKUP_KEY_FILE: key },
+			stdio: "inherit",
+		});
+	}
+	const { counts } = JSON.parse(
+		readFileSync(join(archive, "manifest.json"), "utf8"),
+	);
+	assert.equal(counts.arrangements, 1);
+	assert.ok(counts.attempts > 0 && counts.learning_events > 0);
+	console.log(
+		"Snapshot",
+		counts.arrangements,
+		counts.attempts,
+		counts.learning_events,
+	);
+	await startServer();
+	const restored = await browser.newPage({ baseURL });
+	await login(restored);
+	await restored.goto(savedMusic.url);
+	await restored.locator(".score-strip svg").waitFor();
+	const response = await restored.request.get(savedMusic.original);
+	assert.deepEqual(await response.body(), savedMusic.bytes);
+	await button(restored, "Tùy chỉnh").click();
+	assert.match(
+		await restored.getByRole("combobox", { name: "Đến ô B" }).innerText(),
+		/Ô 1/,
+	);
+	await restored.goto("/tutor");
+	await restored.getByRole("link", { name: /Mục tiêu · Vệt sao/ }).waitFor();
+	console.log("OK · Đăng nhập lại, tệp gốc, đoạn A–B và mục tiêu sau phục hồi");
 } finally {
 	for (const browser of browsers) await browser.close();
 	if (server?.pid && server.exitCode === null)

@@ -1,0 +1,5 @@
+# Dùng cùng compose.yaml khi chuyển sang volume đã phục hồi.
+volumes:
+  piano-data:
+    external: true
+    name: ${RESTORE_VOLUME:?required}
