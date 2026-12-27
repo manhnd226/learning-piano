@@ -10,7 +10,32 @@ Chạy từ thư mục repo trên VPS Linux có Docker Compose. Local vẫn dùn
 2. Lần đầu, sao chép `.env.production.example` thành `.env.production` với quyền 600. Không ghi đè tệp hiện có. Điền `BETTER_AUTH_URL` là origin HTTPS không có dấu / cuối, `BETTER_AUTH_SECRET` tạo bằng `openssl rand -hex 32`, `ALLOWED_EMAIL` và hai thông số Google. Giữ bản bảo mật riêng của cấu hình và khóa. Không đưa mật khẩu local lên VPS. Để Gemini tắt đến khi xác nhận riêng hạn mức và model.
 3. Trong Google Cloud, đăng ký Web OAuth với callback dạng `https://piano.example.com/api/auth/callback/google`, thay bằng tên miền thật. Email cần được xác minh. Ứng dụng ghim Google sub khi đăng nhập lần đầu. Đổi email trong cấu hình không chuyển quyền chủ sở hữu.
 4. Trong NPM, đặt Proxy Host tới HTTP `learning-piano:3000`, giữ Host và X-Forwarded-Proto gốc. Cấp chứng chỉ, ép HTTPS và bật Websockets Support. Đặt `client_max_body_size 2m;` và `proxy_read_timeout 240s;` trong Advanced nếu chưa có. Không cache đường dẫn riêng. Live dùng kết nối trực tiếp từ trình duyệt. Không mở cổng host, không thêm cầu nối MIDI.
-5. Trước khi build, điền `PIANO_REVISION` bằng commit đầy đủ đã kiểm thử và `PIANO_IMAGE` bằng tag mới duy nhất, ví dụ `aria-piano:git-<commit>`. Lưu ID bất biến, commit, phiên bản giáo trình, cấu hình và volume của từng lần phát hành. Giữ image cũ. Không dùng lại tag cho bản khác.
+5. `make deploy` tự làm bước này. Khi chạy thủ công, trước khi build, điền `PIANO_REVISION` bằng commit đầy đủ đã kiểm thử và `PIANO_IMAGE` bằng tag mới duy nhất, ví dụ `aria-piano:git-<commit>`. Lưu ID bất biến, commit, phiên bản giáo trình, cấu hình và volume của từng lần phát hành. Giữ image cũ. Không dùng lại tag cho bản khác.
+
+## Triển khai bằng Makefile
+
+Chạy trên VPS, từ thư mục repo, sau khi hoàn thành bước 1–4 ở trên. Cần Git, Make, Docker Compose, OpenSSL và curl. Điền thêm `BACKUP_DIR` và `BACKUP_KEY_FILE` trong `.env.production` trước lần nâng cấp đầu tiên. Cách tạo khóa và quyền thư mục ở phần [sao lưu](#sao-lưu-và-chạy-thử-migration).
+
+```sh
+git pull --ff-only
+make preflight
+make deploy
+```
+
+| Lệnh | Việc thực hiện |
+|---|---|
+| `make deploy` | Build image theo commit, smoke, dừng ứng dụng, sao lưu, thử migration trên bản sao, đối chiếu số bản ghi rồi chuyển bản mới. Bỏ qua sao lưu khi cài mới hoặc khi image không đổi. |
+| `make backup` | Dừng ngắn, tạo bản sao mã hóa rồi mở lại. |
+| `make releases` | Xem các lần nâng cấp và mã `STAMP`. |
+| `make rollback STAMP=...` | Lưu dữ liệu mới nhất, phục hồi bản sao trước nâng cấp vào volume mới và chạy image cũ. Phải gõ lại `STAMP` để xác nhận. |
+| `make status`, `make logs`, `make health` | Xem container, nhật ký và `/api/health` qua HTTPS. |
+
+- Ứng dụng ngừng phục vụ từ lúc sao lưu đến khi bản mới khỏe. Nếu sao lưu hoặc thử migration lỗi, script mở lại container cũ. Khi bản mới đã khởi chạy mà không khỏe, script dừng lại và in lệnh quay lui vì DB có thể đã đổi schema.
+- `make deploy` từ chối chạy khi còn thay đổi chưa commit. Script tự ghi `PIANO_IMAGE` và `PIANO_REVISION` vào `.env.production`. Khi quay lui, script ghi thêm `RESTORE_VOLUME` và `COMPOSE_FILE`. Giữ hai dòng này để lần sau vẫn dùng đúng volume.
+- Lịch sử nâng cấp nằm trong `.deploy/releases.tsv`, chỉ có trên máy đó. Script không xóa image, bản sao hoặc volume dữ liệu cũ.
+- Vẫn cần tự kiểm tra đăng nhập và phần học theo mục [Khởi chạy và theo dõi](#khởi-chạy-và-theo-dõi), rồi chép bản sao ra nơi lưu độc lập.
+
+Đã thử bằng Docker Desktop với dữ liệu giả ngày 27/12/2026. Chưa chạy trên VPS và tên miền thật. Các phần dưới đây là từng bước thủ công tương ứng.
 
 ## Build và kiểm tra trước khi chuyển lưu lượng
 

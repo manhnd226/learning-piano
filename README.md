@@ -85,7 +85,7 @@ Sau khi đăng nhập, vào [phòng đàn](http://localhost:3100/setup) và ch�
 
 Xem [các mục còn thiếu theo tám phase](docs/plans/kiem-tra-production.md).
 
-Làm theo [hướng dẫn triển khai, cập nhật và phục hồi](docs/van-hanh.md) và [biên bản Phase 08](docs/plans/08-van-hanh.md). Dùng một instance, volume SQLite tại `/data`, Google OAuth và mạng ngoài `npm_network`. Chỉ nâng cấp sau khi đã thử phục hồi vào volume khác. Khoá sao lưu được cấp riêng cho lệnh vận hành.
+Trên VPS, sau khi cấu hình `.env.production`, chạy `make deploy`. Chạy `make` để xem các lệnh khác. Làm theo [hướng dẫn triển khai, cập nhật và phục hồi](docs/van-hanh.md) và [biên bản Phase 08](docs/plans/08-van-hanh.md). Dùng một instance, volume SQLite tại `/data`, Google OAuth và mạng ngoài `npm_network`. Chỉ nâng cấp sau khi đã thử phục hồi vào volume khác. Khoá sao lưu được cấp riêng cho lệnh vận hành.
 
 ## Tập bài Bình minh
 

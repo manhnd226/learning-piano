@@ -56,3 +56,7 @@ Mốc trước là `3780d74`. Xem [hướng dẫn VPS, cập nhật và quay lui
 Bài thử SQLite riêng tạo bản trước migration 0005, sao lưu khi có WAL, phục hồi rồi nâng cấp bản sao. Từ chối sai khóa, bản mã đã đổi và ghi đè đích. Bài thử trình duyệt dừng server, sao lưu 41 ms và phục hồi 15 ms vào DB mới. Đối chiếu toàn bộ số bản ghi, gồm 1 tệp, 3 lượt tập và 11 sự kiện học. Khởi động lại, đăng nhập lại bằng tài khoản test trong phiên trình duyệt sạch, mở đoạn ô 1–1 và kiểm tra mục tiêu Vệt sao. Thời gian đo chỉ gồm thao tác dữ liệu, không gồm khởi động server.
 
 Chưa nghiệm thu production. Giữ các điều kiện bàn giao trên mở cho đến khi thử tên miền, thiết bị, OAuth và Gemini thật. Không thiết lập lịch tự động hay thay đổi hạ tầng bên ngoài.
+
+## Makefile triển khai · bổ sung 27/12/2026
+
+Thêm `Makefile` và `scripts/deploy.sh` theo đúng quy trình thủ công, xem [cách dùng](../van-hanh.md#triển-khai-bằng-makefile). Đã thử trên Docker Desktop với dữ liệu giả: cài mới, nâng cấp, triển khai lại cùng commit, sao lưu, quay lui rồi nâng cấp tiếp, migration làm mất bản ghi và cấu hình trỏ nhầm volume. Chưa thử trên VPS, tên miền, NPM và OAuth thật.
