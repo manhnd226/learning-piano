@@ -32,6 +32,7 @@ make deploy
 
 - Ứng dụng ngừng phục vụ từ lúc sao lưu đến khi bản mới khỏe. Nếu sao lưu hoặc thử migration lỗi, script mở lại container cũ. Khi bản mới đã khởi chạy mà không khỏe, script dừng lại và in lệnh quay lui vì DB có thể đã đổi schema.
 - `make deploy` từ chối chạy khi còn thay đổi chưa commit. Script tự ghi `PIANO_IMAGE` và `PIANO_REVISION` vào `.env.production`. Khi quay lui, script ghi thêm `RESTORE_VOLUME` và `COMPOSE_FILE`. Giữ hai dòng này để lần sau vẫn dùng đúng volume.
+- Nếu image của container đã bị xóa vì build lại cùng tag, script dùng bản build lại khi nhãn commit trùng khớp. Nếu không, build lại đúng commit đó trước. Tránh build lại bằng tag của bản đang chạy.
 - Lịch sử nâng cấp nằm trong `.deploy/releases.tsv`, chỉ có trên máy đó. Script không xóa image, bản sao hoặc volume dữ liệu cũ.
 - Vẫn cần tự kiểm tra đăng nhập và phần học theo mục [Khởi chạy và theo dõi](#khởi-chạy-và-theo-dõi), rồi chép bản sao ra nơi lưu độc lập.
 

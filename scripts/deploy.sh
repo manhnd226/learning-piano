@@ -47,6 +47,18 @@ $changes"
 	docker network inspect npm_network >/dev/null 2>&1 || die "chưa có mạng npm_network"
 }
 
+# Image của container có thể đã bị xóa khi build lại cùng tag. Chỉ nhận bản thay thế cùng commit.
+find_rebuilt() {
+	label='{{index .Config.Labels "org.opencontainers.image.revision"}}'
+	tag=$(docker inspect --format '{{.Config.Image}}' "$cid")
+	revision=$(docker inspect --format "$label" "$cid")
+	[ -n "$revision" ] && [ "$revision" != dev ] &&
+		[ "$(docker image inspect --format "$label" "$tag" 2>/dev/null)" = "$revision" ] ||
+		die "image đang chạy không còn trên máy. Build lại commit ${revision:-cũ} với tag $tag rồi thử lại"
+	current=$(docker image inspect --format '{{.Id}}' "$tag")
+	echo "Image gốc của container đã bị xóa. Dùng bản build lại cùng commit: $tag" >&2
+}
+
 # Đặt cid, current (image đang dùng) và volume của bản hiện có. Rỗng nếu cài mới.
 load_current() {
 	cid=$(dc ps -aq piano) current="" volume=""
@@ -54,6 +66,7 @@ load_current() {
 	[ -n "$expected" ] || die "không đọc được tên volume từ Compose"
 	if [ -n "$cid" ]; then
 		current=$(docker inspect --format '{{.Image}}' "$cid")
+		docker image inspect "$current" >/dev/null 2>&1 || find_rebuilt
 		volume=$(docker inspect --format '{{range .Mounts}}{{if eq .Destination "/data"}}{{.Name}}{{end}}{{end}}' "$cid")
 		[ "$volume" = "$expected" ] ||
 			die "container dùng volume $volume nhưng cấu hình trỏ tới $expected. Kiểm tra RESTORE_VOLUME và COMPOSE_FILE"
@@ -208,7 +221,9 @@ rollback() {
 	[ -n "$previous" ] || die "không có lần nâng cấp $stamp trong $releases"
 	docker image inspect "$previous" >/dev/null 2>&1 || die "image cũ $previous không còn trên máy"
 	load_backup "$current"
-	[ -d "$BACKUP_DIR/$stamp" ] || die "không thấy bản sao $BACKUP_DIR/$stamp"
+	# Thư mục sao lưu thuộc UID 1000, tài khoản triển khai có thể không đọc được bên trong.
+	docker run --rm --network none --cap-drop ALL -v "$BACKUP_DIR:/archives:ro" "$current" \
+		test -r "/archives/$stamp/manifest.json" || die "không thấy bản sao $BACKUP_DIR/$stamp"
 	echo "Dữ liệu sẽ trở về thời điểm $stamp. Phần học sau đó không còn trong ứng dụng, nhưng volume $volume được giữ lại."
 	printf 'Gõ lại STAMP để tiếp tục: '
 	read -r answer || answer=""

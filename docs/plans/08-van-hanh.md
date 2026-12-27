@@ -59,4 +59,4 @@ Chưa nghiệm thu production. Giữ các điều kiện bàn giao trên mở ch
 
 ## Makefile triển khai · bổ sung 27/12/2026
 
-Thêm `Makefile` và `scripts/deploy.sh` theo đúng quy trình thủ công, xem [cách dùng](../van-hanh.md#triển-khai-bằng-makefile). Đã thử trên Docker Desktop với dữ liệu giả: cài mới, nâng cấp, triển khai lại cùng commit, sao lưu, quay lui rồi nâng cấp tiếp, migration làm mất bản ghi và cấu hình trỏ nhầm volume. Chưa thử trên VPS, tên miền, NPM và OAuth thật.
+Thêm `Makefile` và `scripts/deploy.sh` theo đúng quy trình thủ công, xem [cách dùng](../van-hanh.md#triển-khai-bằng-makefile). Đã thử trên Docker Desktop với dữ liệu giả: cài mới, nâng cấp, triển khai lại cùng commit, sao lưu, quay lui rồi nâng cấp tiếp, migration làm mất bản ghi và cấu hình trỏ nhầm volume. Chưa thử trên VPS, tên miền, NPM và OAuth thật. Đã thử thêm trong container Linux với tài khoản UID 1001 không đọc được thư mục sao lưu của UID 1000, và ca giả lập image đang chạy không còn trên máy.
