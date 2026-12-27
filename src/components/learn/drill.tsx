@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Cable, Play, Square, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
@@ -38,11 +38,13 @@ export function Drill({
 	midi,
 	last,
 	record,
+	onBusy,
 }: {
 	lesson: Lesson;
 	task: Exercise;
 	midi: ReturnType<typeof useMidi>;
 	last?: Entry;
+	onBusy: (busy: boolean) => void;
 	record: (
 		result: Pick<
 			Entry,
@@ -64,6 +66,11 @@ export function Drill({
 	const cancel = useRef<() => void>(() => {});
 	const timed = task.kind === "pulse";
 	const busy = running || playing;
+	// Layout effect: a key pressed right after Start must already see the lock.
+	useLayoutEffect(() => {
+		onBusy(busy);
+		return () => onBusy(false);
+	}, [busy, onBusy]);
 	useReportScreen({ busy: playing || (running && timed) });
 	useReportPosition(() => ({
 		tick:

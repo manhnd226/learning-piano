@@ -51,7 +51,7 @@ Khuông SVG trên nền background dùng vạch primary. Nốt rơi canh theo h�
 
 ## Giáo trình
 
-Trang chủ ưu tiên bài đang học và giải thích lý do đề xuất. Hiển thị số bài đã hoàn thành kèm Progress của shadcn. Dùng Accordion cho từng chương, lỗi thường gặp và lịch sử. Mỗi bài có bốn bước rõ ràng, đánh dấu bước hiện tại bằng chữ và viền primary, bước đã qua bằng dấu kiểm và success.
+Trang chủ ưu tiên bài đang học và giải thích lý do đề xuất. Hiển thị số bài đã hoàn thành kèm Progress của shadcn. Dùng Accordion cho từng chương, lỗi thường gặp và lịch sử. Mỗi bài có bốn bước rõ ràng, đánh dấu bước hiện tại bằng chữ và viền primary, bước đã qua bằng dấu kiểm và success. Các bước đã mở là nút bấm được, phím ← → chuyển qua lại giữa chúng. Khóa chuyển bước khi đang chơi hoặc phát mẫu. Khi đàn mô phỏng, thanh trượt hoặc bảng đang mở giữ focus, mũi tên thuộc về thành phần đó.
 
 Phần giải thích có hình minh họa cạnh ví dụ, chuyển hình lên trên ở màn hình dọc. Đặt điều khiển và phản hồi sát bàn phím. Khi tự tìm nốt, bỏ chấm chỉ phím và nhãn quãng tám. Phân biệt tự đánh giá, mô phỏng và MIDI bằng chữ. Luôn hiển thị trạng thái đồng bộ.
 

@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, RotateCcw } from "lucide-react";
 import { Button, variants } from "@/components/ui/button";
@@ -18,6 +18,7 @@ import { Diagram } from "./diagram";
 import { Guide } from "./guide";
 import { Drill } from "./drill";
 import { useReportScreen } from "@/components/tutor/screen";
+const names = ["Tìm hiểu", "Bài tập 1", "Bài tập 2", "Kết quả"];
 export function LessonRoom({
 	lesson: l,
 	total,
@@ -38,10 +39,17 @@ export function LessonRoom({
 			? `/practice/${piece.id}?full=1`
 			: `/practice/${piece.id}?a=${piece.a}&b=${piece.b}`;
 	const midi = useMidi();
-	const { history, step: saved, done } = status(l, events);
+	const { history, step: saved, reached, done } = status(l, events);
 	const [review, preview] = useState(false);
 	const [local, go] = useState<number | null>(null);
 	const step = local ?? saved;
+	const [again, restart] = useState(false);
+	const [busy, setBusy] = useState(false);
+	const [notice, say] = useState("");
+	const onBusy = useCallback((value: boolean) => {
+		setBusy(value);
+		if (!value) say("");
+	}, []);
 	const task = l.exercises[step - 1];
 	useReportScreen({ step });
 	const previous = l.requires[0];
@@ -63,8 +71,44 @@ export function LessonRoom({
 			exercise: task?.id ?? null,
 			...result,
 		});
-		if (result.passed) go(step + 1);
+		if (result.passed) {
+			go(step + 1);
+			restart(false);
+			say("");
+		}
 	}
+	function move(next: number) {
+		if (next < 0 || next >= names.length) return;
+		if (busy) return say("Dừng lượt tập trước khi chuyển bước.");
+		// Opening the first exercise counts as reading, same as the button.
+		if (next === 1 && reached === 0) return confirm();
+		if (next > reached)
+			return say(`Hoàn thành ${names[reached]} để mở ${names[reached + 1]}.`);
+		preview(false);
+		restart(false);
+		go(next);
+		say("");
+	}
+	useEffect(() => {
+		function onKey(e: KeyboardEvent) {
+			if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+			// The on-screen piano, sliders and tabs prevent default when they use arrows.
+			if (e.defaultPrevented || e.repeat) return;
+			if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+			if (
+				e.target instanceof Element &&
+				e.target.closest(
+					"input, textarea, select, [contenteditable], [role=dialog], [role=listbox], [role=combobox]",
+				)
+			)
+				return;
+			if (document.querySelector("[role=dialog][data-state=open]")) return;
+			e.preventDefault();
+			move(step + (e.key === "ArrowLeft" ? -1 : 1));
+		}
+		window.addEventListener("keydown", onKey);
+		return () => window.removeEventListener("keydown", onKey);
+	});
 	const confirm = () =>
 		record({
 			source: step === 0 ? "read" : "self",
@@ -83,16 +127,29 @@ export function LessonRoom({
 				</span>
 			</div>
 			<ol className="steps">
-				{["Tìm hiểu", "Bài tập 1", "Bài tập 2", "Kết quả"].map((name, i) => (
+				{names.map((name, i) => (
 					<li
 						key={name}
 						aria-current={step === i ? "step" : undefined}
-						data-finished={i < step}
+						data-finished={i !== step && i < reached}
 					>
-						{i < step ? <Check size={16} /> : i + 1} {name}
+						<button
+							type="button"
+							disabled={i !== step && (busy || i > reached)}
+							onClick={() => i !== step && move(i)}
+						>
+							{i !== step && i < reached ? <Check size={16} /> : i + 1} {name}
+						</button>
 					</li>
 				))}
 			</ol>
+			<p className="steps-hint" role="status">
+				{notice || (
+					<span className="pointer-coarse:hidden">
+						Phím ← → để xem lại các bước
+					</span>
+				)}
+			</p>
 			{review || step === 0 || task?.kind === "self" ? (
 				<section className="chapter-card">
 					<div>
@@ -124,7 +181,13 @@ export function LessonRoom({
 							</Link>
 						)}
 						<div className="flex flex-wrap gap-2">
-							<Button onClick={review ? () => preview(false) : confirm}>
+							<Button onClick={
+									review
+										? () => preview(false)
+										: step === 0 && reached > 0 && !again
+											? () => move(1)
+											: confirm
+								}>
 								{review
 									? "Trở lại bài tập"
 									: step === 0
@@ -145,6 +208,7 @@ export function LessonRoom({
 					midi={midi}
 					last={last}
 					record={record}
+					onBusy={onBusy}
 				/>
 			) : (
 				<section className="chapter-card">
@@ -165,7 +229,10 @@ export function LessonRoom({
 								{nextId ? "Bài tiếp theo" : "Luyện tác phẩm"}
 								<ArrowRight size={17} />
 							</Link>
-							<Button variant="outline" onClick={() => go(0)}>
+							<Button variant="outline" onClick={() => {
+									go(0);
+									restart(true);
+								}}>
 								<RotateCcw size={16} />
 								Học lại
 							</Button>

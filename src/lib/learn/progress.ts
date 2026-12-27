@@ -60,13 +60,10 @@ export function status(lesson: Lesson, events: Entry[]) {
 		current.some((e) => e.step === step && e.passed),
 	);
 	const last = current.at(-1);
-	const step = last
-		? Math.min(
-				last.step + Number(last.passed),
-				passed.every(Boolean) ? 3 : passed[0] ? 2 : 1,
-			)
-		: 0;
-	return { history, step, done: passed.every(Boolean), last };
+	// Furthest step ever opened. Going back to review never lowers it.
+	const reached = !last ? 0 : passed.every(Boolean) ? 3 : passed[0] ? 2 : 1;
+	const step = last ? Math.min(last.step + Number(last.passed), reached) : 0;
+	return { history, step, reached, done: passed.every(Boolean), last };
 }
 export function today(events: Entry[], lessons = course) {
 	const states = lessons.map((l) => ({ ...status(l, events), lesson: l }));

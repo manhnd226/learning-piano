@@ -45,6 +45,12 @@
 - Kiểm thử đối chiếu nốt mà bàn tay nhấn với bài tập, trừ bài 53 và 54 có thêm ví dụ dời một quãng tám. Số ngón do ứng dụng soạn, chưa được giáo viên piano duyệt.
 - Chưa có góc nhìn ngang cho độ cong ngón và cổ tay. Phòng luyện chưa báo trước lúc dời tay vì thư viện còn thiếu số ngón.
 
+## Xem lại các bước · bổ sung 27/12/2026
+
+- Trong bài học, phím ← → hoặc bấm tên bước để đi giữa Tìm hiểu, Bài tập 1, Bài tập 2 và Kết quả. Chỉ mở bước đã tới, cần đạt bài tập để mở bước sau. Từ Tìm hiểu của bài mới, → tương đương **Vào bài tập**.
+- Xem lại không ghi lượt và không đổi tiến độ đã lưu. **Học lại** vẫn bắt đầu lượt mới như trước.
+- `pnpm test:learn` kiểm tra khóa khi đang chơi, focus trên đàn mô phỏng, bảng Hướng dẫn đang mở và tải lại trang. Chưa thử trên iPad thật.
+
 ## Nghiệm thu thủ công còn lại
 
 1. Trên thiết bị thật, nhấn và nhả đúng cụm bài 05 và 06, thử đổi cổng hoặc rút cáp khi nghe mẫu. Đóng bảng và xác nhận bài chính không bị nhảy bước.

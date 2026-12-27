@@ -50,6 +50,9 @@ test("168 lessons, 336 unique tasks, prerequisite order and release fallback", (
 	const rows = [done(7, 1, 1), done(7, 2, 1), done(7, 1, 2)];
 	assert.ok(status(versions[0][6], rows).done);
 	assert.equal(status(course[6], rows).step, 2);
+	assert.equal(status(course[6], rows).reached, 2);
+	assert.equal(status(versions[0][6], rows).reached, 3);
+	assert.equal(status(course[6], []).reached, 0);
 	assert.equal(status(course[6], rows).history.length, 3);
 });
 test("every exercise can be completed and its outcome passes validation", () => {

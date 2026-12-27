@@ -197,6 +197,14 @@ try {
 	await button(page, "Vào bài tập").click();
 	await synced(page);
 	await capture("middle-keys");
+	const atStep = (name: string) =>
+		page.locator(".steps li[aria-current]", { hasText: name }).waitFor();
+	await page.keyboard.press("ArrowRight");
+	await page.getByText("Hoàn thành Bài tập 1 để mở Bài tập 2.").waitFor();
+	await page.keyboard.press("ArrowLeft");
+	await atStep("Tìm hiểu");
+	await button(page, "Vào bài tập").click();
+	await atStep("Bài tập 1");
 	const guide = page.getByRole("switch", { name: "Chỉ phím" });
 	for (const width of [1366, 1024, 768, 390]) {
 		await page.setViewportSize({ width, height: 768 });
@@ -214,7 +222,13 @@ try {
 	}
 	await page.setViewportSize({ width: 1024, height: 768 });
 	await button(page, "Bắt đầu").click();
+	await page.keyboard.press("ArrowLeft");
+	await page.getByText("Dừng lượt tập trước khi chuyển bước.").waitFor();
+	await atStep("Bài tập 1");
 	await play(page, 0);
+	// Arrows pick a note while the on-screen piano has focus.
+	await page.keyboard.press("ArrowLeft");
+	await atStep("Bài tập 1");
 	await page.getByText(/khác quãng tám/).waitFor();
 	await play(page, 7);
 	await page.getByText(/Tự tìm Đô giữa và nhả/).waitFor();
@@ -246,6 +260,26 @@ try {
 	await page.reload();
 	await synced(page);
 	await page.getByText("Hoàn thành bài 07").waitFor();
+	for (const name of ["Bài tập 2", "Bài tập 1", "Tìm hiểu", "Tìm hiểu"]) {
+		await page.keyboard.press("ArrowLeft");
+		await atStep(name);
+	}
+	await button(page, "Hướng dẫn").click();
+	await page.getByRole("dialog").waitFor();
+	await page.keyboard.press("ArrowRight");
+	await page.keyboard.press("Escape");
+	await page.getByRole("dialog").waitFor({ state: "hidden" });
+	await atStep("Tìm hiểu");
+	for (const name of ["Bài tập 1", "Bài tập 2", "Kết quả"]) {
+		await page.keyboard.press("ArrowRight");
+		await atStep(name);
+	}
+	await page.locator(".steps button", { hasText: "Tìm hiểu" }).click();
+	await atStep("Tìm hiểu");
+	// Reviewing must not reset saved progress.
+	await page.reload();
+	await synced(page);
+	await page.getByText("Hoàn thành bài 07").waitFor();
 	await button(page, "Học lại").click();
 	await button(page, "Vào bài tập").click();
 	await synced(page);
@@ -257,7 +291,7 @@ try {
 	await page.goto("/learn/113");
 	await page.locator(".study-score svg").waitFor();
 	await capture("cinematic");
-	await button(page, "Vào bài tập").click();
+	await page.keyboard.press("ArrowRight");
 	await page.locator(".drill .study-score svg").waitFor();
 	await synced(page);
 	await capture("arpeggio");
