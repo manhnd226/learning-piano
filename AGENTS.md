@@ -3,7 +3,8 @@
 Đọc [kế hoạch](docs/plans/README.md) và [Phase 09](docs/plans/09-gia-su-tuong-tac.md) trước khi sửa. Xem [kiến trúc](docs/plans/kien-truc.md) khi đổi hợp đồng. Cập nhật liên kết phase khi bàn giao.
 
 - Đọc [DESIGN.md](DESIGN.md) trước khi sửa UI. Tái dùng shadcn/ui và token ngữ nghĩa. Đổi chuẩn thì cập nhật thiết kế, theme và kiểm thử cùng lúc.
-- Giữ giao diện tiếng Việt. Không đưa khóa, dữ liệu tài khoản hoặc quyền quản trị vào client. Kiểm tra chủ sở hữu phía server cho trang và API riêng.
+- Giao diện có tiếng Việt và tiếng Anh, mặc định tiếng Việt. Viết câu gốc bằng tiếng Việt, hiển thị qua `tr()` và thêm bản dịch vào `src/lib/i18n`. Lưu trạng thái và dữ liệu bằng câu tiếng Việt, chỉ dịch lúc hiển thị. Khi đổi chữ, chạy `pnpm check` và `pnpm test:english`. Xem [Phase 10](docs/plans/10-song-ngu-va-ra-soat.md).
+- Không đưa khóa, dữ liệu tài khoản hoặc quyền quản trị vào client. Kiểm tra chủ sở hữu phía server cho trang và API riêng.
 - MIDI và mic chỉ mở sau thao tác người học. Riêng MIDI được tự nối lại khi tải trang nếu người học từng kết nối và trình duyệt còn giữ quyền, không tự hiện hộp thoại xin quyền. Dọn listener và track khi rời trang. Tách kết quả mô phỏng và thiết bị thật.
 - Node 24, pnpm install --frozen-lockfile. Chạy pnpm check, pnpm build và pnpm smoke. Kiểm tra UI ở 1366×768, 1024×768 và 768×1024. Ghi giới hạn chưa kiểm chứng khi bàn giao.
 - Local dùng pnpm dev trên localhost:3100, không cần Docker. Chạy pnpm smoke và pnpm test:practice khi dev server đang mở. Chỉ production dùng npm_network và Google OAuth bắt buộc.

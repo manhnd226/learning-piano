@@ -18,6 +18,7 @@ import type { Exercise, Lesson } from "@/lib/learn/course";
 import { LessonCoach } from "./lesson-coach";
 import { Tabs, TabsList, TabsContent, TabsTrigger } from "@/components/ui/tabs";
 import { Sequence } from "@/lib/learn/trainer";
+import { useTr } from "@/components/locale";
 
 type Props = {
 	lesson: Lesson;
@@ -26,13 +27,14 @@ type Props = {
 	disabled?: boolean;
 };
 export function Guide({ lesson, task, piano, disabled }: Props) {
+	const tr = useTr();
 	const [open, setOpen] = useState(false);
 	return (
 		<Sheet open={open} onOpenChange={setOpen}>
 			<SheetTrigger asChild>
 				<Button variant="outline" disabled={disabled}>
 					<CircleHelp size={17} />
-					Hướng dẫn
+					{tr("Hướng dẫn")}
 				</Button>
 			</SheetTrigger>
 			<SheetContent
@@ -42,21 +44,23 @@ export function Guide({ lesson, task, piano, disabled }: Props) {
 				{open && (
 					<div className="mx-auto grid w-full max-w-3xl gap-3 px-5 py-4 sm:px-8 sm:py-5">
 						<SheetTitle className="pr-10 font-serif text-2xl">
-							{lesson.title}
+							{tr(lesson.title)}
 						</SheetTitle>
 						<SheetDescription>
-							Bài {lesson.id} ·{" "}
-							{task === lesson.exercises[1]
-								? "Bài tập 2"
-								: task
-									? "Bài tập 1"
-									: "Tìm hiểu"}{" "}
-							· Không tính điểm
+							{tr(
+								`Bài ${lesson.id} · ${
+									task === lesson.exercises[1]
+										? "Bài tập 2"
+										: task
+											? "Bài tập 1"
+											: "Tìm hiểu"
+								} · Không tính điểm`,
+							)}
 						</SheetDescription>
 						<Tabs defaultValue="steps" className="min-w-0 gap-3">
 							<TabsList className="w-full">
-								<TabsTrigger value="steps">Từng bước</TabsTrigger>
-								<TabsTrigger value="coach">Gia sư</TabsTrigger>
+								<TabsTrigger value="steps">{tr("Từng bước")}</TabsTrigger>
+								<TabsTrigger value="coach">{tr("Gia sư")}</TabsTrigger>
 							</TabsList>
 							<TabsContent
 								value="steps"
@@ -116,23 +120,25 @@ function Step({
 	title: string;
 	text: string;
 }) {
+	const tr = useTr();
 	return (
 		<>
 			<Progress
-				aria-label="Tiến độ hướng dẫn"
+				aria-label={tr("Tiến độ hướng dẫn")}
 				value={(100 * (index + 1)) / total}
 			/>
 			<div aria-live="polite" className="grid gap-2">
 				<p className="text-sm font-medium text-primary">
-					Bước {index + 1} / {total} · {title}
+					{tr(`Bước ${index + 1} / ${total} · ${title}`)}
 				</p>
-				<p>{text}</p>
+				<p>{tr(text)}</p>
 			</div>
-			<Narration text={`${title}. ${text}`} />
+			<Narration text={`${tr(title)}. ${tr(text)}`} />
 		</>
 	);
 }
 function Walkthrough({ lesson, task }: Props) {
+	const tr = useTr();
 	const [i, go] = useState(0);
 	const action =
 		task?.kind === "pulse"
@@ -151,7 +157,7 @@ function Walkthrough({ lesson, task }: Props) {
 		["Bạn cần làm gì?", task?.prompt ?? lesson.goal],
 		["Cách thực hiện", action],
 		["Tự kiểm tra", task?.criterion ?? lesson.example],
-		["Nếu gặp khó", `${lesson.mistake} ${lesson.fix}`],
+		["Nếu gặp khó", `${tr(lesson.mistake)} ${tr(lesson.fix)}`],
 	];
 	return (
 		<>
@@ -163,13 +169,13 @@ function Walkthrough({ lesson, task }: Props) {
 			/>
 			<div className="flex flex-wrap justify-between gap-2">
 				<Button variant="outline" disabled={!i} onClick={() => go(i - 1)}>
-					Quay lại
+					{tr("Quay lại")}
 				</Button>
 				{i < steps.length - 1 ? (
-					<Button onClick={() => go(i + 1)}>Tiếp theo</Button>
+					<Button onClick={() => go(i + 1)}>{tr("Tiếp theo")}</Button>
 				) : (
 					<SheetClose asChild>
-						<Button>Đã hiểu</Button>
+						<Button>{tr("Đã hiểu")}</Button>
 					</SheetClose>
 				)}
 			</div>
@@ -184,6 +190,7 @@ function BlackKeys({
 	task: Exercise;
 	piano: ReturnType<typeof usePiano>;
 }) {
+	const tr = useTr();
 	const [stage, go] = useState(0);
 	const [index, point] = useState(0);
 	const [feedback, say] = useState("");
@@ -260,9 +267,12 @@ function BlackKeys({
 			<div className="rounded-xl border border-border bg-card p-4">
 				<div className="flex flex-wrap justify-between gap-1 text-sm text-muted">
 					<span>
-						{piano.touch ? "Đàn mô phỏng" : "Đàn MIDI"} · Tay {hand}
+						{piano.touch ? tr("Đàn mô phỏng") : tr("Đàn MIDI")} ·{" "}
+						{tr(reverse ? "Tay trái" : "Tay phải")}
 					</span>
-					<span>{reverse ? "← Phải sang trái" : "Trái sang phải →"}</span>
+					<span>
+						{reverse ? tr("← Phải sang trái") : tr("Trái sang phải →")}
+					</span>
 				</div>
 				<Keyboard
 					key={piano.generation}
@@ -273,12 +283,12 @@ function BlackKeys({
 					play={stage === 2 ? piano.touch : undefined}
 				/>
 				<p role="status" className="text-sm text-primary">
-					{feedback ||
+					{tr(feedback) ||
 						(stage === 2
-							? "Nhấn và nhả từng phím theo chấm vàng."
+							? tr("Nhấn và nhả từng phím theo chấm vàng.")
 							: stage === 3
-								? "Đã hoàn thành lượt thử."
-								: `Chấm vàng đánh dấu cả cụm ${size} phím.`)}
+								? tr("Đã hoàn thành lượt thử.")
+								: tr(`Chấm vàng đánh dấu cả cụm ${size} phím.`))}
 				</p>
 			</div>
 			<div className="flex flex-wrap justify-between gap-2">
@@ -287,7 +297,7 @@ function BlackKeys({
 					disabled={!stage}
 					onClick={() => move(stage === 3 ? 0 : stage - 1)}
 				>
-					{stage === 3 ? "Tập lại" : "Quay lại"}
+					{stage === 3 ? tr("Tập lại") : tr("Quay lại")}
 				</Button>
 				{paused ? (
 					<Button
@@ -296,16 +306,16 @@ function BlackKeys({
 							piano.resume();
 						}}
 					>
-						Tiếp tục nhận phím
+						{tr("Tiếp tục nhận phím")}
 					</Button>
 				) : stage < 2 ? (
 					<Button onClick={() => move(stage + 1)}>
-						{stage === 0 ? "Tiếp theo" : "Chơi thử"}
+						{stage === 0 ? tr("Tiếp theo") : tr("Chơi thử")}
 					</Button>
 				) : (
 					<SheetClose asChild>
 						<Button variant={stage === 3 ? "default" : "outline"}>
-							Về bài học
+							{tr("Về bài học")}
 						</Button>
 					</SheetClose>
 				)}

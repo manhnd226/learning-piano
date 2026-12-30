@@ -18,6 +18,8 @@ import { Diagram } from "./diagram";
 import { Guide } from "./guide";
 import { Drill } from "./drill";
 import { useReportScreen } from "@/components/tutor/screen";
+import { useTr } from "@/components/locale";
+
 const names = ["Tìm hiểu", "Bài tập 1", "Bài tập 2", "Kết quả"];
 export function LessonRoom({
 	lesson: l,
@@ -32,6 +34,7 @@ export function LessonRoom({
 	sync: (event: Entry) => void;
 	nextId?: string;
 }) {
+	const tr = useTr();
 	const n = Number(l.id),
 		piece = assignment(n);
 	const link =
@@ -121,10 +124,8 @@ export function LessonRoom({
 	return (
 		<>
 			<div className="row lesson-heading">
-				<h1>{l.title}</h1>
-				<span>
-					Bài {l.id} / {total}
-				</span>
+				<h1>{tr(l.title)}</h1>
+				<span>{tr(`Bài ${l.id} / ${total}`)}</span>
 			</div>
 			<ol className="steps">
 				{names.map((name, i) => (
@@ -138,15 +139,16 @@ export function LessonRoom({
 							disabled={i !== step && (busy || i > reached)}
 							onClick={() => i !== step && move(i)}
 						>
-							{i !== step && i < reached ? <Check size={16} /> : i + 1} {name}
+							{i !== step && i < reached ? <Check size={16} /> : i + 1}{" "}
+							{tr(name)}
 						</button>
 					</li>
 				))}
 			</ol>
 			<p className="steps-hint" role="status">
-				{notice || (
+				{tr(notice) || (
 					<span className="pointer-coarse:hidden">
-						Phím ← → để xem lại các bước
+						{tr("Phím ← → để xem lại các bước")}
 					</span>
 				)}
 			</p>
@@ -154,45 +156,51 @@ export function LessonRoom({
 				<section className="chapter-card">
 					<div>
 						<p className="eyebrow">
-							{review || step === 0 ? "Mục tiêu" : "Tự đánh giá"}
+							{review || step === 0 ? tr("Mục tiêu") : tr("Tự đánh giá")}
 						</p>
-						<h2>{review || step === 0 ? l.goal : task.prompt}</h2>
+						<h2>{review || step === 0 ? tr(l.goal) : tr(task.prompt)}</h2>
 						<p className="lead">
-							{review || step === 0 ? l.explain : task.criterion}
+							{review || step === 0 ? tr(l.explain) : tr(task.criterion)}
 						</p>
 						<p className="example">
-							{task?.kind === "self" && n > 24 && !review ? l.goal : l.example}
+							{task?.kind === "self" && n > 24 && !review
+								? tr(l.goal)
+								: tr(l.example)}
 						</p>
 						{piece.group && (
 							<p>
-								{piece.group} · Nếu quãng rộng, chia cho hai tay hoặc tập lần
-								lượt trước khi ghép.
+								{tr(
+									`${piece.group} · Nếu quãng rộng, chia cho hai tay hoặc tập lần lượt trước khi ghép.`,
+								)}
 							</p>
 						)}
 						{ends.includes(n) && (
 							<p>
-								Tự kiểm tra cuối chương. Thử lại không chỉ phím, sau đó ôn bài
-								nền nếu còn vấp.
+								{tr(
+									"Tự kiểm tra cuối chương. Thử lại không chỉ phím, sau đó ôn bài nền nếu còn vấp.",
+								)}
 							</p>
 						)}
 						{task?.kind === "self" && n > 24 && !review && (
 							<Link href={link} className="lesson-link">
-								Mở {piece.title} để thực hành <ArrowRight size={16} />
+								{tr(`Mở ${piece.title} để thực hành`)} <ArrowRight size={16} />
 							</Link>
 						)}
 						<div className="flex flex-wrap gap-2">
-							<Button onClick={
+							<Button
+								onClick={
 									review
 										? () => preview(false)
 										: step === 0 && reached > 0 && !again
 											? () => move(1)
 											: confirm
-								}>
+								}
+							>
 								{review
-									? "Trở lại bài tập"
+									? tr("Trở lại bài tập")
 									: step === 0
-										? "Vào bài tập"
-										: "Tôi đã làm được"}
+										? tr("Vào bài tập")
+										: tr("Tôi đã làm được")}
 								<ArrowRight size={17} />
 							</Button>
 							<Guide lesson={l} task={task} />
@@ -213,28 +221,34 @@ export function LessonRoom({
 			) : (
 				<section className="chapter-card">
 					<div>
-						<p className="eyebrow">Hoàn thành bài {l.id}</p>
-						<h2>{l.goal}</h2>
+						<p className="eyebrow">{tr(`Hoàn thành bài ${l.id}`)}</p>
+						<h2>{tr(l.goal)}</h2>
 						<p className="lead">
-							Bạn đã đạt cả hai bài tập.{" "}
-							{nextId
-								? `Tiếp theo là ${lookup(nextId, 1)?.title}.`
-								: "Bạn đã hoàn thành bài cuối. Chọn một tác phẩm để biểu diễn trọn vẹn."}
+							{tr(
+								`Bạn đã đạt cả hai bài tập. ${
+									nextId
+										? `Tiếp theo là ${lookup(nextId, 1)?.title}.`
+										: "Bạn đã hoàn thành bài cuối. Chọn một tác phẩm để biểu diễn trọn vẹn."
+								}`,
+							)}
 						</p>
 						<div className="flex flex-wrap gap-3">
 							<Link
 								className={variants()}
 								href={nextId ? `/learn/${nextId}` : link}
 							>
-								{nextId ? "Bài tiếp theo" : "Luyện tác phẩm"}
+								{nextId ? tr("Bài tiếp theo") : tr("Luyện tác phẩm")}
 								<ArrowRight size={17} />
 							</Link>
-							<Button variant="outline" onClick={() => {
+							<Button
+								variant="outline"
+								onClick={() => {
 									go(0);
 									restart(true);
-								}}>
+								}}
+							>
 								<RotateCcw size={16} />
-								Học lại
+								{tr("Học lại")}
 							</Button>
 							<Guide lesson={l} />
 						</div>
@@ -244,19 +258,20 @@ export function LessonRoom({
 			)}
 			<div className="row lesson-nav">
 				<Link href={link}>
-					Áp dụng · {piece.title} ·{" "}
-					{n === 168 ? "Trọn bài" : `Ô ${piece.a}–${piece.b}`} · {piece.bpm} BPM
+					{tr(
+						`Áp dụng · ${tr(piece.title)} · ${n === 168 ? "Trọn bài" : `Ô ${piece.a}–${piece.b}`} · ${piece.bpm} BPM`,
+					)}
 				</Link>
 				{!review && step > 0 && step < 3 ? (
 					<Button variant="ghost" onClick={() => preview(true)}>
-						Xem lại ví dụ
+						{tr("Xem lại ví dụ")}
 					</Button>
 				) : (
-					<Link href="/learn">Xem giáo trình</Link>
+					<Link href="/learn">{tr("Xem giáo trình")}</Link>
 				)}
 				{previous && (
 					<Link href={`/learn/${previous}`}>
-						Bài nền · {lookup(previous, 1)?.title}
+						{tr(`Bài nền · ${lookup(previous, 1)?.title}`)}
 					</Link>
 				)}
 			</div>
@@ -267,15 +282,17 @@ export function LessonRoom({
 				defaultValue={step === 3 ? ["history"] : []}
 			>
 				<AccordionItem value="fix">
-					<AccordionTrigger>Lỗi thường gặp và cách sửa</AccordionTrigger>
+					<AccordionTrigger>
+						{tr("Lỗi thường gặp và cách sửa")}
+					</AccordionTrigger>
 					<AccordionContent>
-						<p>{l.mistake}</p>
-						<p className="text-primary">{l.fix}</p>
+						<p>{tr(l.mistake)}</p>
+						<p className="text-primary">{tr(l.fix)}</p>
 					</AccordionContent>
 				</AccordionItem>
 				<AccordionItem value="history">
 					<AccordionTrigger>
-						Lịch sử bài này {done ? "· Đã đạt" : ""}
+						{tr(`Lịch sử bài này ${done ? "· Đã đạt" : ""}`)}
 					</AccordionTrigger>
 					<AccordionContent>
 						<History total={total} data={history} />

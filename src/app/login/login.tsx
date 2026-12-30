@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { client } from "@/lib/client";
+import { useTr } from "@/components/locale";
 
 export function Login({
 	local,
@@ -15,6 +16,7 @@ export function Login({
 	ready: boolean;
 	denied: boolean;
 }) {
+	const tr = useTr();
 	const [error, setError] = useState(
 		denied
 			? "Tài khoản này không có quyền truy cập. Hãy chọn lại tài khoản."
@@ -52,7 +54,7 @@ export function Login({
 	if (!ready)
 		return (
 			<p role="alert">
-				Chưa cấu hình đăng nhập. Kiểm tra biến môi trường theo README.
+				{tr("Chưa cấu hình đăng nhập. Kiểm tra biến môi trường theo README.")}
 			</p>
 		);
 	return (
@@ -74,7 +76,7 @@ export function Login({
 						required
 						placeholder="piano@localhost.test"
 					/>
-					<label htmlFor="password">Mật khẩu</label>
+					<label htmlFor="password">{tr("Mật khẩu")}</label>
 					<div className="relative">
 						<input
 							type={show ? "text" : "password"}
@@ -82,12 +84,12 @@ export function Login({
 							name="password"
 							required
 							autoComplete="current-password"
-							placeholder="Nhập mật khẩu"
+							placeholder={tr("Nhập mật khẩu")}
 						/>
 						<Button
 							variant="ghost"
 							className="absolute right-0 top-1 px-4"
-							aria-label={show ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+							aria-label={show ? tr("Ẩn mật khẩu") : tr("Hiện mật khẩu")}
 							onClick={() => setShow(!show)}
 						>
 							{show ? <EyeOff size={19} /> : <Eye size={19} />}
@@ -98,7 +100,7 @@ export function Login({
 						type="submit"
 						disabled={!mounted || busy}
 					>
-						Đăng nhập <ArrowRight size={18} />
+						{tr("Đăng nhập")} <ArrowRight size={18} />
 					</Button>
 				</form>
 			)}
@@ -109,13 +111,13 @@ export function Login({
 					onClick={() => login()}
 					disabled={!mounted || busy}
 				>
-					Đăng nhập bằng Google <ArrowRight size={18} />
+					{tr("Đăng nhập bằng Google")} <ArrowRight size={18} />
 				</Button>
 			)}
-			{error && <p role="alert">{error}</p>}
+			{error && <p role="alert">{tr(error)}</p>}
 			{local && (
 				<small>
-					Tài khoản thử được lưu trong <code>.env.local</code>
+					{tr("Tài khoản thử được lưu trong")} <code>.env.local</code>
 				</small>
 			)}
 		</>

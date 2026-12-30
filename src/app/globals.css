@@ -900,6 +900,10 @@ progress {
 		top: 12px;
 		right: 5%;
 	}
+	/* The language switch sits beside sign-out when both are shown. */
+	.school :where(nav) button:has(+ button) {
+		right: calc(5% + 48px);
+	}
 	.chapter-name {
 		font-size: 19px;
 	}

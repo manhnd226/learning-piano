@@ -27,6 +27,8 @@ import { LivePanel, Notice, useConsent } from "@/components/tutor/live-panel";
 import { personal } from "@/lib/library/model";
 import { slots } from "@/lib/tutor/coach";
 import type { Plan } from "@/server/plan";
+import { LanguageSwitch, useTr } from "@/components/locale";
+
 type Props = {
 	initial: Plan;
 	partition: string;
@@ -40,6 +42,7 @@ function Chat({
 	partition: string;
 	disabled: string;
 }) {
+	const tr = useTr();
 	const [agreed, agree] = useConsent(partition);
 	const [question, write] = useState("");
 	const [answer, reply] = useState("");
@@ -62,14 +65,15 @@ function Chat({
 				signal: controller.signal,
 			});
 			const data = await r.json();
-			reply(data.answer ?? data.error ?? "Kiểm tra lại phiên đăng nhập.");
+			reply(data.answer ?? tr(data.error ?? "Kiểm tra lại phiên đăng nhập."));
 		} catch {
-			reply("Mất kết nối. Xem hướng dẫn trong mục Tại máy.");
+			reply(tr("Mất kết nối. Xem hướng dẫn trong mục Tại máy."));
 		} finally {
 			set(false);
 		}
 	}
-	if (disabled) return <p>{disabled} Hướng dẫn tại máy vẫn hoạt động.</p>;
+	if (disabled)
+		return <p>{tr(`${disabled} Hướng dẫn tại máy vẫn hoạt động.`)}</p>;
 	return (
 		<form
 			className="grid gap-4"
@@ -81,8 +85,9 @@ function Chat({
 			}}
 		>
 			<p>
-				Chỉ gửi câu hỏi, mục tiêu và chỉ số của lượt tập phù hợp. Aria không lưu
-				cuộc trò chuyện.
+				{tr(
+					"Chỉ gửi câu hỏi, mục tiêu và chỉ số của lượt tập phù hợp. Aria không lưu cuộc trò chuyện.",
+				)}
 			</p>
 			{agreed ? (
 				<Button
@@ -94,25 +99,25 @@ function Chat({
 						agree(false);
 					}}
 				>
-					Rút lại đồng ý gửi dữ liệu cho Gemini
+					{tr("Rút lại đồng ý gửi dữ liệu cho Gemini")}
 				</Button>
 			) : (
 				<Notice />
 			)}
-			<label htmlFor="question">Câu hỏi của bạn</label>
+			<label htmlFor="question">{tr("Câu hỏi của bạn")}</label>
 			<Input
 				value={question}
 				id="question"
 				maxLength={600}
 				onChange={(e) => write(e.target.value)}
-				placeholder="Làm sao giữ đều nhịp?"
+				placeholder={tr("Làm sao giữ đều nhịp?")}
 			/>
 			<Button type="submit" disabled={pending || !question.trim()}>
 				{pending
-					? "Đang hỏi…"
+					? tr("Đang hỏi…")
 					: agreed
-						? "Hỏi Gemini"
-						: "Đồng ý và hỏi Gemini"}
+						? tr("Hỏi Gemini")
+						: tr("Đồng ý và hỏi Gemini")}
 			</Button>
 			<p className="whitespace-pre-wrap" role="status">
 				{answer}
@@ -121,6 +126,7 @@ function Chat({
 	);
 }
 export function Tutor({ initial, partition, topics, services }: Props) {
+	const tr = useTr();
 	const [plan, show] = useState(initial);
 	const [saving, busy] = useState(false);
 	const [error, warn] = useState("");
@@ -169,29 +175,28 @@ export function Tutor({ initial, partition, topics, services }: Props) {
 	return (
 		<main className="studio school tutor">
 			<header>
-				<Link href="/" aria-label="Trang chủ">
+				<Link href="/" aria-label={tr("Trang chủ")}>
 					<Brand />
 				</Link>
 				<nav>
-					<Link href="/">Hôm nay</Link>
-					<Link href="/learn">Giáo trình</Link>
-					<Link href="/library">Thư viện</Link>
+					<Link href="/">{tr("Hôm nay")}</Link>
+					<Link href="/learn">{tr("Giáo trình")}</Link>
+					<Link href="/library">{tr("Thư viện")}</Link>
+					<LanguageSwitch />
 				</nav>
 			</header>
 			<div className="row">
 				<div>
-					<p className="eyebrow">Gia sư piano</p>
-					<h1>Buổi tập hôm nay</h1>
+					<p className="eyebrow">{tr("Gia sư piano")}</p>
+					<h1>{tr("Buổi tập hôm nay")}</h1>
 				</div>
 				<div className="tutor-progress">
-					<span>
-						{done} / 5 mục hoàn thành · {plan.minutes} phút
-					</span>
-					<Progress aria-label="Tiến độ buổi tập" value={done * 20} />
+					<span>{tr(`${done} / 5 mục hoàn thành · ${plan.minutes} phút`)}</span>
+					<Progress aria-label={tr("Tiến độ buổi tập")} value={done * 20} />
 				</div>
 			</div>
 			<a href="#support" className="lesson-link tutor-jump">
-				Hỏi gia sư <ChevronRight size={16} />
+				{tr("Hỏi gia sư")} <ChevronRight size={16} />
 			</a>
 			{plan.goalPiece && (
 				<Link
@@ -199,25 +204,26 @@ export function Tutor({ initial, partition, topics, services }: Props) {
 					className="lesson-link"
 					href="/library"
 				>
-					Mục tiêu · {plan.goalPiece.title} · Ô {plan.goalPiece.a}–
-					{plan.goalPiece.b} · Bài bổ trợ {plan.goalPiece.lesson}
+					{tr(
+						`Mục tiêu · ${plan.goalPiece.title} · Ô ${plan.goalPiece.a}–${plan.goalPiece.b} · Bài bổ trợ ${plan.goalPiece.lesson}`,
+					)}
 				</Link>
 			)}
 			<div className="tutor-grid">
-				<section aria-label="Kế hoạch luyện tập">
+				<section aria-label={tr("Kế hoạch luyện tập")}>
 					<fieldset disabled={saving} className="tutor-selects">
 						<div>
-							Thời lượng
+							{tr("Thời lượng")}
 							{marked ? (
-								<p>{plan.minutes} phút</p>
+								<p>{tr(`${plan.minutes} phút`)}</p>
 							) : (
 								<Choice
-									title="Thời lượng"
+									title={tr("Thời lượng")}
 									options={{
-										15: "15 phút",
-										30: "30 phút",
-										45: "45 phút",
-										60: "60 phút",
+										15: tr("15 phút"),
+										30: tr("30 phút"),
+										45: tr("45 phút"),
+										60: tr("60 phút"),
 									}}
 									value={String(plan.minutes)}
 									choose={(v) => void refresh({ minutes: Number(v) })}
@@ -225,14 +231,14 @@ export function Tutor({ initial, partition, topics, services }: Props) {
 							)}
 						</div>
 						<div>
-							Kỹ năng trọng tâm
+							{tr("Kỹ năng trọng tâm")}
 							{plan.items[2].state ? (
-								<p>{plan.items[2].title}</p>
+								<p>{tr(plan.items[2].title)}</p>
 							) : (
 								<Choice
 									numericOrder
-									title="Kỹ năng trọng tâm"
-									options={{ auto: "Tự điều chỉnh", ...topics }}
+									title={tr("Kỹ năng trọng tâm")}
+									options={{ auto: tr("Tự điều chỉnh"), ...topics }}
 									value={plan.focus}
 									choose={(focus) => void refresh({ focus })}
 								/>
@@ -241,14 +247,14 @@ export function Tutor({ initial, partition, topics, services }: Props) {
 					</fieldset>
 					{marked && (
 						<p className="text-muted text-sm">
-							Để đổi thời lượng, hãy mở lại các mục đã đánh dấu.
+							{tr("Để đổi thời lượng, hãy mở lại các mục đã đánh dấu.")}
 						</p>
 					)}
 					{error && (
 						<p role="alert">
-							{error}
+							{tr(error)}
 							<Button variant="ghost" onClick={() => void refresh()}>
-								Thử lại
+								{tr("Thử lại")}
 							</Button>
 						</p>
 					)}
@@ -271,15 +277,15 @@ export function Tutor({ initial, partition, topics, services }: Props) {
 									</span>
 									<div className="min-w-0">
 										<p className="eyebrow">
-											{slots[i]} · {item.minutes} phút
+											{tr(`${slots[i]} · ${item.minutes} phút`)}
 										</p>
-										<h2>{item.title}</h2>
+										<h2>{tr(item.title)}</h2>
 										{item.state ? (
 											<div className="flex items-center gap-3">
 												<span>
 													{item.state === "skip"
-														? "Đã bỏ qua"
-														: "Đã hoàn thành"}
+														? tr("Đã bỏ qua")
+														: tr("Đã hoàn thành")}
 												</span>
 												<Button
 													variant="ghost"
@@ -287,12 +293,12 @@ export function Tutor({ initial, partition, topics, services }: Props) {
 													onClick={() => mark("open")}
 												>
 													<RotateCcw size={16} />
-													Mở lại
+													{tr("Mở lại")}
 												</Button>
 											</div>
 										) : (
 											<>
-												<p>{item.reason}</p>
+												<p>{tr(item.reason)}</p>
 												<div className="flex flex-wrap items-center gap-1 mt-3">
 													<Link
 														className={variants({
@@ -301,7 +307,7 @@ export function Tutor({ initial, partition, topics, services }: Props) {
 														href={item.href}
 														prefetch={false}
 													>
-														{i === 4 ? "Xem lịch sử" : "Mở bài"}
+														{i === 4 ? tr("Xem lịch sử") : tr("Mở bài")}
 														<ArrowRight size={16} />
 													</Link>
 													<Button
@@ -310,7 +316,7 @@ export function Tutor({ initial, partition, topics, services }: Props) {
 														onClick={() => mark("done")}
 													>
 														<Check size={16} />
-														Đã xong
+														{tr("Đã xong")}
 													</Button>
 													<Button
 														variant="ghost"
@@ -318,7 +324,7 @@ export function Tutor({ initial, partition, topics, services }: Props) {
 														onClick={() => mark("skip")}
 													>
 														<SkipForward size={16} />
-														Bỏ qua
+														{tr("Bỏ qua")}
 													</Button>
 												</div>
 											</>
@@ -331,12 +337,12 @@ export function Tutor({ initial, partition, topics, services }: Props) {
 				</section>
 				<aside id="support" className="flex flex-col gap-5">
 					<div className="mentor">
-						<h2>Hỏi gia sư</h2>
+						<h2>{tr("Hỏi gia sư")}</h2>
 						<Tabs defaultValue="local">
-							<TabsList aria-label="Hình thức hỗ trợ">
+							<TabsList aria-label={tr("Hình thức hỗ trợ")}>
 								<TabsTrigger value="local">
 									<BookOpen size={16} />
-									Tại máy
+									{tr("Tại máy")}
 								</TabsTrigger>
 								<TabsTrigger value="chat">
 									<MessageCircle size={16} />
@@ -348,23 +354,27 @@ export function Tutor({ initial, partition, topics, services }: Props) {
 								</TabsTrigger>
 							</TabsList>
 							<TabsContent value="local">
-								<p className="eyebrow">Mục tiêu</p>
-								<p>{plan.goal}</p>
+								<p className="eyebrow">{tr("Mục tiêu")}</p>
+								<p>{tr(plan.goal)}</p>
 								<Accordion type="single" collapsible>
 									<AccordionItem value="example">
-										<AccordionTrigger>Thực hành thế nào?</AccordionTrigger>
-										<AccordionContent>{plan.example}</AccordionContent>
+										<AccordionTrigger>
+											{tr("Thực hành thế nào?")}
+										</AccordionTrigger>
+										<AccordionContent>{tr(plan.example)}</AccordionContent>
 									</AccordionItem>
 									<AccordionItem value="mistake">
-										<AccordionTrigger>Lỗi nào thường gặp?</AccordionTrigger>
+										<AccordionTrigger>
+											{tr("Lỗi nào thường gặp?")}
+										</AccordionTrigger>
 										<AccordionContent>
-											<p>{plan.mistake}</p>
-											<p className="mt-2">{plan.tip}</p>
+											<p>{tr(plan.mistake)}</p>
+											<p className="mt-2">{tr(plan.tip)}</p>
 										</AccordionContent>
 									</AccordionItem>
 								</Accordion>
 								<Link className="lesson-link" href={plan.items[2].href}>
-									Mở bài kỹ thuật <ChevronRight size={16} />
+									{tr("Mở bài kỹ thuật")} <ChevronRight size={16} />
 								</Link>
 							</TabsContent>
 							<TabsContent value="chat">
@@ -376,32 +386,32 @@ export function Tutor({ initial, partition, topics, services }: Props) {
 						</Tabs>
 					</div>
 					<section className="mentor">
-						<h2>Nhịp và độ chính xác</h2>
+						<h2>{tr("Nhịp và độ chính xác")}</h2>
 						{advice ? (
 							<>
 								<p>
-									{advice.source === "midi" ? "MIDI" : "Mô phỏng"} ·{" "}
-									{plan.pieceTitle}
+									{advice.source === "midi" ? "MIDI" : tr("Mô phỏng")} ·{" "}
+									{tr(plan.pieceTitle)}
 								</p>
 								<dl>
 									{[
-										["Đúng nốt", `${advice.accuracy}%`],
+										[tr("Đúng nốt"), `${advice.accuracy}%`],
 										[
-											"Lệch nhịp",
+											tr("Lệch nhịp"),
 											advice.timing === null
-												? "Chưa đo"
+												? tr("Chưa đo")
 												: `${advice.timing} ms`,
 										],
 										[
-											"Lệch độ dài",
+											tr("Lệch độ dài"),
 											advice.release === null
-												? "Chưa đo"
+												? tr("Chưa đo")
 												: `${advice.release} ms`,
 										],
 										[
-											"Lệch hai bè cùng phách",
+											tr("Lệch hai bè cùng phách"),
 											advice.coordination === null
-												? "Chưa đo"
+												? tr("Chưa đo")
 												: `${advice.coordination} ms`,
 										],
 									].map(([label, v]) => (
@@ -411,19 +421,21 @@ export function Tutor({ initial, partition, topics, services }: Props) {
 										</div>
 									))}
 								</dl>
-								<p>{advice.reason}</p>
+								<p>{tr(advice.reason)}</p>
 							</>
 						) : (
 							<>
 								<p>
-									{plan.latest === null
-										? "Chưa có lượt theo nhịp đủ dữ liệu."
-										: `Lượt gần nhất đúng ${plan.latest}% nốt.`}{" "}
-									Chọn Theo nhịp và chơi ít nhất 8 nốt. Tập hai lượt cùng đoạn,
-									cùng tay ở cùng tốc độ để nhận gợi ý.
+									{tr(
+										`${
+											plan.latest === null
+												? "Chưa có lượt theo nhịp đủ dữ liệu."
+												: `Lượt gần nhất đúng ${plan.latest}% nốt.`
+										} Chọn Theo nhịp và chơi ít nhất 8 nốt. Tập hai lượt cùng đoạn, cùng tay ở cùng tốc độ để nhận gợi ý.`,
+									)}
 								</p>
 								<Link className="lesson-link" href={`/practice/${plan.piece}`}>
-									Vào phòng luyện <ChevronRight size={16} />
+									{tr("Vào phòng luyện")} <ChevronRight size={16} />
 								</Link>
 							</>
 						)}

@@ -40,6 +40,7 @@ import { CoachContext } from "./coach-context";
 import { useReportPosition, useReportScreen } from "@/components/tutor/screen";
 import { Diagram } from "./diagram";
 import { Narration } from "./narration";
+import { useTr } from "@/components/locale";
 
 type Props = {
 	lesson: Lesson;
@@ -75,32 +76,35 @@ function Conversation({
 }
 
 export function LessonCoach({ lesson, task, piano }: Props) {
+	const tr = useTr();
 	const [chat, showChat] = useState(false);
 	const step = lesson.exercises[0] === task ? 1 : 2;
 	const context = { lesson: lesson.id, step, group: 0, errors: 0 };
 	if (task.kind === "self")
 		return (
 			<div className="grid gap-4">
-				<p className="text-primary">Tự quan sát · Bài tập {step}</p>
-				<p>{task.prompt}</p>
+				<p className="text-primary">{tr(`Tự quan sát · Bài tập ${step}`)}</p>
+				<p>{tr(task.prompt)}</p>
 				<div className="mx-auto w-full max-w-xs">
 					<Diagram lesson={lesson} />
 				</div>
-				<p>{task.criterion}</p>
-				<p className="text-muted">{lesson.fix}</p>
+				<p>{tr(task.criterion)}</p>
+				<p className="text-muted">{tr(lesson.fix)}</p>
 				{!chat && (
-					<Narration text={`${task.prompt} ${task.criterion} ${lesson.fix}`} />
+					<Narration
+						text={`${tr(task.prompt)} ${tr(task.criterion)} ${tr(lesson.fix)}`}
+					/>
 				)}
 				<Button
 					variant="outline"
 					aria-expanded={chat}
 					onClick={() => showChat(!chat)}
 				>
-					{chat ? "Đóng Live" : "Hỏi Gemini Live"}
+					{chat ? tr("Đóng Live") : tr("Hỏi Gemini Live")}
 				</Button>
 				{chat && <Conversation context={context} />}
 				<SheetClose asChild>
-					<Button>Về bài học</Button>
+					<Button>{tr("Về bài học")}</Button>
 				</SheetClose>
 			</div>
 		);
@@ -108,6 +112,7 @@ export function LessonCoach({ lesson, task, piano }: Props) {
 }
 
 function Rehearsal({ lesson, task, piano }: Props) {
+	const tr = useTr();
 	const steps = useMemo(() => groups(task), [task]);
 	const pedal = task.kind === "pedal";
 	const [trial, replace] = useState(() => new Trial(steps, pedal));
@@ -336,12 +341,12 @@ function Rehearsal({ lesson, task, piano }: Props) {
 		if (hidden)
 			return {
 				ok: false,
-				message: `Hiện không có ${targets[target]} trên màn hình.`,
+				message: `Hiện không có ${tr(targets[target])} trên màn hình.`,
 			};
 		if (target === "keys") highlight(true);
 		showTour(false);
 		pointAt(target);
-		return { ok: true, message: `Đã làm nổi ${targets[target]}.` };
+		return { ok: true, message: `Đã làm nổi ${tr(targets[target])}.` };
 	}
 	const execute: RunTool = async (name, args, spoken) => {
 		const call = parseCall(name, args);
@@ -355,7 +360,7 @@ function Rehearsal({ lesson, task, piano }: Props) {
 			propose(call.action);
 			return {
 				ok: true,
-				message: `Đã hiện nút Đồng ý · ${targets[call.action]}. Chờ người học nhấn.`,
+				message: `Đã hiện nút Đồng ý · ${tr(targets[call.action])}. Chờ người học nhấn.`,
 			};
 		}
 		if (pedal) return { ok: false, message: "Bài pedal không có âm mẫu." };
@@ -401,16 +406,21 @@ function Rehearsal({ lesson, task, piano }: Props) {
 		<div ref={root} className="coach grid min-w-0 gap-2 sm:gap-3">
 			<div className="flex flex-wrap justify-between gap-1 text-sm text-muted">
 				<span>
-					{piano.touch ? "Đàn mô phỏng" : paused ? "Đã tạm dừng" : "Đàn MIDI"} ·{" "}
-					{pedal ? "Pedal phải" : "Tập từng nhóm"}
+					{piano.touch
+						? tr("Đàn mô phỏng")
+						: paused
+							? tr("Đã tạm dừng")
+							: tr("Đàn MIDI")}{" "}
+					· {pedal ? tr("Pedal phải") : tr("Tập từng nhóm")}
 				</span>
 				<span className="text-primary">
-					{short ? `Đoạn ${trial.start + 1}–${trial.end} · ` : ""}Bước{" "}
-					{index + 1} / {steps.length}
+					{tr(
+						`${short ? `Đoạn ${trial.start + 1}–${trial.end} · ` : ""}Bước ${index + 1} / ${steps.length}`,
+					)}
 				</span>
 			</div>
 			<Progress
-				aria-label="Tiến độ tập thử"
+				aria-label={tr("Tiến độ tập thử")}
 				value={
 					(100 * ((done && !playing ? trial.end : index) - trial.start)) /
 					(trial.end - trial.start)
@@ -418,13 +428,13 @@ function Rehearsal({ lesson, task, piano }: Props) {
 			/>
 			{tour && (
 				<div className="flex items-center justify-between gap-2 border-l-2 border-primary pl-3 text-sm">
-					<p aria-live="polite">{guide}</p>
+					<p aria-live="polite">{tr(guide)}</p>
 					<Button
 						className="shrink-0"
 						variant="ghost"
 						onClick={() => showTour(false)}
 					>
-						Kết thúc chỉ dẫn
+						{tr("Kết thúc chỉ dẫn")}
 					</Button>
 				</div>
 			)}
@@ -434,10 +444,10 @@ function Rehearsal({ lesson, task, piano }: Props) {
 			>
 				<div className="flex flex-wrap items-center justify-between gap-2">
 					<h3 className="font-serif text-lg sm:text-xl" aria-live="polite">
-						{cue}
+						{tr(cue)}
 					</h3>
 					{current.finger && (demo ? demo.keys.length > 0 : !done && hint) && (
-						<ol className="flex gap-1" aria-label="Số ngón gợi ý">
+						<ol className="flex gap-1" aria-label={tr("Số ngón gợi ý")}>
 							{[1, 2, 3, 4, 5].map((n) => (
 								<li
 									key={n}
@@ -459,24 +469,24 @@ function Rehearsal({ lesson, task, piano }: Props) {
 					hideLabels={!playing && !hint}
 					label={
 						playing
-							? "Đàn minh họa âm mẫu"
+							? tr("Đàn minh họa âm mẫu")
 							: done
-								? "Đàn đã kết thúc lượt thử"
+								? tr("Đàn đã kết thúc lượt thử")
 								: paused
-									? "Đàn tạm dừng"
+									? tr("Đàn tạm dừng")
 									: undefined
 					}
 					play={!playing && !done ? piano.touch : undefined}
 				/>
 				<p role="status" className={done ? "text-success" : "text-primary"}>
-					{feedback}
+					{tr(feedback)}
 				</p>
 				{assist && (
 					<div className="grid gap-2">
 						<p className="text-sm text-muted">
 							{pedal
-								? "Dùng chuột để giữ Đô trong lúc đạp pedal."
-								: "Dùng chuột? Chọn từng nốt để giữ, sau đó nhả cả hợp âm."}
+								? tr("Dùng chuột để giữ Đô trong lúc đạp pedal.")
+								: tr("Dùng chuột? Chọn từng nốt để giữ, sau đó nhả cả hợp âm.")}
 						</p>
 						<div className="flex flex-wrap gap-2">
 							{(pedal ? [60] : current.keys).map((k, i) => (
@@ -486,8 +496,8 @@ function Rehearsal({ lesson, task, piano }: Props) {
 									aria-pressed={held.includes(k)}
 									onClick={() => toggleKey(k)}
 								>
-									{held.includes(k) ? "Nhả" : "Giữ"}{" "}
-									{hint || pedal ? studyNote(k) : `nốt ${i + 1}`}
+									{held.includes(k) ? tr("Nhả") : tr("Giữ")}{" "}
+									{hint || pedal ? tr(studyNote(k)) : tr(`nốt ${i + 1}`)}
 								</Button>
 							))}
 							{!pedal && (
@@ -497,7 +507,7 @@ function Rehearsal({ lesson, task, piano }: Props) {
 										for (const k of held) piano.touch?.([128, k, 0]);
 									}}
 								>
-									Nhả hợp âm
+									{tr("Nhả hợp âm")}
 								</Button>
 							)}
 						</div>
@@ -509,29 +519,32 @@ function Rehearsal({ lesson, task, piano }: Props) {
 							piano.touch?.([176, 64, piano.state.pedal ? 0 : 127])
 						}
 					>
-						{piano.state.pedal ? "Nhả pedal" : "Đạp pedal"}
+						{piano.state.pedal ? tr("Nhả pedal") : tr("Đạp pedal")}
 					</Button>
 				)}
 			</div>
 			{help && (
 				<div className="border-l-2 border-primary pl-3 text-sm leading-6">
 					<strong>
-						{state.errors >= 2 ? "Mình thử cách khác nhé." : "Bạn cần gợi ý?"}
+						{state.errors >= 2
+							? tr("Mình thử cách khác nhé.")
+							: tr("Bạn cần gợi ý?")}
 					</strong>{" "}
-					{lesson.fix}{" "}
+					{tr(lesson.fix)}{" "}
 					{!pedal &&
 						(steps.length > 2
-							? "Thử Chia nhỏ để tập hai nhóm gần chỗ này."
-							: "Thử Nghe chậm trước khi chơi lại.")}
+							? tr("Thử Chia nhỏ để tập hai nhóm gần chỗ này.")
+							: tr("Thử Nghe chậm trước khi chơi lại."))}
 				</div>
 			)}
 			{task.kind === "pulse" && !done && (
 				<p className="text-sm text-muted">
-					Tập đúng phím trước. Nghe mẫu để biết lúc giữ và nghỉ. Nhịp được chấm
-					trong bài chính.
+					{tr(
+						"Tập đúng phím trước. Nghe mẫu để biết lúc giữ và nghỉ. Nhịp được chấm trong bài chính.",
+					)}
 				</p>
 			)}
-			{piano.error && <p role="alert">{piano.error}</p>}
+			{piano.error && <p role="alert">{tr(piano.error)}</p>}
 			<div className="flex flex-wrap items-center gap-2">
 				{paused ? (
 					<Button
@@ -540,7 +553,7 @@ function Rehearsal({ lesson, task, piano }: Props) {
 							piano.resume();
 						}}
 					>
-						Tiếp tục nhận phím
+						{tr("Tiếp tục nhận phím")}
 					</Button>
 				) : playing ? (
 					<Button
@@ -550,7 +563,7 @@ function Rehearsal({ lesson, task, piano }: Props) {
 						}}
 					>
 						<Square size={16} />
-						Dừng mẫu
+						{tr("Dừng mẫu")}
 					</Button>
 				) : (
 					<>
@@ -562,14 +575,14 @@ function Rehearsal({ lesson, task, piano }: Props) {
 									onClick={() => listen(60)}
 								>
 									<Play size={16} />
-									Nghe mẫu
+									{tr("Nghe mẫu")}
 								</Button>
 								<Button
 									variant={help ? "default" : "outline"}
 									data-focus={focus === "slow"}
 									onClick={() => listen(40)}
 								>
-									Nghe chậm
+									{tr("Nghe chậm")}
 								</Button>
 								{splittable && (
 									<Button
@@ -578,7 +591,7 @@ function Rehearsal({ lesson, task, piano }: Props) {
 										onClick={() => restart("split")}
 									>
 										<Scissors size={16} />
-										Chia nhỏ
+										{tr("Chia nhỏ")}
 									</Button>
 								)}
 							</>
@@ -589,11 +602,11 @@ function Rehearsal({ lesson, task, piano }: Props) {
 							onClick={() => restart("again")}
 						>
 							<RotateCcw size={16} />
-							{short ? "Lặp đoạn" : "Tập lại"}
+							{short ? tr("Lặp đoạn") : tr("Tập lại")}
 						</Button>
 						{short && (
 							<Button variant="outline" onClick={() => restart("all")}>
-								Cả bài
+								{tr("Cả bài")}
 							</Button>
 						)}
 						{!done && (
@@ -606,7 +619,7 @@ function Rehearsal({ lesson, task, piano }: Props) {
 									highlight(!hint);
 								}}
 							>
-								{hint ? "Ẩn chỉ phím" : "Chỉ phím"}
+								{hint ? tr("Ẩn chỉ phím") : tr("Chỉ phím")}
 							</Button>
 						)}
 					</>
@@ -616,7 +629,7 @@ function Rehearsal({ lesson, task, piano }: Props) {
 						data-focus={focus === "return"}
 						variant={done ? "default" : "ghost"}
 					>
-						Về bài học
+						{tr("Về bài học")}
 					</Button>
 				</SheetClose>
 			</div>
@@ -633,12 +646,12 @@ function Rehearsal({ lesson, task, piano }: Props) {
 										showTour(true);
 									}}
 								>
-									Chỉ cách tập
+									{tr("Chỉ cách tập")}
 								</Button>
 							)}
 							{!chat && (
 								<Narration
-									text={`${tour ? guide : ""} ${cue} ${state.feedback} ${help ? lesson.fix : ""}`}
+									text={`${tour ? tr(guide) : ""} ${tr(cue)} ${tr(state.feedback)} ${help ? tr(lesson.fix) : ""}`}
 								/>
 							)}
 							<Button
@@ -650,7 +663,7 @@ function Rehearsal({ lesson, task, piano }: Props) {
 								}}
 							>
 								<AudioLines size={17} />
-								{chat ? "Đóng Live" : "Hướng dẫn cùng Live"}
+								{chat ? tr("Đóng Live") : tr("Hướng dẫn cùng Live")}
 							</Button>
 						</div>
 					)}
@@ -660,7 +673,7 @@ function Rehearsal({ lesson, task, piano }: Props) {
 							guide={{
 								opening: describe(
 									trial,
-									"Người học vừa mở Live. Dẫn ngay bước đầu tiên.",
+									tr("Người học vừa mở Live. Dẫn ngay bước đầu tiên."),
 								),
 								tool: runTool,
 								quiet: playing || held.length > 0,
@@ -670,7 +683,7 @@ function Rehearsal({ lesson, task, piano }: Props) {
 							{proposal && !playing && (
 								<div className="flex flex-wrap items-center gap-2">
 									<Button onClick={() => restart(proposal)}>
-										Đồng ý · {targets[proposal]}
+										{tr(`Đồng ý · ${targets[proposal]}`)}
 									</Button>
 									<Button
 										variant="ghost"
@@ -679,7 +692,7 @@ function Rehearsal({ lesson, task, piano }: Props) {
 											tell(trial, "Người học bỏ qua đề nghị.", 0);
 										}}
 									>
-										Bỏ qua
+										{tr("Bỏ qua")}
 									</Button>
 								</div>
 							)}

@@ -43,6 +43,8 @@ import { useHistory } from "./history";
 
 import { useReportPosition, useReportScreen } from "@/components/tutor/screen";
 import { Choice } from "@/components/ui/choice";
+import { useTr } from "@/components/locale";
+
 const tips = {
 	wait: "Nhấn các nốt ở sát phím. Khi có nhiều nốt cùng lúc, hãy chơi đủ nhóm để đi tiếp.",
 	flow: "Vạch chạy theo nhịp và dừng ở từng nốt chờ bạn. Nhấn đúng để vạch chạy tiếp, giữ phím đến hết thanh.",
@@ -72,6 +74,7 @@ export function Practice({
 	partition: string;
 	device?: string;
 }) {
+	const tr = useTr();
 	const score = useMemo(
 		() => (piece ? timeline(piece.music) : original),
 		[piece],
@@ -123,7 +126,10 @@ export function Practice({
 				Math.round(round ? at.current : score.measures[s.a - 1].start),
 			),
 			hand: s.hand,
-			wanted: round && patient(s.mode) ? round.judge.group.map((n) => n.pitch) : undefined,
+			wanted:
+				round && patient(s.mode)
+					? round.judge.group.map((n) => n.pitch)
+					: undefined,
 			wrong: wrong.current,
 			keys: piano.state.held,
 			said: message || undefined,
@@ -334,32 +340,37 @@ export function Practice({
 		<div className="practice">
 			{changed && (
 				<p role="alert">
-					Nguồn phím đã đổi. Kết nối lại đàn cũ để tiếp tục hoặc chọn Về đầu
-					đoạn để tập lượt mới.
+					{tr(
+						"Nguồn phím đã đổi. Kết nối lại đàn cũ để tiếp tục hoặc chọn Về đầu đoạn để tập lượt mới.",
+					)}
 				</p>
 			)}
 			<div className="transport">
 				<Button onClick={start} disabled={!ready || piano.paused || changed}>
 					{playing ? <Pause /> : <Play />}
 					{playing
-						? "Tạm dừng"
+						? tr("Tạm dừng")
 						: state === "paused"
-							? "Tiếp tục"
+							? tr("Tiếp tục")
 							: state === "done"
-								? "Chơi lại"
-								: "Bắt đầu"}
+								? tr("Chơi lại")
+								: tr("Bắt đầu")}
 				</Button>
-				<Button variant="outline" aria-label="Về đầu đoạn" onClick={reset}>
+				<Button
+					variant="outline"
+					aria-label={tr("Về đầu đoạn")}
+					onClick={reset}
+				>
 					<RotateCcw />
 				</Button>
 				<Choice
-					title="Chế độ luyện"
+					title={tr("Chế độ luyện")}
 					options={modes}
 					value={s.mode}
 					choose={(mode) => change({ mode }, true)}
 				/>
 				<Choice
-					title="Chọn tay"
+					title={tr("Chọn tay")}
 					options={
 						Object.fromEntries(
 							Object.entries(hands).filter(([k]) => allowed.includes(k)),
@@ -376,47 +387,47 @@ export function Practice({
 					<SheetTrigger asChild>
 						<Button variant="outline">
 							<SlidersHorizontal />
-							Tùy chỉnh
+							{tr("Tùy chỉnh")}
 						</Button>
 					</SheetTrigger>
 					<SheetContent className="overflow-y-auto p-6">
 						<SheetHeader className="p-0 pr-8">
-							<SheetTitle>Đoạn tập và gợi ý</SheetTitle>
+							<SheetTitle>{tr("Đoạn tập và gợi ý")}</SheetTitle>
 							<SheetDescription>
-								Đổi đoạn, tay, chế độ hoặc phần đệm sẽ bắt đầu lượt mới.
+								{tr("Đổi đoạn, tay, chế độ hoặc phần đệm sẽ bắt đầu lượt mới.")}
 							</SheetDescription>
 						</SheetHeader>
 						<div className="grid grid-cols-2 gap-3">
 							<div>
-								Từ A
+								{tr("Từ A")}
 								<Choice
-									title="Từ ô A"
+									title={tr("Từ ô A")}
 									options={bars}
 									value={String(s.a)}
 									choose={(v) => change({ a: +v, b: Math.max(+v, s.b) }, true)}
 								/>
 							</div>
 							<div>
-								Đến hết B
+								{tr("Đến hết B")}
 								<Choice
-									title="Đến ô B"
+									title={tr("Đến ô B")}
 									options={bars}
 									value={String(s.b)}
 									choose={(v) => change({ b: +v, a: Math.min(+v, s.a) }, true)}
 								/>
 							</div>
 						</div>
-						{toggle("loop", "Lặp đoạn A–B")}
+						{toggle("loop", tr("Lặp đoạn A–B"))}
 						{s.hand !== "both" &&
 							s.mode !== "listen" &&
-							toggle("accompany", "Đệm tay còn lại")}
+							toggle("accompany", tr("Đệm tay còn lại"))}
 						{s.mode !== "stage" && (
 							<>
-								{toggle("staff", "Khuông nhạc")}
-								{toggle("fall", "Nốt rơi")}
-								{toggle("fingers", "Số ngón gợi ý")}
+								{toggle("staff", tr("Khuông nhạc"))}
+								{toggle("fall", tr("Nốt rơi"))}
+								{toggle("fingers", tr("Số ngón gợi ý"))}
 								<Choice
-									title="Tên nốt"
+									title={tr("Tên nốt")}
 									value={s.names}
 									options={names}
 									choose={(names) => change({ names })}
@@ -424,9 +435,9 @@ export function Practice({
 							</>
 						)}
 						<div>
-							Chiều cao hiển thị · {s.scale}%
+							{tr(`Chiều cao hiển thị · ${s.scale}%`)}
 							<Slider
-								aria-label="Chiều cao hiển thị"
+								aria-label={tr("Chiều cao hiển thị")}
 								min={80}
 								max={130}
 								step={5}
@@ -435,28 +446,27 @@ export function Practice({
 							/>
 						</div>
 						<p className="text-muted text-sm">
-							T là tay trái, P là tay phải. Dấu ? nghĩa là chưa phân tay. Số 1
-							là ngón cái, số 5 là ngón út. MIDI không xác nhận được ngón tay
-							hoặc tư thế.
+							{tr(
+								"T là tay trái, P là tay phải. Dấu ? nghĩa là chưa phân tay. Số 1 là ngón cái, số 5 là ngón út. MIDI không xác nhận được ngón tay hoặc tư thế.",
+							)}
 						</p>
 					</SheetContent>
 				</Sheet>
 			</div>
 			<div className="row cue">
 				<div>
-					Ô {bar} / {s.b} · {s.loop ? "Lặp " : ""}
-					{s.a}–{s.b}{" "}
+					{tr(`Ô ${bar} / ${s.b} · ${s.loop ? "Lặp " : ""}${s.a}–${s.b}`)}{" "}
 					<span className="text-primary" aria-live="polite">
 						{patient(s.mode) && s.names !== "none" && state !== "done"
-							? hint
+							? tr(hint)
 							: ""}{" "}
-						{s.mode === "stage" && playing ? "" : message}
+						{s.mode === "stage" && playing ? "" : tr(message)}
 					</span>
 				</div>
 				<div className="flex items-center gap-2 tabular-nums">
 					<Button
 						variant="ghost"
-						aria-label="Giảm BPM"
+						aria-label={tr("Giảm BPM")}
 						disabled={s.bpm <= min}
 						onClick={() => change({ bpm: s.bpm - 1 })}
 					>
@@ -464,7 +474,7 @@ export function Practice({
 					</Button>
 					<Slider
 						className="w-28"
-						aria-label="Tốc độ luyện"
+						aria-label={tr("Tốc độ luyện")}
 						min={min}
 						max={max}
 						value={[s.bpm]}
@@ -472,7 +482,7 @@ export function Practice({
 					/>
 					<Button
 						variant="ghost"
-						aria-label="Tăng BPM"
+						aria-label={tr("Tăng BPM")}
 						disabled={s.bpm >= max}
 						onClick={() => change({ bpm: s.bpm + 1 })}
 					>
@@ -492,24 +502,25 @@ export function Practice({
 			<div className="row text-sm text-muted">
 				<p>
 					{s.mode === "wait" && !s.fall
-						? "Đọc nốt tại vạch sáng. Nhấn đủ các nốt cùng cột để đi tiếp."
-						: tips[s.mode]}
+						? tr("Đọc nốt tại vạch sáng. Nhấn đủ các nốt cùng cột để đi tiếp.")
+						: tr(tips[s.mode])}
 				</p>
-				<span role="status">{storage}</span>
+				<span role="status">{tr(storage)}</span>
 			</div>
 			{r && (!playing || s.mode !== "stage") && (
 				<div className="row summary" role="status">
 					<div>
 						<strong className="text-primary">
 							{r.accuracy === null
-								? "Không có nốt đích"
-								: `${r.accuracy}% chính xác`}
+								? tr("Không có nốt đích")
+								: tr(`${r.accuracy}% chính xác`)}
 						</strong>{" "}
-						· {r.hits} đúng · {r.misses} thiếu · {r.extras} thừa
+						{tr(`· ${r.hits} đúng · ${r.misses} thiếu · ${r.extras} thừa`)}
 						{r.timing !== null && (
 							<p>
-								Trung vị lệch nhịp {r.timing} ms · {r.early} sớm · {r.late} muộn
-								{r.release !== null ? ` · Lệch độ dài ${r.release} ms` : ""}
+								{tr(
+									`Trung vị lệch nhịp ${r.timing} ms · ${r.early} sớm · ${r.late} muộn${r.release !== null ? ` · Lệch độ dài ${r.release} ms` : ""}`,
+								)}
 							</p>
 						)}
 					</div>
@@ -520,14 +531,14 @@ export function Practice({
 								change({ a: worst, b: worst, mode: "wait", loop: false }, true)
 							}
 						>
-							Tập lại ô {worst}
+							{tr(`Tập lại ô ${worst}`)}
 						</Button>
 					)}
 				</div>
 			)}
 			<div className="flex flex-wrap items-center gap-4">
 				<Link href="/tutor" className="lesson-link">
-					Kế hoạch hôm nay
+					{tr("Kế hoạch hôm nay")}
 				</Link>
 				<Control
 					disabled={liveDisabled}
@@ -540,50 +551,56 @@ export function Practice({
 			{id === "binh-minh" ? (
 				<details className="text-sm leading-6">
 					<summary className="cursor-pointer py-3 text-primary">
-						Cách tập bài Bình minh
+						{tr("Cách tập bài Bình minh")}
 					</summary>
 					<ol className="list-decimal space-y-2 pl-5 text-muted">
 						<li>
-							Chọn Nghe mẫu và nhấn Bắt đầu. Mỗi ô có bốn phách. Dòng trên là
-							tay phải (P), dòng dưới là tay trái (T).
+							{tr(
+								"Chọn Nghe mẫu và nhấn Bắt đầu. Mỗi ô có bốn phách. Dòng trên là tay phải (P), dòng dưới là tay trái (T).",
+							)}
 						</li>
 						<li>
-							Chọn Chờ đúng nốt và Tay phải. Đặt ngón cái lên Đô giữa (C4), ngay
-							bên trái nhóm hai phím đen gần giữa đàn. Đặt bốn ngón còn lại lần
-							lượt lên Rê, Mi, Fa, Sol.
+							{tr(
+								"Chọn Chờ đúng nốt và Tay phải. Đặt ngón cái lên Đô giữa (C4), ngay bên trái nhóm hai phím đen gần giữa đàn. Đặt bốn ngón còn lại lần lượt lên Rê, Mi, Fa, Sol.",
+							)}
 						</li>
 						<li>
-							Chơi nốt sát vạch dưới. Số sau chữ P hoặc T chỉ ngón tay, từ 1 ở
-							ngón cái đến 5 ở ngón út. Thanh càng dài thì giữ phím càng lâu.
-							Chơi các nốt thẳng hàng cùng lúc.
+							{tr(
+								"Chơi nốt sát vạch dưới. Số sau chữ P hoặc T chỉ ngón tay, từ 1 ở ngón cái đến 5 ở ngón út. Thanh càng dài thì giữ phím càng lâu. Chơi các nốt thẳng hàng cùng lúc.",
+							)}
 						</li>
 						<li>
-							Chọn Chờ nốt theo nhịp để quen nốt dài, nốt ngắn. Vạch chạy đều
-							rồi dừng tại nốt kế tiếp cho đến khi bạn nhấn đúng.
+							{tr(
+								"Chọn Chờ nốt theo nhịp để quen nốt dài, nốt ngắn. Vạch chạy đều rồi dừng tại nốt kế tiếp cho đến khi bạn nhấn đúng.",
+							)}
 						</li>
 						<li>
-							Thử riêng tay trái, đặt ngón út lên C3. Khi đã quen, chọn Hai tay
-							và Theo nhịp ở 40 BPM. Nghe hai tiếng đếm rồi bắt đầu.
+							{tr(
+								"Thử riêng tay trái, đặt ngón út lên C3. Khi đã quen, chọn Hai tay và Theo nhịp ở 40 BPM. Nghe hai tiếng đếm rồi bắt đầu.",
+							)}
 						</li>
 						<li>
-							Mở Tùy chỉnh để lặp một ô khó. Khi chơi đều ở 80 BPM, thử Biểu
-							diễn. Điểm chính xác tính theo số nốt đúng chia cho tổng số nốt
-							cần chơi và nốt thừa.
+							{tr(
+								"Mở Tùy chỉnh để lặp một ô khó. Khi chơi đều ở 80 BPM, thử Biểu diễn. Điểm chính xác tính theo số nốt đúng chia cho tổng số nốt cần chơi và nốt thừa.",
+							)}
 						</li>
 					</ol>
 				</details>
 			) : (
-				<p className="text-sm text-muted">{piece?.warnings.join(" ")}</p>
+				<p className="text-sm text-muted">
+					{piece?.warnings.map((w) => tr(w)).join(" ")}
+				</p>
 			)}
 			{history.length > 0 && (
 				<details>
-					<summary className="cursor-pointer py-3">Các lượt gần nhất</summary>
+					<summary className="cursor-pointer py-3">
+						{tr("Các lượt gần nhất")}
+					</summary>
 					{history.map((x) => (
 						<p key={x.clientId}>
-							{x.source === "touch" ? "Mô phỏng" : "MIDI"} ·{" "}
-							{modes[x.settings.mode]} · {hands[x.settings.hand]} · Ô{" "}
-							{x.settings.a}–{x.settings.b} · {x.settings.bpm} BPM ·{" "}
-							{x.result.accuracy}%
+							{tr(
+								`${x.source === "touch" ? "Mô phỏng" : "MIDI"} · ${modes[x.settings.mode]} · ${hands[x.settings.hand]} · Ô ${x.settings.a}–${x.settings.b} · ${x.settings.bpm} BPM · ${x.result.accuracy}%`,
+							)}
 						</p>
 					))}
 				</details>

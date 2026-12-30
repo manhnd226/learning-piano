@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { board, key, pose, span, whites, type Motion } from "@/lib/learn/hands";
 import { label } from "@/lib/practice/score";
+import { useTr } from "@/components/locale";
 
 const unit = 40;
 const height = 440;
@@ -127,6 +128,7 @@ export function HandScene({
 	index: number;
 	ms: number;
 }) {
+	const tr = useTr();
 	const id = useId();
 	const { hand, steps, from } = motion;
 	const now = pose(steps, index, ms);
@@ -151,7 +153,9 @@ export function HandScene({
 			className="hand-scene"
 			viewBox={`${from * unit - 6} 0 ${span * unit + 12} ${height}`}
 			role="img"
-			aria-label={`${hand === "P" ? "Tay phải" : "Tay trái"} nhìn từ trên xuống phím đàn. ${steps[index].text}`}
+			aria-label={tr(
+				`${hand === "P" ? "Tay phải" : "Tay trái"} nhìn từ trên xuống phím đàn. ${steps[index].text}`,
+			)}
 		>
 			<defs>
 				<linearGradient
@@ -186,7 +190,7 @@ export function HandScene({
 							fontSize="14"
 							fill={press > 0.4 ? "var(--color-primary)" : "var(--color-muted)"}
 						>
-							{label(k.pitch, "solfege")}
+							{tr(label(k.pitch, "solfege"))}
 						</text>
 						<path
 							d={`M${i * unit + 0.75} 36h38.5v${190 + press * 4}q0 5-5 5h-28.5q-5 0-5-5Z`}
@@ -308,6 +312,7 @@ export function HandScene({
 }
 
 export function HandMotion({ motions }: { motions: Motion[] }) {
+	const tr = useTr();
 	const [chosen, choose] = useState(0);
 	const [clock, setClock] = useState({ index: 0, ms: 0 });
 	// "step" plays the current step once and then waits for the learner.
@@ -367,20 +372,20 @@ export function HandMotion({ motions }: { motions: Motion[] }) {
 								setRun(still() ? "stop" : "play");
 							}}
 						>
-							{m.title}
+							{tr(m.title)}
 						</Button>
 					))}
 				</div>
 			)}
 			<HandScene motion={motion} index={clock.index} ms={clock.ms} />
 			<figcaption aria-live={run === "play" ? "off" : "polite"}>
-				{steps[clock.index].text}
+				{tr(steps[clock.index].text)}
 			</figcaption>
 			<div className="flex justify-center gap-2">
 				<Button
 					variant="outline"
 					className="px-3"
-					aria-label="Động tác trước"
+					aria-label={tr("Động tác trước")}
 					onClick={() => step(-1)}
 				>
 					<ChevronLeft size={18} />
@@ -394,12 +399,12 @@ export function HandMotion({ motions }: { motions: Motion[] }) {
 					}}
 				>
 					{run === "play" ? <Pause size={16} /> : <Play size={16} />}
-					{run === "play" ? "Dừng hình" : "Xem động tác"}
+					{run === "play" ? tr("Dừng hình") : tr("Xem động tác")}
 				</Button>
 				<Button
 					variant="outline"
 					className="px-3"
-					aria-label="Động tác sau"
+					aria-label={tr("Động tác sau")}
 					onClick={() => step(1)}
 				>
 					<ChevronRight size={18} />

@@ -11,9 +11,10 @@ import {
 	SheetTitle,
 	SheetDescription,
 } from "@/components/ui/sheet";
-import type { Card } from "@/lib/library/model";
+import { type Card, personal } from "@/lib/library/model";
 import { studies, lessonId } from "@/lib/learn/repertoire";
 import type { getGoal } from "@/server/goal";
+import { useTr } from "@/components/locale";
 export type Goal = ReturnType<typeof getGoal>;
 const skills = [
 	9, 7, 4, 5, 45, 10, 17, 19, 57, 29, 33, 26, 45, 49, 48, 57, 77, 69, 81, 85,
@@ -32,6 +33,7 @@ export function GoalSheet({
 	partition: string;
 	close: () => void;
 }) {
+	const tr = useTr();
 	const current = goal?.piece === card.id ? goal : null;
 	const recommended = lessonId(
 		skills[studies.findIndex((s) => s[0] === card.id)] ?? 0,
@@ -81,27 +83,33 @@ export function GoalSheet({
 			}}
 		>
 			<SheetContent className="overflow-y-auto p-6">
-				<SheetTitle>{card.title}</SheetTitle>
+				<SheetTitle>
+					{personal(card.id) ? card.title : tr(card.title)}
+				</SheetTitle>
 				<SheetDescription>
 					{topics[recommended]
-						? `Gợi ý theo kỹ năng của bản phối · ${card.skill}. Bạn có thể đổi bài bổ trợ.`
-						: "Chọn kỹ năng bạn muốn cải thiện. Gia sư sẽ dùng lựa chọn này để gợi ý bài tập."}
+						? tr(
+								`Gợi ý theo kỹ năng của bản phối · ${card.skill}. Bạn có thể đổi bài bổ trợ.`,
+							)
+						: tr(
+								"Chọn kỹ năng bạn muốn cải thiện. Gia sư sẽ dùng lựa chọn này để gợi ý bài tập.",
+							)}
 				</SheetDescription>
 				<div className="grid gap-2">
-					Bài bổ trợ
+					{tr("Bài bổ trợ")}
 					<Choice
 						numericOrder
-						title="Bài bổ trợ"
-						options={{ choose: "Chọn kỹ năng", ...topics }}
+						title={tr("Bài bổ trợ")}
+						options={{ choose: tr("Chọn kỹ năng"), ...topics }}
 						value={lesson}
 						choose={select}
 					/>
 				</div>
 				<div className="grid grid-cols-2 gap-3">
 					<div>
-						Từ ô
+						{tr("Từ ô")}
 						<Choice
-							title="Bắt đầu đoạn khó"
+							title={tr("Bắt đầu đoạn khó")}
 							options={bars}
 							value={String(a)}
 							choose={(v) => {
@@ -111,9 +119,9 @@ export function GoalSheet({
 						/>
 					</div>
 					<div>
-						Đến ô
+						{tr("Đến ô")}
 						<Choice
-							title="Kết thúc đoạn khó"
+							title={tr("Kết thúc đoạn khó")}
 							options={bars}
 							value={String(b)}
 							choose={(v) => {
@@ -125,7 +133,7 @@ export function GoalSheet({
 				</div>
 				<Button disabled={busy || !topics[lesson]} onClick={() => void save()}>
 					<Target />
-					Lưu mục tiêu
+					{tr("Lưu mục tiêu")}
 				</Button>
 				{current && (
 					<Button
@@ -133,21 +141,21 @@ export function GoalSheet({
 						variant="outline"
 						onClick={() => void save(true)}
 					>
-						Bỏ mục tiêu
+						{tr("Bỏ mục tiêu")}
 					</Button>
 				)}
 				{topics[lesson] && (
 					<Link className="lesson-link" href={`/learn/${lesson}`}>
-						Học bài {topics[lesson]}
+						{tr(`Học bài ${topics[lesson]}`)}
 					</Link>
 				)}
 				<Link
 					className="lesson-link"
 					href={`/practice/${card.id}?a=${a}&b=${b}`}
 				>
-					Thử đoạn {a}–{b}
+					{tr(`Thử đoạn ${a}–${b}`)}
 				</Link>
-				{error && <p role="alert">{error}</p>}
+				{error && <p role="alert">{tr(error)}</p>}
 			</SheetContent>
 		</Sheet>
 	);

@@ -13,12 +13,14 @@ import {
 import type { LiveHandle, RunTool } from "@/lib/tutor/live";
 import { LivePanel } from "./live-panel";
 import { currentPosition, useScreen } from "./screen";
+import { useTr } from "@/components/locale";
 
 export function Assistant() {
 	const path = usePathname();
 	return path === "/login" ? null : <Widget path={path} />;
 }
 function Widget({ path }: { path: string }) {
+	const tr = useTr();
 	const { busy, held, ...view } = useScreen();
 	const [open, show] = useState(false);
 	const [active, setActive] = useState(false);
@@ -105,15 +107,15 @@ function Widget({ path }: { path: string }) {
 	return (
 		<div data-assistant className="assistant">
 			<section
-				aria-label="Trợ lý AI"
+				aria-label={tr("Trợ lý AI")}
 				hidden={!open}
 				className="grid gap-3 rounded-2xl border border-border bg-card p-4 shadow-lg"
 			>
 				<div className="flex items-center justify-between gap-3">
-					<h2>Hỏi AI</h2>
+					<h2>{tr("Hỏi AI")}</h2>
 					<Button
 						variant="ghost"
-						aria-label="Thu gọn trợ lý"
+						aria-label={tr("Thu gọn trợ lý")}
 						onClick={() => show(false)}
 					>
 						<Minus size={18} />
@@ -127,15 +129,15 @@ function Widget({ path }: { path: string }) {
 							onCheckedChange={(v) => allow(v ? path : "")}
 						/>
 						<label htmlFor="assistant-notes">
-							Cho AI đọc bản nhạc cá nhân này
+							{tr("Cho AI đọc bản nhạc cá nhân này")}
 						</label>
 					</div>
 				)}
 				{error && (
 					<p role="alert" className="text-sm">
-						{error}{" "}
+						{tr(error)}{" "}
 						<Button variant="ghost" onClick={() => void load()}>
-							Thử lại
+							{tr("Thử lại")}
 						</Button>
 					</p>
 				)}
@@ -152,13 +154,13 @@ function Widget({ path }: { path: string }) {
 						}}
 					/>
 				) : (
-					!error && <p className="text-sm">Đang mở…</p>
+					!error && <p className="text-sm">{tr("Đang mở…")}</p>
 				)}
 			</section>
 			{!open && (!busy || active) && (
 				<Button className="rounded-full shadow-lg" onClick={begin}>
 					<AudioLines size={18} />
-					{active ? "Live đang mở" : "Hỏi AI"}
+					{active ? tr("Live đang mở") : tr("Hỏi AI")}
 				</Button>
 			)}
 		</div>

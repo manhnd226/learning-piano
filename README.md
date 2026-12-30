@@ -1,6 +1,6 @@
 # Aria Piano
 
-Phòng tập piano tiếng Việt cho Yamaha YDP-105. Ứng dụng có gia sư cá nhân, 61 bản nhạc tích hợp gồm bài quen thuộc, Giáng sinh, cổ điển và điện ảnh nguyên bản, 168 bài học, 336 bài tập và phòng luyện với khuông nhạc, nốt rơi và chấm điểm. Xem [kế hoạch](docs/plans/README.md), [quy chuẩn giao diện](DESIGN.md) và [hướng dẫn agent](AGENTS.md).
+Phòng tập piano bằng tiếng Việt và tiếng Anh cho Yamaha YDP-105. Đổi ngôn ngữ bằng nút **EN** hoặc **VI** ở đầu trang. Ứng dụng có gia sư cá nhân, 61 bản nhạc tích hợp gồm bài quen thuộc, Giáng sinh, cổ điển và điện ảnh nguyên bản, 168 bài học, 336 bài tập và phòng luyện với khuông nhạc, nốt rơi và chấm điểm. Xem [kế hoạch](docs/plans/README.md), [quy chuẩn giao diện](DESIGN.md) và [hướng dẫn agent](AGENTS.md).
 
 ## Mở trên máy cá nhân
 
@@ -74,6 +74,7 @@ Sau khi đăng nhập, vào [phòng đàn](http://localhost:3100/setup) và ch�
 - `pnpm check` kiểm tra TypeScript, Biome, định dạng DESIGN.md, màu theme, chủ sở hữu và sự kiện MIDI.
 - `pnpm test:learn` kiểm tra gia sư với Gemini và mic mô phỏng, thư viện, nhập nhạc, lưu đoạn A–B và bài 01, 07, 24, 113, 168 cùng 61 khuông trên cổng 3199, dùng SQLite tạm và bộ nhớ đệm pnpm sau khi cài phụ thuộc. Cần Chrome và WebKit của Playwright.
 - `pnpm test:practice` thử phòng luyện tại localhost bằng Chrome với MIDI mô phỏng. Đặt `PRACTICE_BROWSER=webkit` để chạy bằng WebKit. Bài thử chặn yêu cầu ghi lượt để tránh đưa dữ liệu thử vào lịch sử cá nhân.
+- `pnpm test:english` khi dev đang mở. Duyệt các trang bằng tiếng Anh, báo lỗi nếu còn chữ tiếng Việt, tràn ngang hoặc nút chồng nhau ở 4 kích thước.
 - `pnpm smoke` trong terminal thứ hai khi dev đang mở. Dùng Chrome đã cài, tài khoản local, MIDI và micro giả lập. Ảnh 4 kích thước lưu ở test-results. Có thể dùng Chromium qua `pnpm exec playwright install chromium` rồi `CHROME_CHANNEL=chromium pnpm smoke`.
 - `pnpm exec playwright install webkit` rồi `pnpm test:touch` để kiểm tra thao tác chạm và xoay màn hình trên WebKit khi local đang chạy.
 - `pnpm test:clock` dùng Chrome tắt tiếng trong 10 phút. Kiểm tra số phách và sai lệch lịch Web Audio, không đo âm phát từ loa.

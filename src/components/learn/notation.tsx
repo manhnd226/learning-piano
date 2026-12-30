@@ -2,8 +2,10 @@
 import { useEffect, useRef, useState } from "react";
 import type { Exercise } from "@/lib/learn/course";
 import { exerciseXml } from "@/lib/learn/notation";
+import { useTr } from "@/components/locale";
 
 export function Notation({ task }: { task: Exercise }) {
+	const tr = useTr();
 	const ref = useRef<HTMLDivElement>(null);
 	const [error, fail] = useState(false);
 	useEffect(() => {
@@ -43,11 +45,15 @@ export function Notation({ task }: { task: Exercise }) {
 		};
 	}, [task]);
 	return error ? (
-		<p>Chưa hiển thị được khuông. Dùng dãy phím hoặc mở bản nhạc để xem lại.</p>
+		<p>
+			{tr(
+				"Chưa hiển thị được khuông. Dùng dãy phím hoặc mở bản nhạc để xem lại.",
+			)}
+		</p>
 	) : (
 		<div
 			role="img"
-			aria-label={`Khuông bài tập · ${task.prompt}`}
+			aria-label={tr(`Khuông bài tập · ${task.prompt}`)}
 			className="study-score"
 			ref={ref}
 		/>

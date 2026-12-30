@@ -13,6 +13,8 @@ import {
 	type Mapping,
 	type Preview,
 } from "@/lib/library/model";
+import { useTr } from "@/components/locale";
+
 const names = {
 	T: "Tay trái",
 	P: "Tay phải",
@@ -27,6 +29,7 @@ export function Importer({
 	partition: string;
 	cancel: () => void;
 }) {
+	const tr = useTr();
 	const picker = useRef<HTMLInputElement>(null);
 	const router = useRouter();
 	const [file, choose] = useState<File>();
@@ -144,17 +147,19 @@ export function Importer({
 	return (
 		<>
 			<div>
-				<label htmlFor="music-file">Tệp .mid, .midi, .xml hoặc .musicxml</label>
+				<label htmlFor="music-file">
+					{tr("Tệp .mid, .midi, .xml hoặc .musicxml")}
+				</label>
 				<div className="flex items-center gap-3">
 					<Button
 						variant="outline"
 						disabled={pending}
 						onClick={() => picker.current?.click()}
 					>
-						Chọn tệp
+						{tr("Chọn tệp")}
 					</Button>
 					<span className="truncate text-sm">
-						{file?.name ?? "Chưa chọn tệp"}
+						{file?.name ?? tr("Chưa chọn tệp")}
 					</span>
 				</div>
 				<Input
@@ -174,13 +179,13 @@ export function Importer({
 					}}
 				/>
 			</div>
-			{pending && <p role="status">Đang kiểm tra bản nhạc…</p>}
-			{error && <p role="alert">{error}</p>}
+			{pending && <p role="status">{tr("Đang kiểm tra bản nhạc…")}</p>}
+			{error && <p role="alert">{tr(error)}</p>}
 			{info && file && (
 				<>
 					<div className="grid gap-2">
 						<label className="m-0" htmlFor="song-name">
-							Tên bản nhạc
+							{tr("Tên bản nhạc")}
 						</label>
 						<Input
 							id="song-name"
@@ -191,28 +196,29 @@ export function Importer({
 					</div>
 					<div className="row">
 						<span>
-							{info.format} · {info.music.measures.length} ô ·{" "}
-							{info.music.notes.length} nốt · {duration(info.duration)}
+							{tr(
+								`${info.format} · ${info.music.measures.length} ô · ${info.music.notes.length} nốt · ${duration(info.duration)}`,
+							)}
 						</span>
 						<Button variant="outline" disabled={pending} onClick={listen}>
 							{playing ? <Square size={16} /> : <Play size={16} />}
-							{playing ? "Dừng" : "Nghe thử"}
+							{playing ? tr("Dừng") : tr("Nghe thử")}
 						</Button>
 					</div>
 					<div>
-						<strong>Chọn phần piano và tay</strong>
+						<strong>{tr("Chọn phần piano và tay")}</strong>
 						<p className="text-sm text-muted mt-1">
-							Khi chưa tách được hai tay, chọn Chưa phân tay để chơi cả hai.
+							{tr(
+								"Khi chưa tách được hai tay, chọn Chưa phân tay để chơi cả hai.",
+							)}
 						</p>
 					</div>
 					<fieldset disabled={pending} className="grid gap-3">
 						{info.tracks.map((t) => (
 							<div key={t.key} className="track-choice">
-								<span>
-									{t.name} · {t.count} nốt
-								</span>
+								<span>{tr(`${t.name} · ${t.count} nốt`)}</span>
 								{t.drum ? (
-									"Đã loại trống"
+									tr("Đã loại trống")
 								) : (
 									<Choice
 										title={t.name}
@@ -227,9 +233,9 @@ export function Importer({
 						))}
 						{info.format === "MIDI" && (
 							<div className="track-choice">
-								Độ chia khuông ước lượng
+								{tr("Độ chia khuông ước lượng")}
 								<Choice
-									title="Độ chia khuông"
+									title={tr("Độ chia khuông")}
 									value={String(grid)}
 									options={{ 8: "1/8", 16: "1/16", 32: "1/32" }}
 									choose={(v) => void send(file, mapping, +v)}
@@ -239,13 +245,13 @@ export function Importer({
 					</fieldset>
 					<div className="grid gap-1 text-sm text-primary">
 						{info.warnings.map((w) => (
-							<p key={w}>{w}</p>
+							<p key={w}>{tr(w)}</p>
 						))}
 					</div>
 					<div className="track-choice">
-						Độ khó
+						{tr("Độ khó")}
 						<Choice
-							title="Độ khó"
+							title={tr("Độ khó")}
 							options={Object.fromEntries(levels.map((l) => [l, l]))}
 							value={level}
 							choose={grade}
@@ -253,7 +259,7 @@ export function Importer({
 					</div>
 					<div className="grid grid-cols-2 gap-3">
 						<div>
-							<label htmlFor="style">Phong cách</label>
+							<label htmlFor="style">{tr("Phong cách")}</label>
 							<Input
 								id="style"
 								maxLength={50}
@@ -262,7 +268,7 @@ export function Importer({
 							/>
 						</div>
 						<div>
-							<label htmlFor="skill">Kỹ thuật</label>
+							<label htmlFor="skill">{tr("Kỹ thuật")}</label>
 							<Input
 								id="skill"
 								maxLength={80}
@@ -273,7 +279,9 @@ export function Importer({
 					</div>
 					<div className="option">
 						<Switch checked={rights} onCheckedChange={confirm} id="license" />
-						<label htmlFor="license">Tôi có quyền sử dụng bản nhạc này.</label>
+						<label htmlFor="license">
+							{tr("Tôi có quyền sử dụng bản nhạc này.")}
+						</label>
 					</div>
 					<Button
 						disabled={
@@ -285,12 +293,12 @@ export function Importer({
 						}
 						onClick={() => void send(file, mapping, grid, true)}
 					>
-						Lưu và mở phòng luyện
+						{tr("Lưu và mở phòng luyện")}
 					</Button>
 				</>
 			)}
 			<Button variant="ghost" onClick={cancel}>
-				Hủy nhập
+				{tr("Hủy nhập")}
 			</Button>
 		</>
 	);

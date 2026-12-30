@@ -4,6 +4,7 @@ import { availability } from "@/server/gemini";
 import { scope } from "@/server/practice";
 import { describeScreen, screenInput } from "@/server/screen";
 import { json, tutorUser } from "@/server/tutor";
+import { serverTr } from "@/server/locale";
 export async function GET() {
 	const user = await currentUser();
 	if (!user) return new Response(null, { status: 401 });
@@ -14,7 +15,8 @@ export async function POST(request: Request) {
 	if (user instanceof Response) return user;
 	const input = screenInput.safeParse(await request.json().catch(() => null));
 	const text =
-		input.success && describeScreen(database(), user.id, input.data);
+		input.success &&
+		describeScreen(database(), user.id, input.data, await serverTr());
 	return text
 		? json({ text })
 		: json({ error: "Không đọc được màn hình này." }, 400);

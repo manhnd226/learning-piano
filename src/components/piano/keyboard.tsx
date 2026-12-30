@@ -2,6 +2,7 @@
 import { useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { center, full, hitTest } from "@/lib/music/geometry";
 import { note, type PianoState } from "@/lib/midi";
+import { useTr } from "@/components/locale";
 
 type Props = {
 	state: PianoState;
@@ -21,6 +22,7 @@ export function Keyboard({
 	markers,
 	hideLabels,
 }: Props) {
+	const tr = useTr();
 	const canvas = useRef<HTMLCanvasElement>(null);
 	const redraw = useRef<() => void>(() => {});
 	const pointers = useRef(new Map<number, number>());
@@ -164,11 +166,11 @@ export function Keyboard({
 			aria-label={
 				label ??
 				(play
-					? "Đàn mô phỏng. Mũi tên để chọn nốt, giữ phím cách để chơi. " +
-						note(cursor)
+					? tr("Đàn mô phỏng. Mũi tên để chọn nốt, giữ phím cách để chơi. ") +
+						tr(note(cursor))
 					: zoom
-						? "Đàn MIDI từ C3 đến C5"
-						: "Đàn MIDI 88 phím")
+						? tr("Đàn MIDI từ C3 đến C5")
+						: tr("Đàn MIDI 88 phím"))
 			}
 			tabIndex={play ? 0 : undefined}
 			onFocus={() => setFocused(true)}
@@ -210,7 +212,7 @@ export function Keyboard({
 			onPointerCancel={(e) => point(e, true)}
 			onPointerUp={(e) => point(e, true)}
 		>
-			{state.held.map(note).join(", ")}
+			{state.held.map((n) => tr(note(n))).join(", ")}
 		</canvas>
 	);
 	function pointUp() {

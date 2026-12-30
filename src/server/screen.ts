@@ -6,6 +6,7 @@ import { groups } from "../lib/tutor/lesson";
 import type { Db } from "./database";
 import { activeLessons } from "./learning";
 import { findPiece, isPersonal } from "./library";
+import type { Tr } from "../lib/i18n/translate";
 
 const bar = z.int().min(1).max(4096).optional();
 const key = z.int().min(21).max(108);
@@ -158,7 +159,12 @@ export function readPosition(music: Piece["music"], view: Partial<Screen>) {
 	}
 	return `Vị trí của người học: ${text}`;
 }
-export function describeScreen(db: Db, owner: string, view: Screen) {
+export function describeScreen(
+	db: Db,
+	owner: string,
+	view: Screen,
+	tr: Tr = (text) => text,
+) {
 	const [, section, id] = view.path.split("/");
 	if (section === "learn" && id) {
 		const lesson = activeLessons().find((l) => l.id === id);
@@ -166,12 +172,12 @@ export function describeScreen(db: Db, owner: string, view: Screen) {
 		const step = view.step ?? 0;
 		const task = lesson.exercises[step - 1];
 		return [
-			`Bài học ${lesson.id} · ${lesson.title}. Mục tiêu: ${lesson.goal}`,
-			lesson.explain,
-			lesson.example,
-			`Lỗi thường gặp: ${lesson.mistake} Cách sửa: ${lesson.fix}`,
+			`Bài học ${lesson.id} · ${tr(lesson.title)}. Mục tiêu: ${tr(lesson.goal)}`,
+			tr(lesson.explain),
+			tr(lesson.example),
+			`Lỗi thường gặp: ${tr(lesson.mistake)} Cách sửa: ${tr(lesson.fix)}`,
 			task
-				? `Đang ở Bài tập ${step}. ${task.prompt} ${task.criterion}`
+				? `Đang ở Bài tập ${step}. ${tr(task.prompt)} ${tr(task.criterion)}`
 				: step === 3
 					? "Đã hoàn thành bài."
 					: "Đang ở phần Tìm hiểu. Bấm Vào bài tập để tiếp tục.",
@@ -198,7 +204,7 @@ export function describeScreen(db: Db, owner: string, view: Screen) {
 			return `${practiceHelp}\nĐây là bản nhạc cá nhân và người học chưa cho phép gửi nốt. Muốn giải thích khuông nhạc, mời họ bật Cho AI đọc bản nhạc cá nhân này trong khung trợ lý.`;
 		return [
 			practiceHelp,
-			`Đang mở ${piece.title}. Kỹ năng: ${piece.skill}. Độ khó: ${piece.level}.`,
+			`Đang mở ${tr(piece.title)}. Kỹ năng: ${tr(piece.skill)}. Độ khó: ${tr(piece.level)}.`,
 			readPosition(piece.music, view),
 			pressed(view),
 			readSheet(piece.music, view),

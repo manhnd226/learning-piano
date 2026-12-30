@@ -31,6 +31,7 @@ import { Guide } from "./guide";
 import { Notation } from "./notation";
 import { ppq } from "@/lib/practice/score";
 import { useReportPosition, useReportScreen } from "@/components/tutor/screen";
+import { useTr } from "@/components/locale";
 
 export function Drill({
 	lesson,
@@ -52,6 +53,7 @@ export function Drill({
 		>,
 	) => void;
 }) {
+	const tr = useTr();
 	const { selected, ports, id, choose, loading, connect, message } = midi;
 	const piano = usePiano(selected, true);
 	const { onPause, onInput, release } = piano;
@@ -228,12 +230,12 @@ export function Drill({
 	return (
 		<section className="drill">
 			<div className="row">
-				<h2>{task.prompt}</h2>
+				<h2>{tr(task.prompt)}</h2>
 				<span className="source">
-					{selected ? "Đã kết nối MIDI" : "Đàn mô phỏng"}
+					{selected ? tr("Đã kết nối MIDI") : tr("Đàn mô phỏng")}
 				</span>
 			</div>
-			<p className="criterion">{task.criterion}</p>
+			<p className="criterion">{tr(task.criterion)}</p>
 			<div className="row tools">
 				<div className="flex flex-wrap items-center gap-2">
 					{busy ? (
@@ -244,12 +246,12 @@ export function Drill({
 							}}
 						>
 							<Square size={16} />
-							Dừng
+							{tr("Dừng")}
 						</Button>
 					) : (
 						<Button disabled={paused || loading} onClick={begin}>
 							<Play size={16} />
-							{feedback ? "Thử lại" : "Bắt đầu"}
+							{feedback ? tr("Thử lại") : tr("Bắt đầu")}
 						</Button>
 					)}
 					<Guide
@@ -265,7 +267,7 @@ export function Drill({
 							disabled={busy || paused}
 						>
 							<Volume2 size={17} />
-							Nghe mẫu
+							{tr("Nghe mẫu")}
 						</Button>
 					)}
 					{!selected ? (
@@ -275,12 +277,12 @@ export function Drill({
 							onClick={connect}
 						>
 							<Cable size={16} />
-							Kết nối đàn
+							{tr("Kết nối đàn")}
 						</Button>
 					) : (
 						<div className="max-w-48">
 							<Select value={id} onValueChange={choose} disabled={busy}>
-								<SelectTrigger size="sm" aria-label="Cổng đàn">
+								<SelectTrigger size="sm" aria-label={tr("Cổng đàn")}>
 									<SelectValue />
 								</SelectTrigger>
 								<SelectContent>
@@ -298,7 +300,7 @@ export function Drill({
 					{timed && (
 						<div className="option">
 							<Slider
-								aria-label="Tốc độ bài tập"
+								aria-label={tr("Tốc độ bài tập")}
 								className="w-24"
 								min={40}
 								max={80}
@@ -312,7 +314,7 @@ export function Drill({
 					)}
 					{!task.blind && (
 						<div className="option">
-							<label htmlFor="guide">Chỉ phím</label>
+							<label htmlFor="guide">{tr("Chỉ phím")}</label>
 							<Switch
 								id="guide"
 								disabled={busy}
@@ -322,7 +324,7 @@ export function Drill({
 						</div>
 					)}
 					<div className="option">
-						<label htmlFor="monitor">Tiếng web</label>
+						<label htmlFor="monitor">{tr("Tiếng web")}</label>
 						<Switch
 							id="monitor"
 							disabled={paused}
@@ -334,17 +336,20 @@ export function Drill({
 			</div>
 			{last && !last.passed && !busy && (
 				<p className="text-sm text-muted">
-					Bạn có thể mở Hướng dẫn → Gia sư để{" "}
-					{task.kind === "pedal"
-						? "tập riêng từng thao tác pedal."
-						: "nghe chậm và thử lại từng nhóm phím."}
+					{tr(
+						`Bạn có thể mở Hướng dẫn → Gia sư để ${
+							task.kind === "pedal"
+								? "tập riêng từng thao tác pedal."
+								: "nghe chậm và thử lại từng nhóm phím."
+						}`,
+					)}
 				</p>
 			)}
-			{message && <p role="alert">{message}</p>}
-			{piano.error && <p role="alert">{piano.error}</p>}
+			{message && <p role="alert">{tr(message)}</p>}
+			{piano.error && <p role="alert">{tr(piano.error)}</p>}
 			{paused && (
 				<Button variant="outline" onClick={piano.resume}>
-					Tiếp tục nhận phím
+					{tr("Tiếp tục nhận phím")}
 				</Button>
 			)}
 			{Number(lesson.id) > 24 && <Notation task={task} />}
@@ -357,14 +362,14 @@ export function Drill({
 						>
 							{pitch <= 0
 								? pitch === 0
-									? "Nghỉ"
-									: "Giữ"
+									? tr("Nghỉ")
+									: tr("Giữ")
 								: keys.map((k) => (
 										<b
 											key={k}
 											className={k < 60 ? "text-left-hand" : "text-right-hand"}
 										>
-											{k < 60 ? "T" : "P"} {studyNote(k)}{" "}
+											{tr(k < 60 ? "T" : "P")} {tr(studyNote(k))}{" "}
 										</b>
 									))}
 						</span>
@@ -382,10 +387,10 @@ export function Drill({
 			/>
 			<div className="row response">
 				<p role="status">
-					{feedback ||
+					{tr(feedback) ||
 						(timed
-							? "Nghe 4 phách đếm vào trước khi chơi."
-							: "Nhấn Bắt đầu trước khi chơi.")}
+							? tr("Nghe 4 phách đếm vào trước khi chơi.")
+							: tr("Nhấn Bắt đầu trước khi chơi."))}
 				</p>
 				{pedal && !selected ? (
 					<Button
@@ -395,12 +400,12 @@ export function Drill({
 							piano.touch?.([176, 64, piano.state.pedal ? 0 : 127])
 						}
 					>
-						{piano.state.pedal ? "Nhả pedal" : "Đạp pedal"}
+						{piano.state.pedal ? tr("Nhả pedal") : tr("Đạp pedal")}
 					</Button>
 				) : (
 					<span>
-						{piano.state.held.map(note).join(" · ") ||
-							(piano.state.pedal ? "Đang đạp pedal" : "Đã nhả phím")}
+						{piano.state.held.map((n) => tr(note(n))).join(" · ") ||
+							(piano.state.pedal ? tr("Đang đạp pedal") : tr("Đã nhả phím"))}
 					</span>
 				)}
 			</div>

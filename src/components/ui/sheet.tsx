@@ -1,9 +1,9 @@
 "use client";
-
 import type * as React from "react";
 import { cn } from "@/lib/utils";
 import { XIcon } from "lucide-react";
 import { Dialog as SheetPrimitive } from "radix-ui";
+import { useTr } from "@/components/locale";
 
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
 	return <SheetPrimitive.Root data-slot="sheet" {...props} />;
@@ -53,6 +53,7 @@ function SheetContent({
 	side?: "top" | "right" | "bottom" | "left";
 	showCloseButton?: boolean;
 }) {
+	const tr = useTr();
 	return (
 		<SheetPortal>
 			<SheetOverlay />
@@ -76,7 +77,7 @@ function SheetContent({
 				{showCloseButton && (
 					<SheetPrimitive.Close className="absolute top-4 right-4 grid size-11 place-items-center rounded-md opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none data-[state=open]:bg-card">
 						<XIcon className="size-4" />
-						<span className="sr-only">Đóng</span>
+						<span className="sr-only">{tr("Đóng")}</span>
 					</SheetPrimitive.Close>
 				)}
 			</SheetPrimitive.Content>
@@ -132,11 +133,11 @@ function SheetDescription({
 
 export {
 	Sheet,
-	SheetTrigger,
 	SheetClose,
 	SheetContent,
-	SheetHeader,
-	SheetFooter,
-	SheetTitle,
 	SheetDescription,
+	SheetFooter,
+	SheetHeader,
+	SheetTitle,
+	SheetTrigger,
 };

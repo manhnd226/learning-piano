@@ -6,20 +6,28 @@ import type { ReactNode } from "react";
 import { MidiProvider } from "@/components/piano/use-midi";
 import { Assistant } from "@/components/tutor/assistant";
 import { ScreenProvider } from "@/components/tutor/screen";
-export const metadata = {
-	title: "Aria Piano · Phòng tập cá nhân",
-	description: "Tự học piano bằng tiếng Việt với Yamaha YDP-105",
-};
-export default function Layout({ children }: { children: ReactNode }) {
+import { LocaleProvider } from "@/components/locale";
+import { locale, serverTr } from "@/server/locale";
+export async function generateMetadata() {
+	const tr = await serverTr();
+	return {
+		title: tr("Aria Piano · Phòng tập cá nhân"),
+		description: tr("Tự học piano với Yamaha YDP-105"),
+	};
+}
+export default async function Layout({ children }: { children: ReactNode }) {
+	const initial = await locale();
 	return (
-		<html lang="vi">
+		<html lang={initial}>
 			<body>
-				<MidiProvider>
-					<ScreenProvider>
-						{children}
-						<Assistant />
-					</ScreenProvider>
-				</MidiProvider>
+				<LocaleProvider initial={initial}>
+					<MidiProvider>
+						<ScreenProvider>
+							{children}
+							<Assistant />
+						</ScreenProvider>
+					</MidiProvider>
+				</LocaleProvider>
 			</body>
 		</html>
 	);

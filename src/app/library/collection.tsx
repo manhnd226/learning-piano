@@ -32,6 +32,8 @@ import {
 import { duration, personal, type Card } from "@/lib/library/model";
 import { GoalSheet, type Goal } from "./goal";
 import { Importer } from "./importer";
+import { LanguageSwitch, useLocale, useTr } from "@/components/locale";
+
 const shelves = ["Quen thuộc", "Giáng sinh", "Cổ điển", "Điện ảnh"];
 const empty = {
 	mood: "",
@@ -52,6 +54,8 @@ export function Collection({
 	goal: Goal;
 	partition: string;
 }) {
+	const tr = useTr();
+	const dates = useLocale() === "en" ? "en-GB" : "vi-VN";
 	const [target, aim] = useState<Card | null>(null);
 	const [cards, set] = useState(items);
 	const [tab, select] = useState("built");
@@ -101,6 +105,7 @@ export function Collection({
 			(c.format === "Aria") === (tab === "built") &&
 			(!only || c.favorite) &&
 			[c.title, c.author, c.skill, c.style]
+				.flatMap((text) => [text, tr(text)])
 				.join(" ")
 				.toLocaleLowerCase("vi")
 				.includes(query.trim().toLocaleLowerCase("vi")) &&
@@ -140,7 +145,7 @@ export function Collection({
 				{label}
 				<Choice
 					title={label}
-					options={{ all: "Tất cả", ...choices }}
+					options={{ all: tr("Tất cả"), ...choices }}
 					value={filters[key] || "all"}
 					choose={(v) => filter({ ...filters, [key]: v === "all" ? "" : v })}
 				/>
@@ -150,37 +155,39 @@ export function Collection({
 	return (
 		<main className="studio school collection">
 			<header>
-				<Link href="/" aria-label="Trang chủ">
+				<Link href="/" aria-label={tr("Trang chủ")}>
 					<Brand />
 				</Link>
 				<nav>
 					<Link href="/learn">
 						<BookOpen size={18} />
-						Giáo trình
+						{tr("Giáo trình")}
 					</Link>
 					<Link href="/setup">
 						<Piano size={18} />
-						Phòng đàn
+						{tr("Phòng đàn")}
 					</Link>
+					<LanguageSwitch />
 				</nav>
 			</header>
 			<div className="row">
 				<div>
-					<p className="eyebrow">Bộ sưu tập cá nhân</p>
-					<h1>Thư viện nhạc</h1>
+					<p className="eyebrow">{tr("Bộ sưu tập cá nhân")}</p>
+					<h1>{tr("Thư viện nhạc")}</h1>
 				</div>
 				<Sheet open={open} onOpenChange={show}>
 					<SheetTrigger asChild>
 						<Button>
 							<ArrowUpFromLine size={18} />
-							Nhập bản nhạc
+							{tr("Nhập bản nhạc")}
 						</Button>
 					</SheetTrigger>
 					<SheetContent className="overflow-y-auto p-6 sm:max-w-lg">
-						<SheetTitle>Nhập bản nhạc</SheetTitle>
+						<SheetTitle>{tr("Nhập bản nhạc")}</SheetTitle>
 						<SheetDescription>
-							Chọn tệp MIDI hoặc MusicXML tối đa 2 MB. Chỉ bạn có quyền mở bản
-							đã lưu.
+							{tr(
+								"Chọn tệp MIDI hoặc MusicXML tối đa 2 MB. Chỉ bạn có quyền mở bản đã lưu.",
+							)}
 						</SheetDescription>
 						<Importer partition={partition} cancel={() => show(false)} />
 					</SheetContent>
@@ -201,21 +208,21 @@ export function Collection({
 					variant="outline"
 					onClick={() => aim(cards.find((c) => c.id === goal.piece) ?? null)}
 				>
-					Mục tiêu · {goal.title} · Ô {goal.a}–{goal.b}
+					{tr(`Mục tiêu · ${goal.title} · Ô ${goal.a}–${goal.b}`)}
 				</Button>
 			)}
 			<Tabs value={tab} onValueChange={change}>
 				<div className="row shelf">
-					<TabsList aria-label="Nguồn bản nhạc">
+					<TabsList aria-label={tr("Nguồn bản nhạc")}>
 						<TabsTrigger value="built">
-							Có sẵn · {cards.length - mine}
+							{tr(`Có sẵn · ${cards.length - mine}`)}
 						</TabsTrigger>
-						<TabsTrigger value="mine">Của tôi · {mine}</TabsTrigger>
+						<TabsTrigger value="mine">{tr(`Của tôi · ${mine}`)}</TabsTrigger>
 					</TabsList>
 					<Input
 						type="search"
-						aria-label="Tìm bản nhạc"
-						placeholder="Tìm bài, tác giả, kỹ thuật…"
+						aria-label={tr("Tìm bản nhạc")}
+						placeholder={tr("Tìm bài, tác giả, kỹ thuật…")}
 						className="min-w-44 flex-1"
 						value={query}
 						onChange={(e) => search(e.target.value)}
@@ -226,51 +233,51 @@ export function Collection({
 						onClick={() => toggle(!only)}
 					>
 						<Star size={17} fill={only ? "currentColor" : "none"} />
-						Yêu thích
+						{tr("Yêu thích")}
 					</Button>
 					<Sheet>
 						<SheetTrigger asChild>
 							<Button variant="outline">
 								<SlidersHorizontal size={17} />
-								Bộ lọc{count ? ` · ${count}` : ""}
+								{tr(`Bộ lọc${count ? ` · ${count}` : ""}`)}
 							</Button>
 						</SheetTrigger>
 						<SheetContent className="p-6 overflow-y-auto">
-							<SheetTitle>Bộ lọc</SheetTitle>
+							<SheetTitle>{tr("Bộ lọc")}</SheetTitle>
 							<SheetDescription>
-								{matching.length} bản nhạc phù hợp
+								{tr(`${matching.length} bản nhạc phù hợp`)}
 							</SheetDescription>
 							{tab === "built" &&
 								field(
 									"mood",
-									"Sắc thái",
+									tr("Sắc thái"),
 									Object.fromEntries(
 										["Trầm lắng", "Phiêu lưu", "Hùng tráng", "Cao trào"].map(
 											(s) => [s, s],
 										),
 									),
 								)}
-							{field("level", "Độ khó")}
-							{field("style", "Phong cách")}
-							{field("skill", "Kỹ thuật")}
-							{field("time", "Thời lượng", {
-								short: "Dưới 30 giây",
-								medium: "30 giây đến dưới 2 phút",
-								long: "Từ 2 phút",
+							{field("level", tr("Độ khó"))}
+							{field("style", tr("Phong cách"))}
+							{field("skill", tr("Kỹ thuật"))}
+							{field("time", tr("Thời lượng"), {
+								short: tr("Dưới 30 giây"),
+								medium: tr("30 giây đến dưới 2 phút"),
+								long: tr("Từ 2 phút"),
 							})}
-							{field("recent", "Lần tập gần nhất", {
-								played: "Đã tập · Mới nhất trước",
-								new: "Chưa tập",
+							{field("recent", tr("Lần tập gần nhất"), {
+								played: tr("Đã tập · Mới nhất trước"),
+								new: tr("Chưa tập"),
 							})}
 							<Button variant="outline" onClick={reset}>
-								Xóa bộ lọc
+								{tr("Xóa bộ lọc")}
 							</Button>
 						</SheetContent>
 					</Sheet>
 				</div>
 				{tab === "built" && (
 					<fieldset className="styles">
-						<legend className="sr-only">Chọn nhanh</legend>
+						<legend className="sr-only">{tr("Chọn nhanh")}</legend>
 						{["", ...shelves].map((style) => (
 							<Button
 								key={style}
@@ -278,46 +285,45 @@ export function Collection({
 								aria-pressed={filters.style === style}
 								onClick={() => filter({ ...filters, style })}
 							>
-								{style || "Tất cả"}
+								{tr(style || "Tất cả")}
 							</Button>
 						))}
 					</fieldset>
 				)}
-				{error && <p role="alert">{error}</p>}
+				{error && <p role="alert">{tr(error)}</p>}
 				<TabsContent value={tab}>
 					{!matching.length ? (
 						<section className="instrument grid justify-items-start gap-4">
 							<Music2 />
 							<h2>
 								{tab === "mine" && !mine
-									? "Thêm bản nhạc đầu tiên"
-									: "Không tìm thấy bài phù hợp"}
+									? tr("Thêm bản nhạc đầu tiên")
+									: tr("Không tìm thấy bài phù hợp")}
 							</h2>
 							{tab === "mine" && !mine ? (
 								<>
 									<p className="lead">
-										Nhạc phim và game còn bản quyền như Oogway Ascends, Optimus
-										hoặc nhạc Liên Minh Huyền Thoại không có sẵn. Bạn có thể
-										nhập tệp MIDI hoặc MusicXML được phép sử dụng để tập tại
-										đây.
+										{tr(
+											"Nhạc phim và game còn bản quyền như Oogway Ascends, Optimus hoặc nhạc Liên Minh Huyền Thoại không có sẵn. Bạn có thể nhập tệp MIDI hoặc MusicXML được phép sử dụng để tập tại đây.",
+										)}
 									</p>
 									<Button variant="outline" onClick={() => show(true)}>
-										Chọn tệp của tôi
+										{tr("Chọn tệp của tôi")}
 									</Button>
 								</>
 							) : (
 								<>
 									<p className="lead">
-										Nhạc phim và game còn bản quyền không có sẵn. Nếu có tệp
-										MIDI hoặc MusicXML được phép sử dụng, bạn có thể nhập để
-										tập.
+										{tr(
+											"Nhạc phim và game còn bản quyền không có sẵn. Nếu có tệp MIDI hoặc MusicXML được phép sử dụng, bạn có thể nhập để tập.",
+										)}
 									</p>
 									<div className="flex flex-wrap gap-3">
 										<Button variant="outline" onClick={reset}>
-											Xóa bộ lọc
+											{tr("Xóa bộ lọc")}
 										</Button>
 										<Button variant="outline" onClick={() => show(true)}>
-											Nhập tệp của tôi
+											{tr("Nhập tệp của tôi")}
 										</Button>
 									</div>
 								</>
@@ -326,19 +332,16 @@ export function Collection({
 					) : (
 						<div className="pieces">
 							{matching.map((c, i) => (
-								<article
-									key={c.id}
-									data-private={personal(c.id) || undefined}
-								>
+								<article key={c.id} data-private={personal(c.id) || undefined}>
 									<div className="row">
 										<span className="eyebrow">
-											{String(i + 1).padStart(2, "0")} · {c.style}{" "}
-											{c.mood && `· ${c.mood}`}
+											{String(i + 1).padStart(2, "0")} · {tr(c.style)}{" "}
+											{c.mood && `· ${tr(c.mood)}`}
 										</span>
 										<Button
 											variant="ghost"
 											disabled={saving}
-											aria-label={`Yêu thích ${c.title}`}
+											aria-label={tr(`Yêu thích ${c.title}`)}
 											aria-pressed={c.favorite}
 											onClick={() => void favorite(c)}
 										>
@@ -348,12 +351,12 @@ export function Collection({
 											/>
 										</Button>
 									</div>
-									<h2>{c.title}</h2>
+									<h2>{personal(c.id) ? c.title : tr(c.title)}</h2>
 									<p className="text-muted text-sm">
-										{c.author} · {c.level}
+										{tr(c.author)} · {tr(c.level)}
 									</p>
 									<p className="skill">
-										{c.skill} · {c.bars} ô · {duration(c.duration)}
+										{tr(`${c.skill} · ${c.bars} ô · ${duration(c.duration)}`)}
 									</p>
 									<div className="row">
 										<Link
@@ -362,34 +365,36 @@ export function Collection({
 										>
 											<Play size={16} />
 											{c.resume
-												? `Tập tiếp ô ${c.resume.a}–${c.resume.b}`
-												: "Mở phòng luyện"}
+												? tr(`Tập tiếp ô ${c.resume.a}–${c.resume.b}`)
+												: tr("Mở phòng luyện")}
 										</Link>
 										<span className="text-muted text-sm">
 											{c.latest
-												? "Đã tập " +
-													new Date(c.latest).toLocaleDateString("vi-VN", {
+												? tr("Đã tập ") +
+													new Date(c.latest).toLocaleDateString(dates, {
 														timeZone: "Asia/Ho_Chi_Minh",
 													})
-												: "Chưa tập"}
+												: tr("Chưa tập")}
 										</span>
 									</div>
 									<Button variant="ghost" onClick={() => aim(c)}>
 										{goal?.piece === c.id
-											? "Sửa mục tiêu"
-											: "Chọn làm mục tiêu"}
+											? tr("Sửa mục tiêu")
+											: tr("Chọn làm mục tiêu")}
 									</Button>
 									<Accordion type="single" collapsible>
 										<AccordionItem value="details">
 											<AccordionTrigger>
-												Nguồn và kỹ năng cần có
+												{tr("Nguồn và kỹ năng cần có")}
 											</AccordionTrigger>
 											<AccordionContent>
-												<p>Kỹ năng · {c.skill}</p>
+												<p>{tr(`Kỹ năng · ${c.skill}`)}</p>
 												<p>
-													{c.credit} · {c.count} nốt · Bản {c.version}
+													{tr(
+														`${c.credit} · ${c.count} nốt · Bản ${c.version}`,
+													)}
 												</p>
-												<p>{c.rights}</p>
+												<p>{tr(c.rights)}</p>
 												{c.evidence.startsWith("https://") ? (
 													<a
 														className="lesson-link"
@@ -398,8 +403,8 @@ export function Collection({
 														rel="noreferrer"
 													>
 														{c.evidence.includes("imslp.org")
-															? "Đối chiếu ấn bản tại IMSLP"
-															: "Xem lịch sử bài trên Wikipedia"}
+															? tr("Đối chiếu ấn bản tại IMSLP")
+															: tr("Xem lịch sử bài trên Wikipedia")}
 													</a>
 												) : (
 													<p>{c.evidence}</p>
@@ -410,7 +415,7 @@ export function Collection({
 														href={`/api/arrangements/${c.id}?original=1`}
 													>
 														<Download size={16} />
-														Tải bản gốc
+														{tr("Tải bản gốc")}
 													</a>
 												)}
 											</AccordionContent>

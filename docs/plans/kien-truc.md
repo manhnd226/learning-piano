@@ -13,7 +13,7 @@
 
 | Vị trí | Trách nhiệm |
 |---|---|
-| src/app | App Router, bố cục, trang tiếng Việt và route handlers |
+| src/app | App Router, bố cục, trang song ngữ và route handlers |
 | src/components/ui, src/components/piano | shadcn/ui, phím đàn, nốt rơi, khuông và thanh điều khiển |
 | src/lib/music | Dòng thời gian, nhịp, ánh xạ khuông, ghép nốt và tính điểm thuần TypeScript |
 | src/lib/devices | Web MIDI, cầu nối, Web Audio, đồng hồ và hiệu chỉnh |

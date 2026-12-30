@@ -49,6 +49,7 @@
     "test:touch": "node --experimental-strip-types scripts/touch.mts",
     "test:practice": "node --experimental-strip-types scripts/practice.mts",
     "test:learn": "node --experimental-strip-types scripts/learn.mts",
+    "test:english": "node --experimental-strip-types scripts/english.mts",
     "test:clock": "node --experimental-strip-types scripts/clock-check.mts",
     "smoke": "node --experimental-strip-types scripts/smoke.mts",
     "migrate": "tsx scripts/migrate.ts",
