@@ -5,6 +5,7 @@ import {
 	SelectContent,
 	SelectItem,
 } from "./select";
+import { useTr } from "@/components/locale";
 export function Choice<K extends string>({
 	title,
 	numericOrder = false,
@@ -18,6 +19,7 @@ export function Choice<K extends string>({
 	value: K;
 	choose: (v: K) => void;
 }) {
+	const tr = useTr();
 	const entries = Object.entries<string>(options);
 	// Object.keys puts integer keys before zero-padded IDs such as "01".
 	if (numericOrder)
@@ -30,7 +32,7 @@ export function Choice<K extends string>({
 			<SelectContent position="popper" sideOffset={5}>
 				{entries.map(([k, v]) => (
 					<SelectItem key={k} value={k}>
-						{v}
+						{tr(v)}
 					</SelectItem>
 				))}
 			</SelectContent>

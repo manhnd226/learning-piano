@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { center, full } from "@/lib/music/geometry";
 import { type score as original, label, ppq } from "@/lib/practice/score";
 import { type Settings, section } from "@/lib/practice/engine";
+import { useTr } from "@/components/locale";
 
 export type Paint = (tick: number, rate: number) => void;
 export function Stage({
@@ -15,6 +16,7 @@ export function Stage({
 	zoom: boolean;
 	paint: RefObject<Paint>;
 }) {
+	const tr = useTr();
 	const staff = useRef<HTMLDivElement>(null);
 	const roll = useRef<HTMLDivElement>(null);
 	const line = useRef<HTMLDivElement>(null);
@@ -157,7 +159,7 @@ export function Stage({
 					className="score-strip"
 					role="img"
 					style={{ height: failed ? 0 : 1.48 * s.scale }}
-					aria-label="Khuông nhạc hai tay"
+					aria-label={tr("Khuông nhạc hai tay")}
 				>
 					<div className="overflow-hidden" ref={staff} />
 					<div className="playhead" hidden={s.mode === "stage"} ref={line} />
@@ -165,8 +167,9 @@ export function Stage({
 			)}
 			{failed && show && (
 				<p role="alert">
-					Không thể hiển thị khuông. Bạn vẫn có thể tập các nốt đã kiểm tra bên
-					dưới.
+					{tr(
+						"Không thể hiển thị khuông. Bạn vẫn có thể tập các nốt đã kiểm tra bên dưới.",
+					)}
 				</p>
 			)}
 			{fall && (
@@ -200,10 +203,10 @@ export function Stage({
 								}}
 							>
 								{zoom && s.names !== "none" && (
-									<span>{label(n.pitch, s.names)}</span>
+									<span>{tr(label(n.pitch, s.names))}</span>
 								)}
 								<span>
-									{n.hand}
+									{tr(n.hand)}
 									{s.fingers ? n.finger : ""}
 								</span>
 							</div>

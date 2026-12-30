@@ -4,6 +4,8 @@ import { localMode, googleEnabled } from "@/server/mode";
 import { Brand } from "@/components/brand";
 import { Landscape } from "@/components/landscape";
 import { Login } from "./login";
+import { LanguageSwitch } from "@/components/locale";
+import { serverTr } from "@/server/locale";
 export const dynamic = "force-dynamic";
 export default async function Page({
 	searchParams,
@@ -11,16 +13,22 @@ export default async function Page({
 	searchParams: Promise<{ error?: string }>;
 }) {
 	if (await currentUser()) redirect("/");
+	const tr = await serverTr();
 	return (
 		<main className="welcome">
 			<div className="scene">
 				<Landscape />
 			</div>
 			<div className="column">
-				<Brand />
+				<div className="flex items-center justify-between">
+					<Brand />
+					<LanguageSwitch />
+				</div>
 				<section>
-					<h1>Chào bạn trở lại</h1>
-					<p className="intro">Đăng nhập để vào phòng tập piano của bạn.</p>
+					<h1>{tr("Chào bạn trở lại")}</h1>
+					<p className="intro">
+						{tr("Đăng nhập để vào phòng tập piano của bạn.")}
+					</p>
 					<Login
 						local={localMode()}
 						google={googleEnabled()}
@@ -29,7 +37,7 @@ export default async function Page({
 					/>
 				</section>
 				<footer>
-					Aria Piano <span>✦</span> Phòng tập cá nhân
+					Aria Piano <span>✦</span> {tr("Phòng tập cá nhân")}
 				</footer>
 			</div>
 		</main>

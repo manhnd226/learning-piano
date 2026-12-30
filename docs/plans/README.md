@@ -1,13 +1,13 @@
 # Kế hoạch tổng thể · Tự học piano với Yamaha YDP-105
 
-Đã duyệt ngày 26/12/2026. Đang nghiệm thu [Phase 09](09-gia-su-tuong-tac.md) từ checkpoint `75d15b7`. Đã lưu [Phase 08](08-van-hanh.md) tại `8a1e4ea`. Đã bổ sung [29 bài quen thuộc](05-thu-vien.md#bổ-sung-bài-quen-thuộc--26122026) vào thư viện. Xem [rà soát trước production](kiem-tra-production.md). Mốc [Phase 07](07-noi-dung.md) ở commit `3780d74`. Mốc [Phase 06](06-gia-su.md) ở commit `0fffee9`. Mốc [Phase 05](05-thu-vien.md) ở commit `31f1dfe`. Mốc [Phase 04](04-giao-trinh.md) ở commit `82a8236`. Mốc [Phase 03](03-luyen-tap.md) ở commit `bec5c9c`. Mốc [Phase 02](02-dan.md) ở commit `24c4bb7`. Mốc Phase 01 ở commit `45240e7`. Người mới có thể tự kết nối đàn, hoàn thành một bài học bằng tiếng Việt, hiểu mình cần sửa gì và tập tiếp trên thiết bị khác. Đích dài hạn là đọc nhạc và chơi độc lập những bản nhạc phim yêu thích.
+Đã duyệt ngày 26/12/2026. Đã thêm tiếng Anh và rà soát giáo trình tại [Phase 10](10-song-ngu-va-ra-soat.md). Đang nghiệm thu [Phase 09](09-gia-su-tuong-tac.md) từ checkpoint `75d15b7`. Đã lưu [Phase 08](08-van-hanh.md) tại `8a1e4ea`. Đã bổ sung [29 bài quen thuộc](05-thu-vien.md#bổ-sung-bài-quen-thuộc--26122026) vào thư viện. Xem [rà soát trước production](kiem-tra-production.md). Mốc [Phase 07](07-noi-dung.md) ở commit `3780d74`. Mốc [Phase 06](06-gia-su.md) ở commit `0fffee9`. Mốc [Phase 05](05-thu-vien.md) ở commit `31f1dfe`. Mốc [Phase 04](04-giao-trinh.md) ở commit `82a8236`. Mốc [Phase 03](03-luyen-tap.md) ở commit `bec5c9c`. Mốc [Phase 02](02-dan.md) ở commit `24c4bb7`. Mốc Phase 01 ở commit `45240e7`. Người mới có thể tự kết nối đàn, hoàn thành một bài học bằng tiếng Việt, hiểu mình cần sửa gì và tập tiếp trên thiết bị khác. Đích dài hạn là đọc nhạc và chơi độc lập những bản nhạc phim yêu thích.
 
 ## Phạm vi đã chọn
 
 - Một người học đăng nhập bằng Google trên MacBook, máy Windows và iPad. YDP-105 kết nối USB-C sang USB-B. iPad có đủ chức năng, ưu tiên cắm trực tiếp, dự phòng bằng máy tính chuyển tiếp MIDI.
 - Giáo viên cá nhân từ con số 0, từ tư thế đến biểu diễn. Mục tiêu 150–200 bài học, hàng trăm bài tập. Gia sư tự điều chỉnh kế hoạch mỗi ngày, vẫn cho phép chọn bài tự do.
 - Thư viện tích hợp và nhập MIDI/MusicXML cá nhân. Ưu tiên nhạc phim hùng tráng, giàu cảm xúc theo gu Oogway Ascends và Optimus. Hai tên này mô tả sở thích. Danh mục nhạc hiện đại chơi được phụ thuộc nguồn bản phối có quyền sử dụng.
-- Giao diện Premium Cinematic bằng tiếng Việt. Khuông nhạc đồng bộ nốt rơi, bàn phím và các lớp gợi ý có thể tắt.
+- Giao diện Premium Cinematic bằng tiếng Việt, có thêm tiếng Anh. Khuông nhạc đồng bộ nốt rơi, bàn phím và các lớp gợi ý có thể tắt.
 - Gemini API Free Tier cho hỏi đáp và Live bằng giọng nói. Người học có thể học tiếp khi hết hạn mức.
 - Next.js, shadcn/ui, SQLite, Docker Compose trên VPS hiện có, dùng tên miền qua Nginx Proxy Manager và mạng npm_network.
 
@@ -32,6 +32,7 @@ Mỗi liên kết là một phiếu triển khai gồm đầu vào, việc cần
 | [07 · Giáo trình đầy đủ](07-noi-dung.md) | Đạt 168 bài và 336 bài tập, có nhánh luyện nhạc phim | 04–06 |
 | [08 · Vận hành](08-van-hanh.md) | Học trên tên miền thật, kiểm tra khôi phục và hiệu năng | 01–07 |
 | [09 · Gia sư tương tác](09-gia-su-tuong-tac.md) | Tập từng phím, nhận phản hồi, nghe mẫu chậm và hỏi Live | 04, 06–08 |
+| [10 · Song ngữ và rà soát](10-song-ngu-va-ra-soat.md) | Dùng ứng dụng bằng tiếng Anh, biết giáo trình còn thiếu gì | 07, 09 |
 
 Có thể soạn nội dung 07 sau khi chốt mẫu bài ở 04. Cần kiểm tra lại toàn bộ với thư viện và gia sư trước khi nghiệm thu. Thử rủi ro thiết bị ngay ở 01. Nếu thiếu đàn, ghi trạng thái “chưa xác minh” và tiếp tục phần chạy được bằng dữ liệu mô phỏng.
 

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import type { LessonContext } from "@/lib/tutor/lesson";
 import { connect, type LiveHandle, type RunTool } from "@/lib/tutor/live";
 import { liveSeconds } from "@/lib/tutor/live-tools";
+import { useTr } from "@/components/locale";
 export type LiveGuide = {
 	opening?: string;
 	tool: RunTool;
@@ -36,19 +37,20 @@ export function useConsent(partition: string) {
 	return [agreed, agree] as const;
 }
 export function Notice() {
+	const tr = useTr();
 	return (
 		<p className="text-sm leading-6">
-				Ở gói miễn phí, Google có thể dùng nội dung để cải thiện sản phẩm và
-				người đánh giá có thể đọc hoặc nghe nội dung. Không chia sẻ thông tin cá
-				nhân hay bí mật.{" "}
-				<a
-					className="underline"
-					href="https://ai.google.dev/gemini-api/terms"
-					target="_blank"
-					rel="noreferrer"
-				>
-					Điều khoản Gemini
-				</a>
+			{tr(
+				`Ở gói miễn phí, Google có thể dùng nội dung để cải thiện sản phẩm và người đánh giá có thể đọc hoặc nghe nội dung. Không chia sẻ thông tin cá nhân hay bí mật.`,
+			)}{" "}
+			<a
+				className="underline"
+				href="https://ai.google.dev/gemini-api/terms"
+				target="_blank"
+				rel="noreferrer"
+			>
+				{tr("Điều khoản Gemini")}
+			</a>
 		</p>
 	);
 }
@@ -70,6 +72,7 @@ export function LivePanel({
 	launch?: number;
 	transcript?: (line: string) => void;
 }) {
+	const tr = useTr();
 	const session = useRef<AbortController | null>(null);
 	const [agreed, agree] = useConsent(partition);
 	const [active, set] = useState(false);
@@ -145,28 +148,31 @@ export function LivePanel({
 				<>
 					{lessonContext && (
 						<p>
-							Gemini nhận tên bài, yêu cầu, vị trí đang tập và số lỗi trong lượt
-							thử.{" "}
-							{guide
-								? "Kết quả từng bước được gửi trong lúc tập để Gemini chỉ phím, chỉ nút và phát mẫu. "
-								: ""}
-							Không gửi dữ liệu MIDI.
+							{tr(
+								`Gemini nhận tên bài, yêu cầu, vị trí đang tập và số lỗi trong lượt thử. ${
+									guide
+										? "Kết quả từng bước được gửi trong lúc tập để Gemini chỉ phím, chỉ nút và phát mẫu. "
+										: ""
+								}Không gửi dữ liệu MIDI.`,
+							)}
 						</p>
 					)}
 					{assistant && (
 						<p>
-							Khi cần trả lời, Gemini nhận nội dung bài học hoặc nốt của đoạn
-							đang mở, vị trí đang tập, phím vừa bấm nhầm và tên các nút.
+							{tr(
+								"Khi cần trả lời, Gemini nhận nội dung bài học hoặc nốt của đoạn đang mở, vị trí đang tập, phím vừa bấm nhầm và tên các nút.",
+							)}
 						</p>
 					)}
 					<p>
-						Live gửi tiếng mic trực tiếp tới Google và có thể thu cả tiếng đàn.
-						Aria không lưu âm thanh. Phiên tối đa {liveSeconds / 60} phút.
+						{tr(
+							`Live gửi tiếng mic trực tiếp tới Google và có thể thu cả tiếng đàn. Aria không lưu âm thanh. Phiên tối đa ${liveSeconds / 60} phút.`,
+						)}
 					</p>
 				</>
 			)}
 			{disabled ? (
-				<p>{disabled} Hãy dùng hướng dẫn tại máy.</p>
+				<p>{tr(`${disabled} Hãy dùng hướng dẫn tại máy.`)}</p>
 			) : (
 				<>
 					{!active && !agreed && <Notice />}
@@ -181,10 +187,10 @@ export function LivePanel({
 						>
 							{active ? <MicOff /> : <Mic />}
 							{active
-								? "Tắt mic"
+								? tr("Tắt mic")
 								: agreed
-									? "Bật mic"
-									: "Đồng ý và bật mic"}
+									? tr("Bật mic")
+									: tr("Đồng ý và bật mic")}
 						</Button>
 						{guide && live && (
 							<Button
@@ -192,13 +198,13 @@ export function LivePanel({
 								aria-pressed={held}
 								onClick={() => hold(!held)}
 							>
-								{held ? "Gửi tiếng mic" : "Tạm ngưng gửi mic"}
+								{held ? tr("Gửi tiếng mic") : tr("Tạm ngưng gửi mic")}
 							</Button>
 						)}
 						<p role="status">
 							{live && (quiet || held)
-								? "Live đang mở · Không gửi tiếng mic"
-								: message}
+								? tr("Live đang mở · Không gửi tiếng mic")
+								: tr(message)}
 						</p>
 					</div>
 				</>

@@ -4,6 +4,7 @@ import { liveSeconds } from "../lib/tutor/live-tools";
 import type { Db } from "./database";
 import type { Plan } from "./plan";
 import { aiUsage } from "./schema";
+import type { Locale } from "../lib/i18n/translate";
 
 type Kind = "chat" | "live";
 const instructions =
@@ -70,10 +71,15 @@ export function reserve(
 		{ behavior: "immediate" },
 	);
 }
-export function chatBody(q: string, plan: Plan) {
+// Lesson facts may still carry Vietnamese names, so the reply language is explicit.
+export const speakEnglish =
+	" The learner uses the English interface. This overrides every earlier language rule: always speak and write English. Use letter names C D E instead of Đô Rê Mi, call hands left (L) and right (R), and translate any Vietnamese text you receive. When naming a button or lesson, use only the English names returned by the tools or shown in the lesson details.";
+export function chatBody(q: string, plan: Plan, locale: Locale = "vi") {
 	const a = plan.advice;
 	return {
-		systemInstruction: { parts: [{ text: instructions }] },
+		systemInstruction: {
+			parts: [{ text: instructions + (locale === "en" ? speakEnglish : "") }],
+		},
 		contents: [
 			{
 				role: "user",

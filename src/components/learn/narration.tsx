@@ -2,7 +2,10 @@
 import { useEffect, useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useLocale, useTr } from "@/components/locale";
 export function Narration({ text }: { text: string }) {
+	const tr = useTr();
+	const locale = useLocale();
 	const [enabled, toggle] = useState(false);
 	const [message, report] = useState("");
 	useEffect(() => {
@@ -10,7 +13,10 @@ export function Narration({ text }: { text: string }) {
 		const synth = window.speechSynthesis;
 		const voice = synth
 			?.getVoices()
-			.find((v) => v.localService && /^vi(-|_|$)/i.test(v.lang));
+			.find(
+				(v) =>
+					v.localService && v.lang.toLowerCase().split(/[-_]/)[0] === locale,
+			);
 		if (!voice || !window.SpeechSynthesisUtterance) {
 			report(
 				"Chưa tìm thấy giọng Việt trên máy. Bạn có thể đọc từng bước bên trên.",
@@ -36,7 +42,7 @@ export function Narration({ text }: { text: string }) {
 			line.onerror = null;
 			synth.cancel();
 		};
-	}, [enabled, text]);
+	}, [enabled, text, locale]);
 	return (
 		<div>
 			<Button
@@ -49,11 +55,11 @@ export function Narration({ text }: { text: string }) {
 				}}
 			>
 				{enabled ? <VolumeX size={17} /> : <Volume2 size={17} />}
-				{enabled ? "Tắt giọng đọc" : "Đọc từng bước"}
+				{enabled ? tr("Tắt giọng đọc") : tr("Đọc từng bước")}
 			</Button>
 			{message && (
 				<p role="status" className="text-sm text-muted">
-					{message}
+					{tr(message)}
 				</p>
 			)}
 		</div>

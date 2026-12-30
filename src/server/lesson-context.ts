@@ -3,6 +3,7 @@ import { groups, type LessonContext } from "../lib/tutor/lesson";
 import { toolsFor } from "../lib/tutor/live-tools";
 import { consent } from "./gemini";
 import { activeLessons } from "./learning";
+import type { Tr } from "../lib/i18n/translate";
 
 const find = (ctx: LessonContext) => {
 	const lesson = activeLessons().find((l) => l.id === ctx.lesson);
@@ -12,18 +13,18 @@ export function lessonTools(ctx: LessonContext) {
 	const { task } = find(ctx);
 	return task ? toolsFor(task.kind) : [];
 }
-export function promptFor(ctx: LessonContext) {
+export function promptFor(ctx: LessonContext, tr: Tr = (text) => text) {
 	const { lesson, task } = find(ctx);
 	if (!lesson || !task) return null;
 	const step = groups(task)[ctx.group];
 	if (!step && (task.kind !== "self" || ctx.group !== 0)) return null;
 	return [
 		" Hướng dẫn bằng tiếng Việt, mỗi lượt một thao tác ngắn. Không tự nhận đã nhìn thấy ngón tay.",
-		`Bài ${lesson.id} – ${lesson.title}. ${lesson.explain} Bài tập ${ctx.step}. ${task.prompt}`,
+		`Bài ${lesson.id} – ${tr(lesson.title)}. ${tr(lesson.explain)} Bài tập ${ctx.step}. ${tr(task.prompt)}`,
 		step
-			? `Bước ${ctx.group + 1}. ${step.cue}. Số lỗi thử ${ctx.errors}.`
-			: task.criterion,
-		`Nếu vướng, gợi ý: ${lesson.fix}`,
+			? `Bước ${ctx.group + 1}. ${tr(step.cue)}. Số lỗi thử ${ctx.errors}.`
+			: tr(task.criterion),
+		`Nếu vướng, gợi ý: ${tr(lesson.fix)}`,
 		task.kind === "self"
 			? ""
 			: [

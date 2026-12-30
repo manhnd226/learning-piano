@@ -13,6 +13,7 @@ import {
 import { command, type Limits } from "@/lib/tutor/commands";
 import type { Settings } from "@/lib/practice/engine";
 import { LivePanel } from "./live-panel";
+import { useTr } from "@/components/locale";
 export function Control({
 	partition,
 	limits,
@@ -26,6 +27,7 @@ export function Control({
 	apply: (patch: Partial<Settings>) => void;
 	disabled?: string;
 }) {
+	const tr = useTr();
 	const [open, show] = useState(false);
 	const [line, write] = useState("");
 	const suggestion = command(line, limits);
@@ -43,21 +45,22 @@ export function Control({
 			<SheetTrigger asChild>
 				<Button variant="outline">
 					<AudioLines />
-					Lệnh gia sư
+					{tr("Lệnh gia sư")}
 				</Button>
 			</SheetTrigger>
 			<SheetContent className="overflow-y-auto p-6">
-				<SheetTitle>Điều khiển buổi tập</SheetTitle>
+				<SheetTitle>{tr("Điều khiển buổi tập")}</SheetTitle>
 				<SheetDescription>
-					Đàn đã tạm dừng. Nói khi dùng Live hoặc nhập lệnh. Sau khi xác nhận,
-					lượt mới sẽ bắt đầu khi bạn nhấn Bắt đầu.
+					{tr(
+						"Đàn đã tạm dừng. Nói khi dùng Live hoặc nhập lệnh. Sau khi xác nhận, lượt mới sẽ bắt đầu khi bạn nhấn Bắt đầu.",
+					)}
 				</SheetDescription>
 				<p className="text-sm leading-6">
-					Thử “đặt {limits.max} BPM”, “lặp ô 1”, “chọn hai tay” hoặc “bật đếm
-					nhịp”. Phạm vi từ {Math.ceil(limits.max / 2)} đến {limits.max} BPM và
-					ô 1 đến {limits.bars}.
+					{tr(
+						`Thử “đặt ${limits.max} BPM”, “lặp ô 1”, “chọn hai tay” hoặc “bật đếm nhịp”. Phạm vi từ ${Math.ceil(limits.max / 2)} đến ${limits.max} BPM và ô 1 đến ${limits.bars}.`,
+					)}
 				</p>
-				<label htmlFor="command">Lệnh cần xác nhận</label>
+				<label htmlFor="command">{tr("Lệnh cần xác nhận")}</label>
 				<Input
 					id="command"
 					value={line}
@@ -66,7 +69,9 @@ export function Control({
 				/>
 				{line && !suggestion && (
 					<p role="alert">
-						Lệnh chưa hợp lệ. Kiểm tra số ô, tốc độ và tay có trong bản phối.
+						{tr(
+							"Lệnh chưa hợp lệ. Kiểm tra số ô, tốc độ và tay có trong bản phối.",
+						)}
 					</p>
 				)}
 				<Button
@@ -78,7 +83,7 @@ export function Control({
 						}
 					}}
 				>
-					{suggestion?.label ?? "Áp dụng lệnh"}
+					{tr(suggestion?.label ?? "Áp dụng lệnh")}
 				</Button>
 				{open && (
 					<LivePanel

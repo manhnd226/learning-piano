@@ -4,7 +4,9 @@ import type { Lesson } from "@/lib/learn/course";
 import { note } from "@/lib/midi";
 import { motions } from "@/lib/learn/hands";
 import { HandMotion } from "./hands";
+import { useTr } from "@/components/locale";
 export function Diagram({ lesson: l }: { lesson: Lesson }) {
+	const tr = useTr();
 	const id = Number(l.id);
 	const hands = motions(l.id);
 	if (hands.length)
@@ -35,7 +37,7 @@ export function Diagram({ lesson: l }: { lesson: Lesson }) {
 			<svg
 				viewBox="0 0 360 154"
 				role="img"
-				aria-label={caption}
+				aria-label={tr(caption)}
 				fill="none"
 				stroke="currentColor"
 				strokeWidth="2"
@@ -48,10 +50,10 @@ export function Diagram({ lesson: l }: { lesson: Lesson }) {
 						<path d="M41 83V46h42v37Zm7-37V26l6-6h16l6 6v20m-21-8h14M279 83V46h38v37Zm6-37V23q0-4 5-4h16q5 0 5 4v23m-20-16h14" />
 						<g stroke="none" fill="currentColor" textAnchor="middle">
 							<text x="134" y="70">
-								Đàn
+								{tr("Đàn")}
 							</text>
 							<text x="221" y="70">
-								Máy
+								{tr("Máy")}
 							</text>
 						</g>
 					</g>
@@ -136,11 +138,13 @@ export function Diagram({ lesson: l }: { lesson: Lesson }) {
 				)}
 			</svg>
 			<figcaption>
-				{caption}
+				{tr(caption)}
 				{id > 4 && id !== 12 && (
 					<span>
 						{focus
-							.map((n) => (n === -1 ? "Giữ" : n === 0 ? "Nghỉ" : note(n)))
+							.map((n) =>
+								n === -1 ? tr("Giữ") : n === 0 ? tr("Nghỉ") : tr(note(n)),
+							)
 							.join(" · ")}
 					</span>
 				)}
@@ -149,11 +153,12 @@ export function Diagram({ lesson: l }: { lesson: Lesson }) {
 	);
 }
 function Score({ lesson: l }: { lesson: Lesson }) {
+	const tr = useTr();
 	return (
 		<figure className="diagram">
 			<Notation task={l.exercises[0]} />
 			<figcaption>
-				Đọc từ trái sang phải · Các nốt thẳng hàng đánh cùng lúc
+				{tr("Đọc từ trái sang phải · Các nốt thẳng hàng đánh cùng lúc")}
 			</figcaption>
 		</figure>
 	);

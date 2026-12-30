@@ -37,6 +37,10 @@ Premium Cinematic. Một sân khấu tối với ánh champagne, khoảng thở 
 ## Thành phần
 Tiêu đề Lora co giãn 36–56px. Nội dung Be Vietnam Pro 16px. Button shadcn cao tối thiểu 44px. Dùng primary cho hành động chính và viền focus cách 4px. Nhãn trạng thái kèm chữ, lỗi kèm hướng giải quyết. Dùng T và P cùng màu left và right khi phân tay. Canvas lấy biến CSS từ theme.
 
+## Ngôn ngữ
+
+Nút đổi ngôn ngữ là Button ghost có biểu tượng và mã EN hoặc VI, đặt trước Đăng xuất ở đầu trang và cạnh logo ở trang đăng nhập. Nhãn cho trình đọc màn hình viết bằng ngôn ngữ sắp chuyển tới. Đổi ngôn ngữ không tải lại trang, giữ bước đang học và kết nối MIDI. Tiếng Anh dùng C D E thay Đô Rê Mi, L và R thay T và P, giữ nguyên màu left và right.
+
 ## Phòng đàn
 
 Dùng Tabs của shadcn cho Thiết lập, Chơi tự do và Luyện tập. Điều chỉnh tốc độ bằng Slider cùng hai nút tăng giảm. Dùng Select cho cổng và số chỉ nhịp, Switch cho tùy chọn bật tắt. Vùng chạm cao ít nhất 44px. Trên màn hình thấp, ưu tiên nhìn thấy cả bàn phím lẫn nút bắt đầu.

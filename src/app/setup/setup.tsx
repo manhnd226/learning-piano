@@ -19,7 +19,7 @@ import {
 	SelectItem,
 } from "@/components/ui/select";
 import { Practice } from "@/components/practice/practice";
-import type { Piece } from "@/lib/library/model";
+import { type Piece, personal } from "@/lib/library/model";
 import type { Settings } from "@/lib/practice/engine";
 import Link from "next/link";
 import { useMidi } from "@/components/piano/use-midi";
@@ -31,6 +31,7 @@ import { Metronome } from "@/components/piano/metronome";
 import { usePiano } from "@/components/piano/use-piano";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { LanguageSwitch, useTr } from "@/components/locale";
 
 export function Setup({
 	liveDisabled,
@@ -47,6 +48,7 @@ export function Setup({
 	initial?: string;
 	partition: string;
 }) {
+	const tr = useTr();
 	const [ready, setReady] = useState(false);
 	const [tab, setTab] = useState(initial);
 	const practice = tab === "practice";
@@ -156,15 +158,16 @@ export function Setup({
 	return (
 		<main className={practice ? "studio rehearsing" : "studio"}>
 			<header>
-				<Link href="/" aria-label="Trang chủ">
+				<Link href="/" aria-label={tr("Trang chủ")}>
 					<Brand />
 				</Link>
 				<Link className="lesson-link" href="/learn">
-					Giáo trình
+					{tr("Giáo trình")}
 				</Link>
 				<Link href="/library" className="lesson-link">
-					Thư viện
+					{tr("Thư viện")}
 				</Link>
+				<LanguageSwitch />
 				<Button
 					variant="ghost"
 					onClick={async () => {
@@ -175,7 +178,7 @@ export function Setup({
 					}}
 				>
 					<LogOut size={17} />
-					Đăng xuất
+					{tr("Đăng xuất")}
 				</Button>
 			</header>
 			<Tabs
@@ -199,33 +202,40 @@ export function Setup({
 				<div className="row heading">
 					<h1>
 						{practice
-							? (piece?.title ?? "Bình minh")
+							? piece && personal(piece.id)
+								? piece.title
+								: tr(piece?.title ?? "Bình minh")
 							: playing
-								? "Chơi tự do"
-								: "Kết nối đàn piano"}
+								? tr("Chơi tự do")
+								: tr("Kết nối đàn piano")}
 					</h1>
-					<TabsList aria-label="Chế độ đàn">
+					<TabsList aria-label={tr("Chế độ đàn")}>
 						<TabsTrigger value="setup">
 							<Cable size={17} />
-							Thiết lập
+							{tr("Thiết lập")}
 						</TabsTrigger>
 						<TabsTrigger value="play">
 							<Piano size={17} />
-							Chơi tự do
+							{tr("Chơi tự do")}
 						</TabsTrigger>
-						<TabsTrigger value="practice">Luyện tập</TabsTrigger>
+						<TabsTrigger value="practice">{tr("Luyện tập")}</TabsTrigger>
 					</TabsList>
 				</div>
 				{practice ? null : playing ? (
 					<p className="intro">
 						{selected
-							? "Chơi trên đàn thật. Bật tiếng web nếu bạn đã tắt loa đàn để tránh nghe hai lần."
-							: "Chạm vào phím hoặc dùng ← → và phím cách để thử đàn. Bật tiếng web nếu muốn nghe."}
+							? tr(
+									"Chơi trên đàn thật. Bật tiếng web nếu bạn đã tắt loa đàn để tránh nghe hai lần.",
+								)
+							: tr(
+									"Chạm vào phím hoặc dùng ← → và phím cách để thử đàn. Bật tiếng web nếu muốn nghe.",
+								)}
 					</p>
 				) : (
 					<p className="intro">
-						Bật Yamaha YDP-105 và nối cổng USB TO HOST dưới đàn với máy bằng cáp
-						USB-C sang USB-B.
+						{tr(
+							"Bật Yamaha YDP-105 và nối cổng USB TO HOST dưới đàn với máy bằng cáp USB-C sang USB-B.",
+						)}
 					</p>
 				)}
 				<section className="instrument">
@@ -234,15 +244,15 @@ export function Setup({
 							<Piano />
 							{playing
 								? selected
-									? selected.name || "Đàn MIDI"
-									: "Đàn mô phỏng"
-								: "Tín hiệu MIDI"}
+									? selected.name || tr("Đàn MIDI")
+									: tr("Đàn mô phỏng")
+								: tr("Tín hiệu MIDI")}
 						</h2>
 						<div className="flex items-center flex-wrap gap-4">
 							{playing && (
 								<>
 									<div className="option">
-										<label htmlFor="zoom">Phóng to</label>
+										<label htmlFor="zoom">{tr("Phóng to")}</label>
 										<Switch
 											id="zoom"
 											disabled={practice && !canZoom}
@@ -254,7 +264,7 @@ export function Setup({
 										/>
 									</div>
 									<div className="option">
-										<label htmlFor="sound">Tiếng web</label>
+										<label htmlFor="sound">{tr("Tiếng web")}</label>
 										<Switch
 											id="sound"
 											disabled={piano.paused}
@@ -273,7 +283,7 @@ export function Setup({
 									}}
 								>
 									<RotateCcw size={16} />
-									Đặt lại
+									{tr("Đặt lại")}
 								</Button>
 							) : (
 								<Button
@@ -282,14 +292,14 @@ export function Setup({
 									disabled={!ready || loading}
 								>
 									<Cable size={19} />
-									{loading ? "Đang tìm đàn…" : "Kết nối đàn"}
+									{loading ? tr("Đang tìm đàn…") : tr("Kết nối đàn")}
 								</Button>
 							)}
 						</div>
 					</div>
 					{ports.length > 0 && (!playing || ports.length > 1) && (
 						<>
-							<label htmlFor="port">Cổng MIDI</label>
+							<label htmlFor="port">{tr("Cổng MIDI")}</label>
 							<Select value={id} onValueChange={choose}>
 								<SelectTrigger id="port">
 									<SelectValue />
@@ -304,13 +314,15 @@ export function Setup({
 							</Select>
 						</>
 					)}
-					{message && <p role="alert">{message}</p>}
-					{notice && <p role="alert">{notice}</p>}
-					{piano.error && <p role="alert">{piano.error}</p>}
+					{message && <p role="alert">{tr(message)}</p>}
+					{notice && <p role="alert">{tr(notice)}</p>}
+					{piano.error && <p role="alert">{tr(piano.error)}</p>}
 					{piano.paused && (
 						<div className="row paused">
-							<span>Đã tạm dừng. Nhả phím và pedal trước khi tiếp tục.</span>
-							<Button onClick={piano.resume}>Tiếp tục nhận phím</Button>
+							<span>
+								{tr("Đã tạm dừng. Nhả phím và pedal trước khi tiếp tục.")}
+							</span>
+							<Button onClick={piano.resume}>{tr("Tiếp tục nhận phím")}</Button>
 						</div>
 					)}
 					{practice ? (
@@ -337,16 +349,16 @@ export function Setup({
 					)}
 					<div className="row readings" aria-live="polite">
 						<strong>
-							{state.held.map(note).join(" · ") ||
-								(state.last < 0 ? "Chưa nhấn phím" : "Đã nhả phím")}
+							{state.held.map((n) => tr(note(n))).join(" · ") ||
+								(state.last < 0 ? tr("Chưa nhấn phím") : tr("Đã nhả phím"))}
 						</strong>
 						{state.sustained.length > 0 && (
 							<span className="text-success">
-								Đang ngân · {state.sustained.map(note).join(" · ")}
+								{tr(`Đang ngân · ${state.sustained.map(note).join(" · ")}`)}
 							</span>
 						)}
-						<span>Lực phím {state.velocity} / 127</span>
-						<span>Pedal {state.pedal ? "đang đạp" : "đã nhả"}</span>
+						<span>{tr(`Lực phím ${state.velocity} / 127`)}</span>
+						<span>Pedal {state.pedal ? tr("đang đạp") : tr("đã nhả")}</span>
 					</div>
 				</section>
 				<TabsContent
@@ -366,27 +378,31 @@ export function Setup({
 				<TabsContent value="setup">
 					<div className="panels">
 						<section>
-							<h2>Thử trên đàn</h2>
+							<h2>{tr("Thử trên đàn")}</h2>
 							<p className="text-sm text-muted leading-6">
-								Tìm nhóm hai phím đen gần giữa đàn. Phím trắng sát bên trái nhóm
-								đó là Đô giữa.
+								{tr(
+									"Tìm nhóm hai phím đen gần giữa đàn. Phím trắng sát bên trái nhóm đó là Đô giữa.",
+								)}
 							</p>
 							{[
-								[state.middle, "Tìm Đô giữa (C4)"],
+								[state.middle, tr("Tìm Đô giữa (C4)")],
 								[
 									state.presses > 0 && state.releases === state.presses,
-									`Nhấn và nhả phím · ${state.presses} / ${state.releases}`,
+									tr(`Nhấn và nhả phím · ${state.presses} / ${state.releases}`),
 								],
-								[state.chords > 0, `Giữ ba phím cùng lúc · ${state.chords}`],
+								[
+									state.chords > 0,
+									tr(`Giữ ba phím cùng lúc · ${state.chords}`),
+								],
 								[
 									state.pedals > 0 && !state.pedal,
-									`Đạp và nhả pedal phải · ${state.pedals}`,
+									tr(`Đạp và nhả pedal phải · ${state.pedals}`),
 								],
 							].map(([done, title]) => (
 								<div key={String(title)} className="task">
 									<CheckCircle2
 										size={18}
-										aria-label={done ? "Đã đạt" : "Chưa đạt"}
+										aria-label={done ? tr("Đã đạt") : tr("Chưa đạt")}
 										className={done ? "text-success" : "text-muted"}
 									/>
 									{title}
@@ -394,20 +410,22 @@ export function Setup({
 							))}
 							{metrics.count > 0 && (
 								<p className="text-sm text-muted">
-									MIDI đến khung hình · P50 {metrics.p50.toFixed(1)} ms · P95{" "}
-									{metrics.p95.toFixed(1)} ms ({metrics.count} mẫu)
+									{tr(
+										`MIDI đến khung hình · P50 ${metrics.p50.toFixed(1)} ms · P95 ${metrics.p95.toFixed(1)} ms (${metrics.count} mẫu)`,
+									)}
 								</p>
 							)}
 							<Button variant="ghost" className="px-0" onClick={report}>
 								<Download size={16} />
-								Tải báo cáo
+								{tr("Tải báo cáo")}
 							</Button>
 						</section>
 						<section>
-							<h2>Kiểm tra micro</h2>
+							<h2>{tr("Kiểm tra micro")}</h2>
 							<p className="intro">
-								Tùy chọn cho gia sư giọng nói. Thử trong 10 giây trên thiết bị,
-								không lưu hoặc gửi âm thanh.
+								{tr(
+									"Tùy chọn cho gia sư giọng nói. Thử trong 10 giây trên thiết bị, không lưu hoặc gửi âm thanh.",
+								)}
 							</p>
 							<Button
 								variant="outline"
@@ -417,20 +435,20 @@ export function Setup({
 								{level >= 0 ? (
 									<>
 										<MicOff size={18} />
-										Dừng thử
+										{tr("Dừng thử")}
 									</>
 								) : (
 									<>
 										<Mic size={18} />
-										Thử micro
+										{tr("Thử micro")}
 									</>
 								)}
 							</Button>
 							<p className="mt-3 text-sm text-muted" role="status">
-								{mic}
+								{tr(mic)}
 							</p>
 							{level >= 0 && (
-								<progress aria-label="Mức âm" max={100} value={level} />
+								<progress aria-label={tr("Mức âm")} max={100} value={level} />
 							)}
 						</section>
 					</div>

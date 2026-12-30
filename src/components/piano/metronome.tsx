@@ -21,6 +21,7 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { ClickTrack, type Pulse } from "@/lib/music/clock";
 import { addTap, offset, offsetKey, type Tap } from "@/lib/music/calibration";
+import { useTr } from "@/components/locale";
 
 type Props = {
 	audioContext: () => AudioContext | null;
@@ -29,6 +30,7 @@ type Props = {
 	device: string;
 };
 export function Metronome({ audioContext, onPause, disabled, device }: Props) {
+	const tr = useTr();
 	const [bpm, setBpm] = useState(80);
 	const [meter, setMeter] = useState(4);
 	const [accent, setAccent] = useState(true);
@@ -107,17 +109,17 @@ export function Metronome({ audioContext, onPause, disabled, device }: Props) {
 			<div className="row">
 				<h2>
 					<MetronomeIcon size={22} />
-					Máy đếm nhịp
+					{tr("Máy đếm nhịp")}
 				</h2>
 				<div className="flex items-center gap-3">
 					<span className="text-sm text-muted">
 						{pulse?.countIn
-							? "Đếm vào"
+							? tr("Đếm vào")
 							: pulse
-								? `Ô nhịp ${Math.floor(pulse.index / meter) + 1}`
-								: "Sẵn sàng"}
+								? tr(`Ô nhịp ${Math.floor(pulse.index / meter) + 1}`)
+								: tr("Sẵn sàng")}
 					</span>
-					<ol className="flex gap-2" aria-label="Phách">
+					<ol className="flex gap-2" aria-label={tr("Phách")}>
 						{Array.from({ length: meter }, (_, i) => (
 							<li
 								aria-current={pulse?.beat === i ? "step" : undefined}
@@ -137,7 +139,7 @@ export function Metronome({ audioContext, onPause, disabled, device }: Props) {
 					<div className="speed">
 						<Button
 							variant="outline"
-							aria-label="Giảm tốc độ"
+							aria-label={tr("Giảm tốc độ")}
 							disabled={bpm <= 30}
 							onClick={() => tempo(bpm - 1)}
 						>
@@ -149,7 +151,7 @@ export function Metronome({ audioContext, onPause, disabled, device }: Props) {
 						</div>
 						<Button
 							variant="outline"
-							aria-label="Tăng tốc độ"
+							aria-label={tr("Tăng tốc độ")}
 							disabled={bpm >= 240}
 							onClick={() => tempo(bpm + 1)}
 						>
@@ -157,7 +159,7 @@ export function Metronome({ audioContext, onPause, disabled, device }: Props) {
 						</Button>
 					</div>
 					<Slider
-						aria-label="Tốc độ nhịp"
+						aria-label={tr("Tốc độ nhịp")}
 						min={30}
 						max={240}
 						value={[bpm]}
@@ -172,18 +174,18 @@ export function Metronome({ audioContext, onPause, disabled, device }: Props) {
 							{running ? (
 								<>
 									<Pause size={17} />
-									Tạm dừng
+									{tr("Tạm dừng")}
 								</>
 							) : (
 								<>
 									<Play size={17} />
-									{position.current ? "Tiếp tục nhịp" : "Bắt đầu"}
+									{position.current ? tr("Tiếp tục nhịp") : tr("Bắt đầu")}
 								</>
 							)}
 						</Button>
 						<Button
 							variant="outline"
-							aria-label="Về phách đầu"
+							aria-label={tr("Về phách đầu")}
 							onClick={restart}
 						>
 							<RotateCcw size={17} />
@@ -192,7 +194,7 @@ export function Metronome({ audioContext, onPause, disabled, device }: Props) {
 				</div>
 				<div className="options">
 					<div className="row">
-						<label htmlFor="meter">Số chỉ nhịp</label>
+						<label htmlFor="meter">{tr("Số chỉ nhịp")}</label>
 						<Select
 							value={String(meter)}
 							onValueChange={(v) => {
@@ -213,7 +215,7 @@ export function Metronome({ audioContext, onPause, disabled, device }: Props) {
 						</Select>
 					</div>
 					<div className="row">
-						<label htmlFor="accent">Nhấn phách đầu</label>
+						<label htmlFor="accent">{tr("Nhấn phách đầu")}</label>
 						<Switch
 							id="accent"
 							checked={accent}
@@ -224,15 +226,16 @@ export function Metronome({ audioContext, onPause, disabled, device }: Props) {
 						/>
 					</div>
 					<div className="row">
-						<label htmlFor="count">Đếm vào một ô</label>
+						<label htmlFor="count">{tr("Đếm vào một ô")}</label>
 						<Switch id="count" checked={countIn} onCheckedChange={setCountIn} />
 					</div>
 				</div>
 				<div className="timing">
-					<h3>Độ lệch khi gõ</h3>
+					<h3>{tr("Độ lệch khi gõ")}</h3>
 					<p>
-						Bật nhịp rồi gõ 8 lần theo tiếng đếm. Kết quả được lưu riêng cho
-						thiết bị này.
+						{tr(
+							"Bật nhịp rồi gõ 8 lần theo tiếng đếm. Kết quả được lưu riêng cho thiết bị này.",
+						)}
 					</p>
 					<Button
 						variant="outline"
@@ -245,15 +248,15 @@ export function Metronome({ audioContext, onPause, disabled, device }: Props) {
 						}}
 					>
 						<Hand size={17} />
-						Gõ theo nhịp · {taps.length}/8
+						{tr(`Gõ theo nhịp · ${taps.length}/8`)}
 					</Button>
 					<p role="status">
 						{saved === null
-							? "Chưa hiệu chỉnh"
+							? tr("Chưa hiệu chỉnh")
 							: saved === 0
-								? "Đúng nhịp"
-								: `Gõ ${saved > 0 ? "muộn" : "sớm"} ${Math.abs(saved)} ms`}
-						{warning ? " · Không lưu được trên trình duyệt" : ""}
+								? tr("Đúng nhịp")
+								: tr(`Gõ ${saved > 0 ? "muộn" : "sớm"} ${Math.abs(saved)} ms`)}
+						{warning ? tr(" · Không lưu được trên trình duyệt") : ""}
 					</p>
 				</div>
 			</div>
