@@ -15,6 +15,7 @@ import {
 	chapters,
 	groups as themes,
 } from "../src/lib/learn/repertoire";
+import { rhythm } from "../src/lib/learn/rhythm";
 import { studyNote, targets } from "../src/lib/learn/trainer";
 import { workshops } from "../src/lib/learn/units";
 import { catalog } from "../src/lib/library/catalog";
@@ -77,7 +78,7 @@ test("Mọi nội dung giáo trình và thư viện có bản tiếng Anh", () =
 			...piece.warnings,
 		])
 			check(text, piece.id);
-	for (let n = 1; n <= 168; n++) check(assignment(n).title, String(n));
+	for (let n = 1; n <= 188; n++) check(assignment(n).title, String(n));
 	for (const text of [...chapters, ...themes]) check(text, "Giáo trình");
 	for (let n = 21; n <= 108; n++) check(note(n), "Phím");
 });
@@ -85,7 +86,7 @@ test("Mọi nội dung giáo trình và thư viện có bản tiếng Anh", () =
 test("Bản dịch giữ cùng cấu trúc với giáo trình và không mâu thuẫn", () => {
 	assert.deepEqual(
 		Object.keys(lessonsEn).sort(),
-		initial.map((l) => l.id),
+		[...initial, ...rhythm()].map((l) => l.id).sort(),
 	);
 	assert.deepEqual(
 		workshopsEn.map((w) => w[4].length),
@@ -105,7 +106,7 @@ test("Bản dịch giữ cùng cấu trúc với giáo trình và không mâu th
 
 // Files whose Vietnamese text is a Gemini prompt, a server log or a thrown bug.
 const internal =
-	/i18n\/|learn\/(units|foundation|course|repertoire)|server\/(lesson-context|screen|auth|readiness|startup|engrave)|assistant-tools/;
+	/i18n\/|learn\/(units|rhythm|meter|foundation|course|repertoire)|server\/(lesson-context|screen|auth|readiness|startup|engrave)|assistant-tools/;
 const notShown = new Set([
 	"Đang",
 	"bật đếm nhịp",

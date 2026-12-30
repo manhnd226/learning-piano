@@ -1,7 +1,7 @@
+import { meterOf } from "../src/lib/learn/meter";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { course } from "../src/lib/learn/course";
-import { ppq } from "../src/lib/practice/score";
 import { normalize } from "../src/lib/midi";
 import {
 	groups,
@@ -163,7 +163,7 @@ test("demo markers go dark on rests and persist through held beats", () => {
 			assert.deepEqual(sampleKeys(notes, -1), []);
 			assert.deepEqual(sampleKeys(notes, stop), []);
 			task.pattern.forEach((pitch, index) => {
-				const active = sampleKeys(notes, index * ppq);
+				const active = sampleKeys(notes, index * meterOf(task).pulse);
 				if (pitch === 0) assert.deepEqual(active, [], task.id);
 				if (pitch === -1) assert.ok(active.length, task.id);
 				if (pitch > 0) assert.ok(active.includes(pitch), task.id);

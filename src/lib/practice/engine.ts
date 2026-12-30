@@ -127,6 +127,8 @@ export class Judge {
 		readonly targets: Target[],
 		readonly wait: boolean,
 		private score = original,
+		/** Widest accepted error in milliseconds. */
+		limit = 150,
 	) {
 		const gaps = new Map<Target, number>(),
 			prior = new Map<number, Target>();
@@ -144,7 +146,7 @@ export class Judge {
 			note,
 			time: score.milliseconds(note.tick),
 			window: (rate: number) =>
-				Math.min(150 * rate, (gaps.get(note) ?? Infinity) / 2),
+				Math.min(limit * rate, (gaps.get(note) ?? Infinity) / 2),
 		}));
 	}
 	get next() {
@@ -252,11 +254,7 @@ export class Round {
 		readonly score = original,
 	) {
 		this.segment = section(settings, score);
-		this.judge = new Judge(
-			this.segment.targets,
-			patient(settings.mode),
-			score,
-		);
+		this.judge = new Judge(this.segment.targets, patient(settings.mode), score);
 		const lead = settings.mode === "tempo" || settings.mode === "stage" ? 2 : 0;
 		this.clock = new Transport(
 			this.segment.start - lead * ppq,

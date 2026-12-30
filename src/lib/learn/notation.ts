@@ -1,8 +1,10 @@
 import type { Exercise } from "./course";
+import { rhythmXml } from "./meter";
 import { targets } from "./trainer";
 import { ppq } from "../practice/score";
 import { engrave } from "../../server/engrave";
 export function exerciseXml(task: Exercise) {
+	if (task.source) return rhythmXml(task);
 	const notes = targets(task).map((n) => ({
 		...n,
 		spelling:

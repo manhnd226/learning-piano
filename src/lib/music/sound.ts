@@ -45,6 +45,21 @@ export function voice(
 		);
 	};
 }
+/** Soft click under an example, so its rhythm can be heard against the beat. */
+export function click(ctx: AudioContext, start: number, strong: boolean) {
+	const node = ctx.createOscillator();
+	const gain = ctx.createGain();
+	node.frequency.value = strong ? 1400 : 900;
+	gain.gain.setValueAtTime(strong ? 0.07 : 0.04, start);
+	gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.045);
+	node.connect(gain).connect(ctx.destination);
+	node.start(start);
+	node.stop(start + 0.05);
+	return () => {
+		gain.disconnect();
+		node.stop();
+	};
+}
 export class Monitor {
 	private active = new Map<number, () => void>();
 	update(ctx: AudioContext, event: InputEvent, state: PianoState) {

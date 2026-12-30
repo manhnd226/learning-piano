@@ -8,6 +8,7 @@ import {
 	today,
 	type Entry,
 } from "../src/lib/learn/progress";
+import { meterOf } from "../src/lib/learn/meter";
 import { Sequence, Timed, direction, targets } from "../src/lib/learn/trainer";
 import type { InputEvent } from "../src/lib/midi";
 import { key, motions, pose, span, whites } from "../src/lib/learn/hands";
@@ -40,9 +41,9 @@ function done(n: number, step: number, version = course[n - 1].version): Entry {
 		passed: true,
 	});
 }
-test("168 lessons, 336 unique tasks, prerequisite order and release fallback", () => {
+test("188 lessons, 376 unique tasks, prerequisite order and release fallback", () => {
 	const tasks = validate(course).flatMap((l) => l.exercises);
-	assert.equal(new Set(tasks.map((t) => t.id)).size, 336);
+	assert.equal(new Set(tasks.map((t) => t.id)).size, 376);
 	const broken = structuredClone(course);
 	broken[2].requires = ["04"];
 	assert.throws(() => validate(broken));
@@ -65,10 +66,11 @@ test("every exercise can be completed and its outcome passes validation", () => 
 			if (t.kind === "pulse") {
 				const run = new Timed(t, 60);
 				const notes = targets(t);
+				const { pulse } = meterOf(t);
 				const events = notes
 					.flatMap((n) => [
-						{ at: (n.tick / 480) * 1000, e: event(n.pitch) },
-						{ at: (n.end / 480) * 1000 - 40, e: event(n.pitch, "up") },
+						{ at: (n.tick / pulse) * 1000, e: event(n.pitch) },
+						{ at: (n.end / pulse) * 1000 - 40, e: event(n.pitch, "up") },
 					])
 					.sort((a, b) => a.at - b.at);
 				for (let beat = 0; beat < t.pattern.length; beat++) {
@@ -103,7 +105,7 @@ test("every exercise can be completed and its outcome passes validation", () => 
 			rows.push(row);
 		}
 	}
-	assert.equal(today(rows).completed, 168);
+	assert.equal(today(rows).completed, 188);
 });
 test("octave feedback, release, pedal order, and timed rest", () => {
 	assert.match(direction(60, 48), /quãng tám.*sang phải/);
@@ -167,7 +169,7 @@ test("distinct devices, retries, history and account isolation in SQLite", () =>
 test("Hoạt hình bàn tay nhấn đúng nốt của bài và luôn nằm trong khung nhìn", () => {
 	// Lesson 21 gives each hand its own exercise.
 	const notes = (id: string, hand: string) => {
-		const l = course[Number(id) - 1];
+		const l = course.find((l) => l.id === id) ?? course[0];
 		const task = id === "21" && hand === "T" ? l.exercises[1] : l.exercises[0];
 		return targets(task)
 			.filter((n) => task.hand !== "TP" || n.hand === hand)

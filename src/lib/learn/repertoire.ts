@@ -1,5 +1,9 @@
+import { tunes } from "./rhythm";
+
 // Four study pieces per chapter. Existing IDs and their scores remain stable.
-export const ends = [12, 24, 44, 68, 92, 112, 144, 168];
+// The rhythm chapter was added last but is taught right after reading the staff.
+export const ends = [12, 24, 44, 68, 92, 112, 144, 168, 188];
+const studied = 168;
 export const chapters = [
 	"Làm quen",
 	"Nốt và phách",
@@ -9,6 +13,7 @@ export const chapters = [
 	"Biểu cảm",
 	"Cinematic Piano",
 	"Làm chủ tác phẩm",
+	"Tiết tấu",
 ];
 export const moods = ["Trầm lắng", "Phiêu lưu", "Hùng tráng", "Cao trào"];
 export const groups = [
@@ -257,6 +262,8 @@ export const studies: Study[] = [
 	],
 ];
 export function assignment(n: number) {
+	if (n > studied)
+		return { ...tunes[n - studied - 1], mood: undefined, group: undefined };
 	const chapter = chapterOf(n),
 		start = (ends[chapter - 1] ?? 0) + 1;
 	const group = Math.floor(((n - start) * 4) / (ends[chapter] - start + 1));

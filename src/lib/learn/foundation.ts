@@ -1,4 +1,5 @@
 import { chapterOf } from "./repertoire";
+import type { Meter } from "./meter";
 import type { Target } from "../practice/score";
 
 // The first 24 lessons. Kept apart from the catalog so translations can read
@@ -10,6 +11,12 @@ export type Exercise = {
 	pattern: number[];
 	chords?: number[][];
 	part?: Target[];
+	/** Set when notes are shorter than a beat or a bar is not 4/4. */
+	meter?: Meter;
+	/** Written rhythm for the staff, in the notation of `meter.ts`. */
+	source?: string;
+	/** Suggested starting speed. */
+	bpm?: number;
 	blind: boolean;
 	hand: "T" | "P" | "TP";
 	criterion: string;

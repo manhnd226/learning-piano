@@ -3,6 +3,7 @@ import { note } from "../midi";
 import { Judge } from "../practice/engine";
 import { ppq, baseBpm, type Target } from "../practice/score";
 import type { Exercise } from "./course";
+import { meterOf } from "./meter";
 export type Outcome = { hits: number; errors: number; passed: boolean };
 export function studyNote(pitch: number) {
 	if (pitch === 70) return "Si♭4";
@@ -92,24 +93,51 @@ export class Sequence {
 export class Timed {
 	private judge: Judge;
 	private rate: number;
-	private long = new Map<number, number>();
+	/** Release times to check. `held` notes must also last long enough. */
+	private long = new Map<number, { end: number; held: boolean }>();
 	private faults = 0;
 	private held = new Set<number>();
 	private notes: Target[];
+	private pulse: number;
+	/** Quarter notes per minute. Differs from the click in 6/8. */
+	private quarter: number;
+	private limit = 150;
 	constructor(
 		private task: Exercise,
 		private bpm: number,
 	) {
 		this.notes = targets(task);
-		this.judge = new Judge(this.notes, false);
-		this.rate = bpm / baseBpm;
+		this.pulse = meterOf(task).pulse;
+		this.quarter = (bpm * this.pulse) / ppq;
+		this.rate = this.quarter / baseBpm;
+		if (task.meter) {
+			// Fast notes need a narrower window, or an uneven group would pass.
+			const onsets = [...new Set(this.notes.map((n) => n.tick))];
+			const gap = Math.min(...onsets.slice(1).map((t, i) => t - onsets[i]));
+			this.limit = Math.max(70, Math.min(150, 0.4 * this.ms(gap)));
+		}
+		this.judge = new Judge(this.notes, false, undefined, this.limit);
+	}
+	private ms(tick: number) {
+		return ((tick / ppq) * 60000) / this.quarter;
+	}
+	/** A short note only needs checking when silence follows it. */
+	private beforeRest(n: Target) {
+		return (
+			this.task.meter &&
+			n.end < this.pulse * this.task.pattern.length &&
+			!this.notes.some((other) => other.tick === n.end)
+		);
 	}
 	input(event: InputEvent, ms: number) {
 		const time = ms * this.rate;
 		if (event.kind === "up") {
 			this.held.delete(event.key);
 			const expected = this.long.get(event.key);
-			if (expected !== undefined && Math.abs(expected - ms) > 260)
+			if (
+				expected &&
+				(ms - expected.end > 260 || (expected.held && expected.end - ms > 260))
+			)
 				this.faults++;
 			this.long.delete(event.key);
 			this.judge.up(event.key, time, this.rate);
@@ -120,30 +148,33 @@ export class Timed {
 		if (delta === null) return "Chưa khớp nốt hoặc phách.";
 		const n = this.notes.find(
 			(n) =>
-				n.pitch === event.key &&
-				Math.abs(((n.tick / ppq) * 60000) / this.bpm - ms) <= 150,
+				n.pitch === event.key && Math.abs(this.ms(n.tick) - ms) <= this.limit,
 		);
-		if (n && n.end - n.tick > ppq)
-			this.long.set(n.pitch, ((n.end / ppq) * 60000) / this.bpm);
+		if (n) {
+			const held = n.end - n.tick > ppq;
+			if (held || this.beforeRest(n))
+				this.long.set(n.pitch, { end: this.ms(n.end), held });
+		}
 		return Math.abs(delta) < 40
 			? "Đúng phách"
 			: `${(delta < 0 ? "Sớm " : "Muộn ") + Math.round(Math.abs(delta))} ms`;
 	}
 	beat(index: number) {
 		// A note may enter up to 150 ms before the end of a rest.
-		for (const [key, end] of this.long) {
+		for (const [key, { end }] of this.long) {
 			if ((index * 60000) / this.bpm > end + 260) {
 				this.faults++;
 				this.long.delete(key);
 			}
 		}
-		if (this.task.pattern[index] === 0 && this.held.size) this.faults++;
+		if (!this.task.meter && this.task.pattern[index] === 0 && this.held.size)
+			this.faults++;
 	}
 	finish(): Outcome {
 		const { hits, misses, extras } = this.judge.summary();
 		const end = (this.task.pattern.length * 60000) / this.bpm;
 		const overheld = [...this.long.values()].filter(
-			(ms) => ms < end - 260,
+			(n) => n.end < end - 260,
 		).length;
 		const errors = misses + extras + this.faults + overheld;
 		return { passed: errors === 0, hits, errors };

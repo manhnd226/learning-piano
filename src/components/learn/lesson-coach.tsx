@@ -17,8 +17,8 @@ import { Progress } from "@/components/ui/progress";
 import { SheetClose } from "@/components/ui/sheet";
 import type { Exercise, Lesson } from "@/lib/learn/course";
 import { studyNote } from "@/lib/learn/trainer";
-import { voice } from "@/lib/music/sound";
-import { ppq } from "@/lib/practice/score";
+import { meterOf, pulsesPerBar } from "@/lib/learn/meter";
+import { click, voice } from "@/lib/music/sound";
 import {
 	groups,
 	type LessonContext,
@@ -257,8 +257,10 @@ function Rehearsal({ lesson, task, piano }: Props) {
 			trial.start,
 			trial.end,
 		);
+		const { pulse } = meterOf(task);
 		const start = ctx.currentTime + 0.08;
-		const time = (tick: number) => start + ((tick - first) * 60) / (bpm * ppq);
+		const time = (tick: number) =>
+			start + ((tick - first) * 60) / (bpm * pulse);
 		clearTimeout(tellTimer.current);
 		pointAt(null);
 		propose(null);
@@ -266,7 +268,7 @@ function Rehearsal({ lesson, task, piano }: Props) {
 		setSpeed(bpm);
 		heard(true);
 		play({ index: trial.start, keys: [] });
-		const stops = notes.map((n) =>
+		const stops: ((cut?: boolean) => void)[] = notes.map((n) =>
 			voice(
 				ctx,
 				n.pitch,
@@ -275,6 +277,15 @@ function Rehearsal({ lesson, task, piano }: Props) {
 				time(Math.min(stop, n.end)) - 0.025,
 			),
 		);
+		if (task.meter)
+			for (let at = Math.ceil(first / pulse) * pulse; at < stop; at += pulse)
+				stops.push(
+					click(
+						ctx,
+						time(at),
+						(at / pulse) % pulsesPerBar(meterOf(task)) === 0,
+					),
+				);
 		let frame = 0,
 			lastTick = -1;
 		const paint = () => {
@@ -285,7 +296,7 @@ function Rehearsal({ lesson, task, piano }: Props) {
 				resolve("Mẫu đã phát xong. Đến lượt người học.");
 				return;
 			}
-			const tick = first + Math.floor(((now - start) * bpm * ppq) / 60);
+			const tick = first + Math.floor(((now - start) * bpm * pulse) / 60);
 			if (
 				(tick >= first &&
 					notes.some(

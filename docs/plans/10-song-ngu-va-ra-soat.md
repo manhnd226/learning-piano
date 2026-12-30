@@ -46,7 +46,7 @@ Production mặc định chỉ mở 24 bài đầu theo `COURSE_RELEASE`. Ngư�
 
 Giữ mã và phiên bản cũ. Thêm nội dung bằng phiên bản giáo trình mới. Số bài là ước lượng để duyệt.
 
-1. **Tiết tấu, khoảng 20 bài.** Móc đơn, dấu nối, chấm dôi, 3/4, 6/8, móc kép, chùm ba và đảo phách. Cần mở rộng định dạng bài tập vì hiện mỗi ô chỉ là một phách. Nên làm trước vì các phần sau đều cần.
+1. **Tiết tấu, khoảng 20 bài.** Đã làm tại [Phase 11](11-tiet-tau.md). Móc đơn, dấu nối, chấm dôi, 3/4, 6/8, móc kép, chùm ba và đảo phách. Cần mở rộng định dạng bài tập vì hiện mỗi ô chỉ là một phách. Nên làm trước vì các phần sau đều cần.
 2. **Đưa 29 bài quen thuộc vào lộ trình.** Xếp theo độ khó, thêm số ngón và gắn mỗi bài với kỹ năng vừa học. Phần này tận dụng nội dung đã có.
 3. **Gam và giọng, khoảng 24 bài.** Gam hai tay, hóa biểu, Sol, Rê, Fa, Si giáng trưởng cùng La, Mi, Rê thứ, hợp âm bảy át và vòng hòa âm.
 4. **Chấm lực và pedal từ MIDI.** Đo tăng giảm lực, cân bằng hai tay và thời điểm đổi pedal cho chương 6 và 7.

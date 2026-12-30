@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { course, versions, validate } from "../src/lib/learn/course";
 import { assignment, ends, studies } from "../src/lib/learn/repertoire";
 import { catalog } from "../src/lib/library/catalog";
+import { songs } from "../src/lib/library/songs";
 import { targets } from "../src/lib/learn/trainer";
 import { exerciseXml } from "../src/lib/learn/notation";
 import { parseMusic } from "../src/server/import-music";
@@ -11,7 +12,7 @@ assert.deepEqual(
 	versions.map((v) => v.length),
 	[24, ...ends.slice(1)],
 );
-assert.equal(new Set(course.map((l) => l.skill)).size, 168);
+assert.equal(new Set(course.map((l) => l.skill)).size, 188);
 assert.equal(new Set(studies.map((s) => s[0])).size, 32);
 assert.equal(catalog.length, 32);
 const fingerprints = new Set<string>();
@@ -35,7 +36,7 @@ for (const piece of catalog) {
 assert.equal(fingerprints.size, 32);
 for (const l of course) {
 	const study = assignment(+l.id);
-	const piece = catalog.find((p) => p.id === study.id);
+	const piece = [...catalog, ...songs].find((p) => p.id === study.id);
 	assert.ok(piece && study.a >= 1 && study.b <= piece.music.measures.length);
 	for (const task of l.exercises) {
 		const notes = targets(task);
@@ -52,7 +53,7 @@ for (const l of course) {
 	}
 }
 console.log(
-	"Đã kiểm tra 168 bài, 336 bài tập và đối chiếu khuông với dữ liệu phát của 32 tác phẩm.",
+	"Đã kiểm tra 188 bài, 376 bài tập và đối chiếu khuông với dữ liệu phát của 32 tác phẩm.",
 );
 
 if (process.argv.includes("--matrix")) {
@@ -74,7 +75,7 @@ if (process.argv.includes("--matrix")) {
 		[
 			"# Ma trận giáo trình Phase 07",
 			"",
-			"Tạo lại bằng `pnpm exec tsx scripts/course.ts --matrix`. BPM là tốc độ đích của tác phẩm. Các bài theo nhịp cho phép tập chậm. Xem [trạng thái nghiệm thu](07-noi-dung.md).",
+			"Bài 169–188 thuộc [chương Tiết tấu](11-tiet-tau.md), học sau bài 44. Tạo lại bằng `pnpm exec tsx scripts/course.ts --matrix`. BPM là tốc độ đích của tác phẩm. Các bài theo nhịp cho phép tập chậm. Xem [trạng thái nghiệm thu](07-noi-dung.md).",
 			"",
 			"| Bài | Bài nền | Kỹ năng cần đạt | Bài tập và cách kiểm tra | Áp dụng | BPM |",
 			"|---|---|---|---|---|---:|",

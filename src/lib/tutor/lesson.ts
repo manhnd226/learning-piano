@@ -1,4 +1,5 @@
 import type { Exercise } from "../learn/course";
+import { meterOf } from "../learn/meter";
 import { direction, targets, studyNote } from "../learn/trainer";
 import type { InputEvent } from "../midi";
 import { ppq } from "../practice/score";
@@ -42,7 +43,9 @@ export function groups(task: Exercise): Group[] {
 		.map((tick, i) => {
 			const at = notes.filter((n) => n.tick === tick);
 			const keys = [...new Set(at.map((n) => n.pitch))];
-			const finger = Number(fingers[task.id]?.[i]) || undefined;
+			const finger =
+				Number(fingers[task.id]?.[i]) ||
+				(task.meter && at.length === 1 ? at[0].finger : undefined);
 			const hand =
 				task.hand === "T" ||
 				(task.hand === "TP" && at.every((n) => n.hand === "T"))
@@ -89,7 +92,7 @@ export function sampleRange(
 	end: number,
 ) {
 	const first = start === 0 ? 0 : steps[start].tick;
-	const stop = steps[end]?.tick ?? task.pattern.length * ppq;
+	const stop = steps[end]?.tick ?? task.pattern.length * meterOf(task).pulse;
 	return {
 		first,
 		stop,

@@ -848,6 +848,21 @@ progress {
 .sequence [data-current="true"] {
 	border-color: var(--color-primary);
 }
+/* Counted notes read left to right. Only simultaneous notes are stacked. */
+.school .sequence [data-counted] {
+	display: flex;
+	gap: 12px;
+}
+.sequence [data-counted] b {
+	display: grid;
+	justify-items: center;
+	margin: 0;
+}
+.sequence small {
+	margin: 0;
+	color: var(--color-muted);
+	font-weight: 400;
+}
 .text-left-hand {
 	color: var(--color-left);
 }

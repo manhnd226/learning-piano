@@ -57,6 +57,8 @@ Khuông SVG trên nền background dùng vạch primary. Nốt rơi canh theo h�
 
 Trang chủ ưu tiên bài đang học và giải thích lý do đề xuất. Hiển thị số bài đã hoàn thành kèm Progress của shadcn. Dùng Accordion cho từng chương, lỗi thường gặp và lịch sử. Mỗi bài có bốn bước rõ ràng, đánh dấu bước hiện tại bằng chữ và viền primary, bước đã qua bằng dấu kiểm và success. Các bước đã mở là nút bấm được, phím ← → chuyển qua lại giữa chúng. Khóa chuyển bước khi đang chơi hoặc phát mẫu. Khi đàn mô phỏng, thanh trượt hoặc bảng đang mở giữ focus, mũi tên thuộc về thành phần đó.
 
+Trong chương Tiết tấu, mỗi ô là một phách và ghi cách đếm phía trên tên nốt. Các nốt trong ô xếp ngang theo thứ tự chơi. Chỉ xếp dọc khi nhấn cùng lúc.
+
 Phần giải thích có hình minh họa cạnh ví dụ, chuyển hình lên trên ở màn hình dọc. Đặt điều khiển và phản hồi sát bàn phím. Khi tự tìm nốt, bỏ chấm chỉ phím và nhãn quãng tám. Phân biệt tự đánh giá, mô phỏng và MIDI bằng chữ. Luôn hiển thị trạng thái đồng bộ.
 
 Bài về đặt ngón, luồn ngón và dời tay dùng bàn tay động nhìn từ trên xuống. Bàn tay dùng skin, skin-line và nail. Cổ tay áo và vùng tay sắp đến dùng right cho tay phải, left cho tay trái. Phím đang nhấn dùng primary. Ngón cái dưới lòng bàn tay vẽ bằng nét đứt. Luôn kèm câu mô tả động tác, nút dừng và nút xem từng động tác. Không tự chạy khi thiết bị yêu cầu giảm chuyển động.

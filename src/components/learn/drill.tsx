@@ -23,7 +23,8 @@ import {
 	studyNote,
 	type Outcome,
 } from "@/lib/learn/trainer";
-import { voice } from "@/lib/music/sound";
+import { counted, meterOf, pulsesPerBar } from "@/lib/learn/meter";
+import { click, voice } from "@/lib/music/sound";
 import { ClickTrack } from "@/lib/music/clock";
 import { offsetKey } from "@/lib/music/calibration";
 import { note } from "@/lib/midi";
@@ -32,6 +33,9 @@ import { Notation } from "./notation";
 import { ppq } from "@/lib/practice/score";
 import { useReportPosition, useReportScreen } from "@/components/tutor/screen";
 import { useTr } from "@/components/locale";
+
+// Narrow cells have no room for "Đô giữa (C4)".
+const shortNote = (pitch: number) => (pitch === 60 ? "Đô4" : studyNote(pitch));
 
 export function Drill({
 	lesson,
@@ -61,13 +65,16 @@ export function Drill({
 	const [playing, demo] = useState(false);
 	const [index, point] = useState(0);
 	const [hint, toggle] = useState(!task.blind && (last?.hints ?? true));
-	const [bpm, tempo] = useState(last?.bpm ?? 60);
+	const [bpm, tempo] = useState(last?.bpm ?? task.bpm ?? 60);
 	const [feedback, say] = useState(
 		last && !last.passed ? "Lượt trước chưa đạt. Hãy thử lại." : "",
 	);
 	const cancel = useRef<() => void>(() => {});
 	const timed = task.kind === "pulse";
 	const busy = running || playing;
+	const notes = targets(task);
+	const metre = meterOf(task);
+	const { pulse, lead } = metre;
 	// Layout effect: a key pressed right after Start must already see the lock.
 	useLayoutEffect(() => {
 		onBusy(busy);
@@ -76,15 +83,16 @@ export function Drill({
 	useReportScreen({ busy: playing || (running && timed) });
 	useReportPosition(() => ({
 		tick:
-			running && task.kind !== "pedal" ? Math.max(0, index) * ppq : undefined,
+			running && task.kind !== "pedal" ? Math.max(0, index) * pulse : undefined,
 		keys: piano.state.held,
 		said: feedback || undefined,
 	}));
-	const notes = targets(task);
 	const beats = task.pattern.map((pitch, i) => ({
 		pitch,
-		tick: i * ppq,
-		keys: notes.filter((n) => n.tick === i * ppq).map((n) => n.pitch),
+		tick: i * pulse,
+		keys: notes
+			.filter((n) => n.tick >= i * pulse && n.tick < (i + 1) * pulse)
+			.map((n) => n.pitch),
 	}));
 	const pedal = task.kind === "pedal" || lesson.id === "12";
 	useEffect(() => {
@@ -123,8 +131,8 @@ export function Drill({
 		demo(true);
 		say("Đang phát mẫu");
 		const start = ctx.currentTime + 0.06;
-		const duration = 60 / bpm;
-		const stops = targets(task).map((n) =>
+		const duration = (60 / bpm) * (ppq / pulse);
+		const stops: ((cut?: boolean) => void)[] = notes.map((n) =>
 			voice(
 				ctx,
 				n.pitch,
@@ -133,12 +141,17 @@ export function Drill({
 				start + (n.end / ppq) * duration - 0.04,
 			),
 		);
+		if (task.meter)
+			for (const i of task.pattern.keys())
+				stops.push(
+					click(ctx, start + (i * 60) / bpm, i % pulsesPerBar(metre) === 0),
+				);
 		const timer = setTimeout(
 			() => {
 				demo(false);
 				say("Đến lượt bạn.");
 			},
-			task.pattern.length * duration * 1000 + 100,
+			((task.pattern.length * 60) / bpm) * 1000 + 100,
 		);
 		cancel.current = () => {
 			clearTimeout(timer);
@@ -191,12 +204,12 @@ export function Drill({
 		const test = new Timed(task, bpm);
 		let zero: number | undefined;
 		let alive = true;
-		point(-4);
+		point(-lead);
 		const track = new ClickTrack(audio, (p) => {
 			if (!alive) return;
 			zero = p.time - (p.index * 60) / bpm;
 			if (p.index < 0) {
-				say(`Đếm vào · ${p.index + 5} / 4`);
+				say(`Đếm vào · ${p.index + lead + 1} / ${lead}`);
 				return;
 			}
 			test.beat(p.index);
@@ -210,6 +223,8 @@ export function Drill({
 			if (p.index === 0) say("Bắt đầu chơi");
 		});
 		track.bpm = bpm;
+		track.meter = pulsesPerBar(metre);
+		track.lead = lead;
 		onInput.current = (e) => {
 			if (zero === undefined) return;
 			const reply = test.input(e, (audio.currentTime - zero) * 1000 - offset);
@@ -358,20 +373,30 @@ export function Drill({
 					{beats.map(({ pitch, tick, keys }, i) => (
 						<span
 							key={tick}
+							data-counted={task.meter ? true : undefined}
 							data-current={i === index && running && !task.blind}
 						>
-							{pitch <= 0
-								? pitch === 0
-									? tr("Nghỉ")
-									: tr("Giữ")
-								: keys.map((k) => (
-										<b
-											key={k}
-											className={k < 60 ? "text-left-hand" : "text-right-hand"}
-										>
-											{tr(k < 60 ? "T" : "P")} {tr(studyNote(k))}{" "}
+							{task.meter
+								? counted(notes, i, metre).map(({ count, note: n, held }) => (
+										<b key={count} className={n && "text-right-hand"}>
+											<small>{count}</small>
+											{tr(n ? shortNote(n.pitch) : held ? "Giữ" : "Nghỉ")}{" "}
 										</b>
-									))}
+									))
+								: pitch <= 0
+									? pitch === 0
+										? tr("Nghỉ")
+										: tr("Giữ")
+									: keys.map((k) => (
+											<b
+												key={k}
+												className={
+													k < 60 ? "text-left-hand" : "text-right-hand"
+												}
+											>
+												{tr(k < 60 ? "T" : "P")} {tr(studyNote(k))}{" "}
+											</b>
+										))}
 						</span>
 					))}
 				</div>
@@ -389,7 +414,7 @@ export function Drill({
 				<p role="status">
 					{tr(feedback) ||
 						(timed
-							? tr("Nghe 4 phách đếm vào trước khi chơi.")
+							? tr(`Nghe ${lead} phách đếm vào trước khi chơi.`)
 							: tr("Nhấn Bắt đầu trước khi chơi."))}
 				</p>
 				{pedal && !selected ? (

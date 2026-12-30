@@ -12,6 +12,8 @@ export class ClickTrack {
 	private last?: Pulse;
 	bpm = 80;
 	meter = 4;
+	/** Clicks in the count-in. One bar unless set. */
+	lead?: number;
 	accent = true;
 	constructor(
 		private audio: AudioContext,
@@ -19,7 +21,7 @@ export class ClickTrack {
 	) {}
 	start(countIn: boolean, position = 0) {
 		this.stop();
-		this.index = countIn ? -this.meter : position;
+		this.index = countIn ? -(this.lead ?? this.meter) : position;
 		this.next = this.audio.currentTime + 0.08;
 		this.last = undefined;
 		this.schedule();

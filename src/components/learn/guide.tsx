@@ -142,7 +142,7 @@ function Walkthrough({ lesson, task }: Props) {
 	const [i, go] = useState(0);
 	const action =
 		task?.kind === "pulse"
-			? "Chọn tốc độ chậm. Nhấn Bắt đầu, nghe đủ bốn tiếng đếm rồi chơi. Các nốt cùng cột được nhấn cùng lúc."
+			? "Chọn tốc độ chậm. Nhấn Bắt đầu, nghe hết tiếng đếm vào rồi chơi. Các nốt cùng cột được nhấn cùng lúc."
 			: task?.kind === "self"
 				? "Thực hiện chậm rồi tự đối chiếu. Chỉ chọn Tôi đã làm được khi bạn thấy thoải mái."
 				: task?.kind === "pedal"

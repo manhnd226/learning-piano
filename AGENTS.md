@@ -14,6 +14,7 @@
 - Khi đổi thư viện, chạy `pnpm test:learn` với SQLite tạm. Dùng thời điểm gốc để phát và chấm MIDI. Giữ bản riêng trong SQLite, chỉ dựng khuông từ dữ liệu đã kiểm tra. Đọc [Phase 06](docs/plans/06-gia-su.md) trước khi nối gia sư. Không tự gửi tệp sang Gemini.
 - Khi đổi gia sư, giữ kế hoạch dùng được khi thiếu Gemini. Chạy `pnpm test:learn` với mic và Gemini mô phỏng, kiểm tra dữ liệu gửi đi, lệnh ngoài phạm vi và dọn mic. Không xem ca mô phỏng là xác nhận Free Tier thật. Đọc [Phase 07](docs/plans/07-noi-dung.md) trước khi mở rộng giáo trình.
 
+- Bài có nốt nhỏ hơn một phách hoặc không phải nhịp 4/4 dùng `meter` và `source` trong `src/lib/learn/meter.ts`. Thứ tự học khác thứ tự mã từ bản 9, tìm bài theo `id`, không theo vị trí. Xem [Phase 11](docs/plans/11-tiet-tau.md).
 - Khi đổi nội dung, chạy `pnpm exec tsx scripts/course.ts --matrix` và rà soát ma trận. Giữ riêng kết quả kiểm thử dữ liệu và nghe chơi trên đàn thật. Đọc [Phase 08](docs/plans/08-van-hanh.md) trước khi triển khai production.
 - Khi sửa vận hành, chạy thử image và phục hồi trên volume tách biệt theo [hướng dẫn VPS](docs/van-hanh.md). Không đưa dữ liệu, khóa hoặc bản sao vào image. Tách kết quả thử local khỏi nghiệm thu trên tên miền thật.
 - Giữ lượt thử của Gia sư tách khỏi lượt chấm điểm. Thử cả bàn phím mô phỏng và sự kiện MIDI, kiểm tra xác nhận lệnh, dọn phiên Live và khả năng tập khi không có khóa.

@@ -52,7 +52,8 @@ export function Hub({
 	const { events, sync, message } = useLearning(initial, partition);
 	const lessons = versions[revision - 1];
 	const count = lessons.length;
-	const visible = chapters.slice(0, lessons[count - 1].chapter + 1);
+	// Teaching order, not the order in which chapters were written.
+	const visible = [...new Set(lessons.map((l) => l.chapter))];
 	const rec = today(events, lessons);
 	const next = lessons.find((l) => l.id === rec.id) ?? lessons[0];
 	const selected = lessons.find((l) => l.id === id);
@@ -108,7 +109,7 @@ export function Hub({
 				<span>
 					{selected
 						? tr(
-								`Chương ${selected.chapter + 1} · ${chapters[selected.chapter]}`,
+								`Chương ${visible.indexOf(selected.chapter) + 1} · ${chapters[selected.chapter]}`,
 							)
 						: view === "home"
 							? tr("Hôm nay")
@@ -133,7 +134,7 @@ export function Hub({
 						total={count}
 						events={events}
 						sync={sync}
-						nextId={lessons[Number(selected.id)]?.id}
+						nextId={lessons[lessons.indexOf(selected) + 1]?.id}
 					/>
 				</CoachContext.Provider>
 			) : view === "home" ? (
@@ -218,13 +219,15 @@ export function Hub({
 						defaultValue={[String(next.chapter)]}
 						className="chapters"
 					>
-						{visible.map((name, index) => {
-							const items = lessons.filter((l) => l.chapter === index);
+						{visible.map((chapter, index) => {
+							const items = lessons.filter((l) => l.chapter === chapter);
 							return (
-								<AccordionItem key={name} value={String(index)}>
+								<AccordionItem key={chapter} value={String(chapter)}>
 									<AccordionTrigger>
 										<span className="chapter-index">0{index + 1}</span>
-										<span className="chapter-name">{tr(name)}</span>
+										<span className="chapter-name">
+											{tr(chapters[chapter])}
+										</span>
 										<span className="text-muted">
 											{items.filter((l) => status(l, events).done).length} /{" "}
 											{items.length}
@@ -241,11 +244,12 @@ export function Hub({
 												>
 													<span>{l.id}</span>
 													<div>
-														{index === 6 && (Number(l.id) - 113) % 8 === 0 && (
-															<p className="eyebrow">
-																{tr(groups[(Number(l.id) - 113) / 8])}
-															</p>
-														)}
+														{chapter === 6 &&
+															(Number(l.id) - 113) % 8 === 0 && (
+																<p className="eyebrow">
+																	{tr(groups[(Number(l.id) - 113) / 8])}
+																</p>
+															)}
 														<strong>
 															{ends.includes(Number(l.id))
 																? tr("Tự kiểm tra · ")

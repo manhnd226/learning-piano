@@ -71,13 +71,13 @@ try {
 	await scan(page, "/");
 
 	await page.goto("/learn");
-	// Opening every chapter shows all 168 titles and goals.
+	// Opening every chapter shows all 188 titles and goals.
 	for (const chapter of await page
 		.locator('.chapters [data-slot="accordion-trigger"], .chapters h3 button')
 		.all())
 		if ((await chapter.getAttribute("aria-expanded")) === "false")
 			await chapter.click();
-	assert.equal(await page.locator(".chapters .lesson-row").count(), 168);
+	assert.equal(await page.locator(".chapters .lesson-row").count(), 188);
 	await scan(page, "/learn");
 
 	for (const id of [
@@ -91,6 +91,8 @@ try {
 		"81",
 		"113",
 		"168",
+		"178",
+		"185",
 	]) {
 		await page.goto(`/learn/${id}`);
 		await page.locator("h1").waitFor();

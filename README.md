@@ -1,6 +1,6 @@
 # Aria Piano
 
-Phòng tập piano bằng tiếng Việt và tiếng Anh cho Yamaha YDP-105. Đổi ngôn ngữ bằng nút **EN** hoặc **VI** ở đầu trang. Ứng dụng có gia sư cá nhân, 61 bản nhạc tích hợp gồm bài quen thuộc, Giáng sinh, cổ điển và điện ảnh nguyên bản, 168 bài học, 336 bài tập và phòng luyện với khuông nhạc, nốt rơi và chấm điểm. Xem [kế hoạch](docs/plans/README.md), [quy chuẩn giao diện](DESIGN.md) và [hướng dẫn agent](AGENTS.md).
+Phòng tập piano bằng tiếng Việt và tiếng Anh cho Yamaha YDP-105. Đổi ngôn ngữ bằng nút **EN** hoặc **VI** ở đầu trang. Ứng dụng có gia sư cá nhân, 61 bản nhạc tích hợp gồm bài quen thuộc, Giáng sinh, cổ điển và điện ảnh nguyên bản, 188 bài học, 376 bài tập và phòng luyện với khuông nhạc, nốt rơi và chấm điểm. Xem [kế hoạch](docs/plans/README.md), [quy chuẩn giao diện](DESIGN.md) và [hướng dẫn agent](AGENTS.md).
 
 ## Mở trên máy cá nhân
 
@@ -45,11 +45,11 @@ Trong bài học, nhấn **Hướng dẫn**. Nếu đang chơi hoặc nghe mẫu
 Sau khi đăng nhập, [trang chủ](http://localhost:3100/) đề xuất bài tiếp theo. Mở [giáo trình](http://localhost:3100/learn) để chọn bài hoặc học lại. Bắt đầu với [bài 01](http://localhost:3100/learn/01) để thử kết nối, [bài 07](http://localhost:3100/learn/07) để tìm Đô giữa và [bài 24](http://localhost:3100/learn/24) để thử chơi tám phách.
 
 - Đọc ví dụ, chọn **Vào bài tập**. Tự kiểm tra tư thế theo hình. Khi thấy bàn phím, chọn **Kết nối đàn** để dùng USB hoặc chạm phím mô phỏng. Bật **Tiếng web** khi cần. Chọn **Bắt đầu** trước khi chơi.
-- Bài theo nhịp có bốn tiếng đếm vào. Mỗi ô trên màn hình ứng với một phách. T chỉ tay trái, P chỉ tay phải. Mở **Lỗi thường gặp và cách sửa** nếu chưa đạt.
+- Bài theo nhịp có tiếng đếm vào, thường là bốn tiếng, nhịp 3/4 có ba tiếng. Mỗi ô trên màn hình ứng với một phách. T chỉ tay trái, P chỉ tay phải. Mở **Lỗi thường gặp và cách sửa** nếu chưa đạt.
 - Nếu mất mạng sau khi đã tải bài, có thể hoàn thành bài trong trang đang mở. Giữ dữ liệu trình duyệt. Chờ trạng thái **Đã đồng bộ** trước khi chuyển thiết bị. Đăng nhập cùng tài khoản trên cùng máy chủ để tiếp tục. Localhost của hai máy có hai cơ sở dữ liệu riêng.
 - Từ [bài 113](http://localhost:3100/learn/113), tập hợp âm rải, mẫu lặp, giai điệu nổi và cao trào. Trong bài học, mở **Áp dụng** để tập đúng đoạn nhạc. Đến [bài 168](http://localhost:3100/learn/168), thử chơi trọn bài ở chế độ Biểu diễn.
 - Trong [thư viện](http://localhost:3100/library), chọn **Chọn làm mục tiêu**, chọn bài bổ trợ và ô đầu, ô cuối. Với nhạc tự nhập, tự chọn kỹ năng. Mở [Gia sư](http://localhost:3100/tutor) để luyện đoạn này. Nếu đã chọn thủ công một kỹ năng cho hôm nay, chuyển về tự động để dùng bài bổ trợ.
-- Local mặc định dùng `COURSE_RELEASE=8`. Compose production vẫn mặc định bản 2. Đặt biến này trong môi trường và khởi động lại hoặc tạo lại container để chọn phiên bản. Bản 1 và 2 gồm 24 bài, bản 3–8 lần lượt mở đến bài 44, 68, 92, 112, 144 và 168. Đổi phiên bản giữ nguyên lịch sử SQLite. Mục tiêu cần bài chưa mở sẽ tạm ẩn. Biến này chỉ giới hạn giáo trình, thư viện vẫn có 61 bản.
+- Local mặc định dùng `COURSE_RELEASE=9`. Compose production vẫn mặc định bản 2. Đặt biến này trong môi trường và khởi động lại hoặc tạo lại container để chọn phiên bản. Bản 1 và 2 gồm 24 bài, bản 3–8 lần lượt mở đến bài 44, 68, 92, 112, 144 và 168. Bản 9 thêm 20 bài [Tiết tấu](docs/plans/11-tiet-tau.md), mã 169–188, đặt ngay sau bài 44. Đổi phiên bản giữ nguyên lịch sử SQLite. Mục tiêu cần bài chưa mở sẽ tạm ẩn. Biến này chỉ giới hạn giáo trình, thư viện vẫn có 61 bản.
 
 ## Thử YDP-105
 

@@ -1,8 +1,20 @@
 import { advanced } from "./advanced";
 import { initial, type Lesson } from "./foundation";
 import { ends, chapterOf } from "./repertoire";
+import { rhythm, rhythmStart } from "./rhythm";
 export { chapters } from "./repertoire";
 export type { Exercise, Lesson } from "./foundation";
+/** Lessons in teaching order. The rhythm chapter follows lesson 44. */
+function order(count: number) {
+	const ids = Array.from({ length: count }, (_, i) => i + 1);
+	return count < rhythmStart
+		? ids
+		: [
+				...ids.slice(0, 44),
+				...ids.slice(rhythmStart - 1),
+				...ids.slice(44, rhythmStart - 1),
+			];
+}
 const revised = initial.map((l) =>
 	l.id === "07"
 		? {
@@ -18,9 +30,11 @@ export function validate(course: Lesson[]) {
 		throw Error("Thiếu bài trong chương");
 	const seen = new Set<string>(),
 		ids = new Set<string>();
+	const sequence = order(course.length);
 	for (const [index, l] of course.entries()) {
+		const n = sequence[index];
 		if (
-			l.id !== String(index + 1).padStart(2, "0") ||
+			l.id !== String(n).padStart(2, "0") ||
 			l.requires.some((id) => !seen.has(id)) ||
 			!Number.isInteger(l.version) ||
 			l.version < 1 ||
@@ -28,7 +42,7 @@ export function validate(course: Lesson[]) {
 				(t) => !t.trim(),
 			) ||
 			l.exercises.length !== 2 ||
-			l.chapter !== chapterOf(index + 1)
+			l.chapter !== chapterOf(n)
 		)
 			throw Error(`Bài lỗi ${l.id}`);
 		seen.add(l.id);
@@ -66,16 +80,18 @@ export function release(candidate: Lesson[], previous: Lesson[]) {
 	}
 }
 const expanded = [...revised, ...advanced()];
+const numbered = [...expanded, ...rhythm()];
 export const versions = [
 	initial,
 	revised,
-	...ends.slice(2).map((end) => expanded.slice(0, end)),
+	...ends.slice(2, -1).map((end) => expanded.slice(0, end)),
+	order(numbered.length).map((n) => numbered[n - 1]),
 ];
 export const course = validate(versions[versions.length - 1]);
 
 export function lookup(id: string, version: number) {
 	for (const release of versions) {
-		const l = release[Number(id) - 1];
-		if (l?.id === id && l.version === version) return l;
+		const l = release.find((l) => l.id === id && l.version === version);
+		if (l) return l;
 	}
 }

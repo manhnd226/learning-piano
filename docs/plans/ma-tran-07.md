@@ -1,6 +1,6 @@
 # Ma trận giáo trình Phase 07
 
-Tạo lại bằng `pnpm exec tsx scripts/course.ts --matrix`. BPM là tốc độ đích của tác phẩm. Các bài theo nhịp cho phép tập chậm. Xem [trạng thái nghiệm thu](07-noi-dung.md).
+Bài 169–188 thuộc [chương Tiết tấu](11-tiet-tau.md), học sau bài 44. Tạo lại bằng `pnpm exec tsx scripts/course.ts --matrix`. BPM là tốc độ đích của tác phẩm. Các bài theo nhịp cho phép tập chậm. Xem [trạng thái nghiệm thu](07-noi-dung.md).
 
 | Bài | Bài nền | Kỹ năng cần đạt | Bài tập và cách kiểm tra | Áp dụng | BPM |
 |---|---|---|---|---|---:|
@@ -48,6 +48,26 @@ Tạo lại bằng `pnpm exec tsx scripts/course.ts --matrix`. BPM là tốc đ�
 | 42 · Si giáng | 41 | Tìm Si giáng ngay bên trái Si. | 42-1 · Theo nhịp / 42-2 · Theo nhịp | Ô cửa sáng · ô 3–4 | 75 |
 | 43 · Trở về nốt tự nhiên | 42 | Sau khoảng nghỉ chơi Fa tự nhiên, nghe sự khác biệt. | 43-1 · Theo nhịp / 43-2 · Theo nhịp | Ô cửa sáng · ô 4–5 | 75 |
 | 44 · Đọc hai khóa luân phiên | 43 | Đổi mắt giữa bè trầm và bè cao, giữ đủ tám phách. | 44-1 · Theo nhịp / 44-2 · Theo nhịp | Ô cửa sáng · ô 5–6 | 75 |
+| 169 · Hai móc đơn trong một phách | 44 | Chia một phách thành hai phần bằng nhau. | 169-1 · Theo nhịp / 169-2 · Theo nhịp | Hot Cross Buns · ô 1–4 | 72 |
+| 170 · Móc đơn đi liền bậc | 169 | Đổi ngón đều trên các móc đơn. | 170-1 · Theo nhịp / 170-2 · Theo nhịp | Are You Sleeping? (Frère Jacques) · ô 3–6 | 84 |
+| 171 · Dấu lặng đơn | 170 | Im đúng nửa phách rồi vào lại. | 171-1 · Theo nhịp / 171-2 · Theo nhịp | Joy to the World · ô 7–9 | 72 |
+| 172 · Vào ở nửa sau của phách | 171 | Nhấn giữa hai tiếng gõ mà không bị kéo về phách. | 172-1 · Theo nhịp / 172-2 · Theo nhịp | Swan Lake · Chủ đề thiên nga · ô 4–5 | 76 |
+| 173 · Dấu nối trường độ | 172 | Giữ một nốt đi qua vạch nhịp mà không nhấn lại. | 173-1 · Theo nhịp / 173-2 · Theo nhịp | Old MacDonald Had a Farm · ô 3–4 | 96 |
+| 174 · Nốt đen chấm dôi | 173 | Giữ một phách rưỡi rồi vào móc đơn. | 174-1 · Theo nhịp / 174-2 · Theo nhịp | Ode to Joy · ô 1–4 | 96 |
+| 175 · Chấm dôi ở đầu câu | 174 | Vào câu bằng nốt chấm dôi mà không vội. | 175-1 · Theo nhịp / 175-2 · Theo nhịp | London Bridge Is Falling Down · ô 1–4 | 92 |
+| 176 · Nhịp 3/4 | 175 | Cảm nhận ba phách với phách một mạnh hơn. | 176-1 · Theo nhịp / 176-2 · Theo nhịp | We Wish You a Merry Christmas · ô 10–13 | 112 |
+| 177 · Móc đơn trong nhịp 3/4 | 176 | Giữ ba phách rõ khi thêm móc đơn. | 177-1 · Theo nhịp / 177-2 · Theo nhịp | We Wish You a Merry Christmas · ô 2–5 | 112 |
+| 178 · Nhịp 6/8 | 177 | Nghe hai phách lớn, mỗi phách chia ba. | 178-1 · Theo nhịp / 178-2 · Theo nhịp | Row, Row, Row Your Boat · ô 5–6 | 84 |
+| 179 · Dài ngắn trong nhịp 6/8 | 178 | Chơi nốt đen rồi móc đơn trên một phách lớn. | 179-1 · Theo nhịp / 179-2 · Theo nhịp | Row, Row, Row Your Boat · ô 1–4 | 84 |
+| 180 · Bốn móc kép trong một phách | 179 | Chia một phách thành bốn phần đều. | 180-1 · Theo nhịp / 180-2 · Theo nhịp | Prelude Đô trưởng · BWV 846 · ô 1–1 | 56 |
+| 181 · Móc đơn và hai móc kép | 180 | Ghép một nốt dài với hai nốt ngắn trong một phách. | 181-1 · Theo nhịp / 181-2 · Theo nhịp | Joy to the World · ô 13–16 | 72 |
+| 182 · Móc đơn chấm dôi | 181 | Chơi cặp nốt dài ngắn trong một phách. | 182-1 · Theo nhịp / 182-2 · Theo nhịp | New World Symphony · Largo · ô 1–2 | 50 |
+| 183 · Chấm dôi trong nhịp 6/8 | 182 | Chơi hình đung đưa của bài hát ru. | 183-1 · Theo nhịp / 183-2 · Theo nhịp | Silent Night · ô 1–4 | 54 |
+| 184 · Đảo phách | 183 | Giữ nốt dài bắt đầu ở phách yếu. | 184-1 · Theo nhịp / 184-2 · Theo nhịp | Đấu trường ánh sáng · ô 1–2 | 96 |
+| 185 · Chùm ba | 184 | Chia một phách thành ba phần đều. | 185-1 · Theo nhịp / 185-2 · Theo nhịp | Vệt sao · ô 1–2 | 70 |
+| 186 · Đổi giữa hai và ba | 185 | Giữ phách đều khi đổi từ móc đơn sang chùm ba. | 186-1 · Theo nhịp / 186-2 · Theo nhịp | Greensleeves · ô 2–3 | 66 |
+| 187 · Thang chia phách | 186 | Chuyển mượt giữa bốn cách chia một phách. | 187-1 · Theo nhịp / 187-2 · Theo nhịp | Oh! Susanna · ô 2–5 | 108 |
+| 188 · Kiểm tra tiết tấu | 187 | Đọc và chơi tiết tấu trộn khi đã tắt chỉ phím. | 188-1 · Theo nhịp / 188-2 · Theo nhịp | Jingle Bells · ô 5–8 | 100 |
 | 45 · Hai nốt Đô | 44 | Nghe hai nốt cách nhau một quãng tám như một tiếng. | 45-1 · Theo nhịp / 45-2 · Theo nhịp | Dấu chân · ô 1–2 | 65 |
 | 46 · Giữ mốc tay trái | 45 | Để Đô trầm trở lại ở phách ba. | 46-1 · Theo nhịp / 46-2 · Theo nhịp | Dấu chân · ô 2–3 | 65 |
 | 47 · Đi song song | 46 | Di chuyển hai tay cùng hướng qua bốn bậc. | 47-1 · Theo nhịp / 47-2 · Theo nhịp | Dấu chân · ô 3–4 | 65 |

@@ -28,7 +28,7 @@ test("production needs Google, HTTPS, a valid course and persistent storage", ()
 		DATABASE_PATH: "/data/aria.db",
 		BETTER_AUTH_URL: "https://example.test",
 		LOCAL_PASSWORD: "",
-		COURSE_RELEASE: "8",
+		COURSE_RELEASE: "9",
 	};
 	checkConfig(env);
 	checkConfig({ ...env, ALLOWED_EMAIL: "a@example.test, b@example.test" });
@@ -38,7 +38,7 @@ test("production needs Google, HTTPS, a valid course and persistent storage", ()
 		{ ALLOWED_EMAIL: "" },
 		{ ALLOWED_EMAIL: "a@example.test,wrong" },
 		{ LOCAL_PASSWORD: "test" },
-		{ COURSE_RELEASE: "9" },
+		{ COURSE_RELEASE: "10" },
 		{ DATABASE_PATH: "/tmp/test.db" },
 	])
 		assert.throws(() => checkConfig({ ...env, ...bad }));

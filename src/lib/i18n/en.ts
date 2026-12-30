@@ -282,7 +282,7 @@ export const en: Record<string, string> = {
 	"Đến lượt bạn.": "Your turn.",
 	"Mời bạn chơi.": "Go ahead and play.",
 	"Thứ tự pedal chưa đúng.": "The pedal order is not right yet.",
-	"Đếm vào · {0} / 4": "Count-in · {0} / 4",
+	"Đếm vào · {0} / {1}": "Count-in · {0} / {1}",
 	"Chưa khớp đủ phách.": "Some beats did not match.",
 	"Bắt đầu chơi": "Start playing",
 	"Đã kết nối MIDI": "MIDI connected",
@@ -297,8 +297,8 @@ export const en: Record<string, string> = {
 	"tập riêng từng thao tác pedal.": "practice each pedal action separately.",
 	"nghe chậm và thử lại từng nhóm phím.":
 		"listen slowly and retry one group of keys at a time.",
-	"Nghe 4 phách đếm vào trước khi chơi.":
-		"Listen to the 4-beat count-in before you play.",
+	"Nghe {0} phách đếm vào trước khi chơi.":
+		"Listen to the {0}-beat count-in before you play.",
 	"Nhấn Bắt đầu trước khi chơi.": "Press Start before you play.",
 	"Nhả pedal": "Release pedal",
 	"Đạp pedal": "Press pedal",
@@ -312,8 +312,8 @@ export const en: Record<string, string> = {
 	"Gia sư": "Tutor",
 	"Tiến độ hướng dẫn": "Guide progress",
 	"Bước {0} / {1} · {2}": "Step {0} / {1} · {2}",
-	"Chọn tốc độ chậm. Nhấn Bắt đầu, nghe đủ bốn tiếng đếm rồi chơi. Các nốt cùng cột được nhấn cùng lúc.":
-		"Choose a slow speed. Press Start, listen to all four count-in clicks, then play. Press notes in the same column together.",
+	"Chọn tốc độ chậm. Nhấn Bắt đầu, nghe hết tiếng đếm vào rồi chơi. Các nốt cùng cột được nhấn cùng lúc.":
+		"Choose a slow speed. Press Start, listen to the whole count-in, then play. Press notes in the same column together.",
 	"Thực hiện chậm rồi tự đối chiếu. Chỉ chọn Tôi đã làm được khi bạn thấy thoải mái.":
 		"Work slowly and compare for yourself. Choose I can do this only when it feels comfortable.",
 	"Nhấn phím, đạp pedal bên phải, nhả phím rồi nhả pedal.":

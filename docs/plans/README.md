@@ -1,6 +1,6 @@
 # Kế hoạch tổng thể · Tự học piano với Yamaha YDP-105
 
-Đã duyệt ngày 26/12/2026. Đã thêm tiếng Anh và rà soát giáo trình tại [Phase 10](10-song-ngu-va-ra-soat.md). Đang nghiệm thu [Phase 09](09-gia-su-tuong-tac.md) từ checkpoint `75d15b7`. Đã lưu [Phase 08](08-van-hanh.md) tại `8a1e4ea`. Đã bổ sung [29 bài quen thuộc](05-thu-vien.md#bổ-sung-bài-quen-thuộc--26122026) vào thư viện. Xem [rà soát trước production](kiem-tra-production.md). Mốc [Phase 07](07-noi-dung.md) ở commit `3780d74`. Mốc [Phase 06](06-gia-su.md) ở commit `0fffee9`. Mốc [Phase 05](05-thu-vien.md) ở commit `31f1dfe`. Mốc [Phase 04](04-giao-trinh.md) ở commit `82a8236`. Mốc [Phase 03](03-luyen-tap.md) ở commit `bec5c9c`. Mốc [Phase 02](02-dan.md) ở commit `24c4bb7`. Mốc Phase 01 ở commit `45240e7`. Người mới có thể tự kết nối đàn, hoàn thành một bài học bằng tiếng Việt, hiểu mình cần sửa gì và tập tiếp trên thiết bị khác. Đích dài hạn là đọc nhạc và chơi độc lập những bản nhạc phim yêu thích.
+Đã duyệt ngày 26/12/2026. Đã thêm [chương Tiết tấu](11-tiet-tau.md). Đã thêm tiếng Anh và rà soát giáo trình tại [Phase 10](10-song-ngu-va-ra-soat.md). Đang nghiệm thu [Phase 09](09-gia-su-tuong-tac.md) từ checkpoint `75d15b7`. Đã lưu [Phase 08](08-van-hanh.md) tại `8a1e4ea`. Đã bổ sung [29 bài quen thuộc](05-thu-vien.md#bổ-sung-bài-quen-thuộc--26122026) vào thư viện. Xem [rà soát trước production](kiem-tra-production.md). Mốc [Phase 07](07-noi-dung.md) ở commit `3780d74`. Mốc [Phase 06](06-gia-su.md) ở commit `0fffee9`. Mốc [Phase 05](05-thu-vien.md) ở commit `31f1dfe`. Mốc [Phase 04](04-giao-trinh.md) ở commit `82a8236`. Mốc [Phase 03](03-luyen-tap.md) ở commit `bec5c9c`. Mốc [Phase 02](02-dan.md) ở commit `24c4bb7`. Mốc Phase 01 ở commit `45240e7`. Người mới có thể tự kết nối đàn, hoàn thành một bài học bằng tiếng Việt, hiểu mình cần sửa gì và tập tiếp trên thiết bị khác. Đích dài hạn là đọc nhạc và chơi độc lập những bản nhạc phim yêu thích.
 
 ## Phạm vi đã chọn
 
@@ -33,6 +33,7 @@ Mỗi liên kết là một phiếu triển khai gồm đầu vào, việc cần
 | [08 · Vận hành](08-van-hanh.md) | Học trên tên miền thật, kiểm tra khôi phục và hiệu năng | 01–07 |
 | [09 · Gia sư tương tác](09-gia-su-tuong-tac.md) | Tập từng phím, nhận phản hồi, nghe mẫu chậm và hỏi Live | 04, 06–08 |
 | [10 · Song ngữ và rà soát](10-song-ngu-va-ra-soat.md) | Dùng ứng dụng bằng tiếng Anh, biết giáo trình còn thiếu gì | 07, 09 |
+| [11 · Tiết tấu](11-tiet-tau.md) | Đọc và chơi móc đơn, móc kép, chấm dôi, chùm ba, 3/4 và 6/8 | 04, 10 |
 
 Có thể soạn nội dung 07 sau khi chốt mẫu bài ở 04. Cần kiểm tra lại toàn bộ với thư viện và gia sư trước khi nghiệm thu. Thử rủi ro thiết bị ngay ở 01. Nếu thiếu đàn, ghi trạng thái “chưa xác minh” và tiếp tục phần chạy được bằng dữ liệu mô phỏng.
 

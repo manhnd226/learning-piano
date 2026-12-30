@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { Exercise } from "@/lib/learn/course";
+import { targets } from "@/lib/learn/trainer";
 import { exerciseXml } from "@/lib/learn/notation";
 import { useTr } from "@/components/locale";
 
@@ -12,7 +13,7 @@ export function Notation({ task }: { task: Exercise }) {
 		const parent = ref.current;
 		if (!parent) return;
 		const root = document.createElement("div");
-		root.style.width = `${Math.max(450, task.pattern.length * 74)}px`;
+		root.style.width = `${Math.max(450, task.pattern.length * 74, (task.meter ? targets(task).length : 0) * 46)}px`;
 		parent.appendChild(root);
 		let gone = false;
 		async function draw() {
@@ -33,6 +34,8 @@ export function Notation({ task }: { task: Exercise }) {
 			if (!svg) throw Error();
 			const { width, height } = svg.getBoundingClientRect();
 			svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+			// Dense rhythms scroll sideways on a phone instead of shrinking.
+			if (task.meter) svg.style.minWidth = `${Math.round(width * 0.65)}px`;
 			root.style.width = "100%";
 			root.replaceChildren(svg);
 		}

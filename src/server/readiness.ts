@@ -16,7 +16,7 @@ export function checkConfig(env: NodeJS.ProcessEnv) {
 		(env.BETTER_AUTH_SECRET?.trim().length ?? 0) < 32 ||
 		env.LOCAL_PASSWORD ||
 		env.DATABASE_PATH !== "/data/aria.db" ||
-		!/^[1-8]$/.test(env.COURSE_RELEASE ?? "2")
+		!/^[1-9]$/.test(env.COURSE_RELEASE ?? "2")
 	)
 		throw Error("Cấu hình production không hợp lệ");
 }
