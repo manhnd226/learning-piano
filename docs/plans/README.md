@@ -4,7 +4,7 @@
 
 ## Phạm vi đã chọn
 
-- Một người học đăng nhập bằng Google trên MacBook, máy Windows và iPad. YDP-105 kết nối USB-C sang USB-B. iPad có đủ chức năng, ưu tiên cắm trực tiếp, dự phòng bằng máy tính chuyển tiếp MIDI.
+- Một hoặc vài người học trong danh sách ALLOWED_EMAIL đăng nhập bằng Google trên MacBook, máy Windows và iPad. YDP-105 kết nối USB-C sang USB-B. iPad có đủ chức năng, ưu tiên cắm trực tiếp, dự phòng bằng máy tính chuyển tiếp MIDI.
 - Giáo viên cá nhân từ con số 0, từ tư thế đến biểu diễn. Mục tiêu 150–200 bài học, hàng trăm bài tập. Gia sư tự điều chỉnh kế hoạch mỗi ngày, vẫn cho phép chọn bài tự do.
 - Thư viện tích hợp và nhập MIDI/MusicXML cá nhân. Ưu tiên nhạc phim hùng tráng, giàu cảm xúc theo gu Oogway Ascends và Optimus. Hai tên này mô tả sở thích. Danh mục nhạc hiện đại chơi được phụ thuộc nguồn bản phối có quyền sử dụng.
 - Giao diện Premium Cinematic bằng tiếng Việt, có thêm tiếng Anh. Khuông nhạc đồng bộ nốt rơi, bàn phím và các lớp gợi ý có thể tắt.

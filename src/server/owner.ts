@@ -2,16 +2,24 @@ import { and, eq } from "drizzle-orm";
 import type { Db } from "./database";
 import { account, owner, user } from "./schema";
 
+/** ALLOWED_EMAIL holds one address or several, separated by commas. */
+export function allowedEmails(list = process.env.ALLOWED_EMAIL ?? "") {
+	return [
+		...new Set(
+			list
+				.split(/[,;\s]+/)
+				.map((email) => email.toLowerCase())
+				.filter(Boolean),
+		),
+	];
+}
+
 export function allowed(
 	email: string,
 	verified: boolean,
 	expected = process.env.ALLOWED_EMAIL,
 ) {
-	return Boolean(
-		verified &&
-			expected?.trim() &&
-			email.toLowerCase() === expected.trim().toLowerCase(),
-	);
+	return verified && allowedEmails(expected).includes(email.toLowerCase());
 }
 
 export function isOwner(db: Db, userId: string, claim = false) {
@@ -27,14 +35,14 @@ export function isOwner(db: Db, userId: string, claim = false) {
 		.get();
 	if (!identity?.sub || !allowed(identity.email, identity.verified))
 		return false;
-	// A single fixed primary key arbitrates competing first sign-ins.
+	// Unique user and sub columns arbitrate competing first sign-ins.
 	if (claim)
 		db.insert(owner)
-			.values({ id: 1, userId, sub: identity.sub })
+			.values({ userId, sub: identity.sub })
 			.onConflictDoNothing()
 			.run();
-	const row = db.select().from(owner).where(eq(owner.id, 1)).get();
-	return row?.userId === userId && row.sub === identity.sub;
+	const row = db.select().from(owner).where(eq(owner.userId, userId)).get();
+	return row?.sub === identity.sub;
 }
 
 export function localOwner(db: Db, id: string) {

@@ -61,7 +61,9 @@ try {
 	await page.getByRole("heading", { name: "Welcome back" }).waitFor();
 	assert.equal(await page.locator("html").getAttribute("lang"), "en");
 	await scan(page, "/login");
-	await page.locator("#email").fill(process.env.ALLOWED_EMAIL ?? "");
+	await page
+		.locator("#email")
+		.fill((process.env.ALLOWED_EMAIL ?? "").split(",")[0].trim());
 	await page.locator("#password").fill(process.env.LOCAL_PASSWORD ?? "");
 	await page.getByRole("button", { name: "Sign in", exact: true }).click();
 	await page.waitForURL("/");

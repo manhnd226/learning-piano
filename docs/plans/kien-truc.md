@@ -28,7 +28,7 @@
 
 **Chọn Better Auth** vì dự án mới đã có SQLite và cần thu hồi từng phiên trên nhiều thiết bị. [Nhóm Auth.js](https://github.com/nextauthjs/next-auth#readme) khuyên dự án mới dùng Better Auth. Dùng [Google provider](https://www.better-auth.com/docs/authentication/google) và [Drizzle adapter](https://www.better-auth.com/docs/adapters/drizzle). Sinh schema từ cấu hình đã khóa phiên bản, rà soát và đưa vào cùng luồng migration Drizzle.
 
-Production chỉ bật Google. Local/test trên loopback cho phép thêm tài khoản mật khẩu được tạo qua pnpm seed với SQLite riêng. Kiểm tra email đã xác minh khớp ALLOWED_EMAIL trước khi tạo người dùng. Ràng buộc chủ sở hữu duy nhất ở DB, kiểm tra Google sub qua accountId của provider Google trước khi cấp quyền. Từ chối liên kết tự động tài khoản khác cùng email. Không cấp quyền nếu thiếu cấu hình hoặc danh tính không khớp. Mỗi API riêng kiểm tra phiên và chủ sở hữu phía server.
+Production chỉ bật Google. Local/test trên loopback cho phép thêm tài khoản mật khẩu được tạo qua pnpm seed với SQLite riêng. Kiểm tra email đã xác minh thuộc danh sách ALLOWED_EMAIL trước khi tạo người dùng. Mỗi người học có một hàng owner_profile, duy nhất theo người và theo Google sub, kiểm tra Google sub qua accountId của provider Google trước khi cấp quyền. Từ chối liên kết tự động tài khoản khác cùng email. Không cấp quyền nếu thiếu cấu hình hoặc danh tính không khớp. Mỗi API riêng kiểm tra phiên và chủ sở hữu phía server.
 
 ## Mô hình dữ liệu SQLite
 
@@ -37,7 +37,7 @@ Mỗi bảng có khóa chính id trừ khi ghi khóa ghép. Dùng khóa ngoại,
 | Bảng | Trường chính và ràng buộc |
 |---|---|
 | user, session, account, verification | [Better Auth quản lý](https://www.better-auth.com/docs/concepts/database). Khóa ngoại user_id trong bảng học tập tham chiếu user.id |
-| owner_profile | Một hàng duy nhất, user_id duy nhất, Google sub đã ghim và timezone. Khởi tạo nguyên tử trước khi mở quyền truy cập |
+| owner_profile | Mỗi người học một hàng, user_id duy nhất, Google sub đã ghim và timezone. Khởi tạo nguyên tử trước khi mở quyền truy cập |
 | devices | user_id, tên hiển thị, loại kết nối, offset_ms, tùy chọn âm thanh và hiển thị |
 | skills, lessons | Mã ổn định, chương, thứ tự, phiên bản, mục tiêu, nội dung đã kiểm tra |
 | lesson_prerequisites, lesson_skills | Khóa ghép lesson_id với prerequisite_id hoặc skill_id. Kiểm tra chu trình lúc xuất bản |

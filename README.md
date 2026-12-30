@@ -15,6 +15,7 @@ Mở [localhost:3100](http://localhost:3100) bằng Chrome hoặc Edge. Local ch
 - Lần đầu, lệnh tạo `.env.local` với quyền đọc riêng, email `piano@localhost.test`, mật khẩu ngẫu nhiên và SQLite tại `data/local.db`. Đọc `LOCAL_PASSWORD` trong tệp để đăng nhập. Không gửi tệp này cho người khác.
 - Nếu đã có `.env.local`, lệnh giữ nguyên tệp. Kiểm tra các biến theo [.env.example](.env.example). Để đổi mật khẩu, sửa LOCAL_PASSWORD (tối thiểu 12 ký tự), chạy `pnpm seed` và khởi động lại. Lệnh này thu hồi phiên của tài khoản đã cập nhật.
 - Đăng nhập mật khẩu chỉ khả dụng khi APP_ENV là local hoặc test, URL là HTTP loopback và NODE_ENV khác production. Tắt đăng ký công khai. Để thử Google riêng, dùng DB thử khác, bỏ LOCAL_PASSWORD, cấu hình Google và ALLOWED_EMAIL. Không tự liên kết tài khoản mật khẩu và Google trùng email.
+- `ALLOWED_EMAIL` nhận nhiều email cách nhau bằng dấu phẩy, ví dụ `a@example.com,b@example.com`. Mỗi email có tiến độ, thư viện và kế hoạch riêng. Trên local, các tài khoản dùng chung `LOCAL_PASSWORD`. Sau khi thêm email, chạy `pnpm seed` rồi khởi động lại.
 - Khi muốn chạy môi trường thử riêng, đặt APP_ENV=test và DATABASE_PATH=./data/test.db trong tệp local. Dùng mật khẩu thử riêng. `pnpm seed` tạo tài khoản nếu DB đã tồn tại.
 
 ## Tập với gia sư trong bài học

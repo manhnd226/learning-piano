@@ -5,7 +5,12 @@ import { parse } from "yaml";
 import { empty, receive } from "../src/lib/midi";
 import { localMode } from "../src/server/mode";
 import { openDatabase } from "../src/server/database";
-import { allowed, isOwner, localOwner } from "../src/server/owner";
+import {
+	allowed,
+	allowedEmails,
+	isOwner,
+	localOwner,
+} from "../src/server/owner";
 import { account, user, owner } from "../src/server/schema";
 
 test("Màu khớp DESIGN.md và phát hiện thay đổi", () => {
@@ -51,6 +56,38 @@ test("chủ tài khoản được ghim theo sub", async (t) => {
 	db.update(account).set({ accountId: "different" }).run();
 	assert(!isOwner(db, "1", true));
 	assert(!isOwner(db, "2", true));
+});
+test("nhiều email được phép, mỗi người một tài khoản riêng", (t) => {
+	const db = openDatabase(":memory:");
+	const before = process.env.ALLOWED_EMAIL;
+	t.after(() => {
+		db.$client.close();
+		if (before === undefined) delete process.env.ALLOWED_EMAIL;
+		else process.env.ALLOWED_EMAIL = before;
+	});
+	process.env.ALLOWED_EMAIL = "A@example.com, b@example.com,\n,a@example.com";
+	assert.deepEqual(allowedEmails(), ["a@example.com", "b@example.com"]);
+	assert.deepEqual(allowedEmails(""), []);
+	for (const partial of ["example.com", "a@example.com,b@example.com", ""])
+		assert(!allowed(partial, true));
+	for (const id of ["a", "b", "c"]) {
+		db.insert(user)
+			.values({ id, email: `${id}@example.com`, name: id, emailVerified: true })
+			.run();
+		db.insert(account)
+			.values({ id, userId: id, accountId: `sub-${id}`, providerId: "google" })
+			.run();
+	}
+	assert(isOwner(db, "a", true));
+	assert(isOwner(db, "b", true));
+	assert(isOwner(db, "a"));
+	assert(!isOwner(db, "c", true));
+	assert.equal(db.select().from(owner).all().length, 2);
+	// Removing an address blocks open sessions without touching its data.
+	process.env.ALLOWED_EMAIL = "a@example.com";
+	assert(!isOwner(db, "b"));
+	assert(isOwner(db, "a"));
+	assert.equal(db.select().from(owner).all().length, 2);
 });
 test("MIDI nhiều kênh, Note On lực 0, pedal và hợp âm", () => {
 	let s = empty;

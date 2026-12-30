@@ -31,9 +31,12 @@ test("production needs Google, HTTPS, a valid course and persistent storage", ()
 		COURSE_RELEASE: "8",
 	};
 	checkConfig(env);
+	checkConfig({ ...env, ALLOWED_EMAIL: "a@example.test, b@example.test" });
 	for (const bad of [
 		{ GOOGLE_CLIENT_SECRET: "" },
 		{ BETTER_AUTH_URL: "http://example.test" },
+		{ ALLOWED_EMAIL: "" },
+		{ ALLOWED_EMAIL: "a@example.test,wrong" },
 		{ LOCAL_PASSWORD: "test" },
 		{ COURSE_RELEASE: "9" },
 		{ DATABASE_PATH: "/tmp/test.db" },

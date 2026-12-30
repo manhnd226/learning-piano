@@ -2,14 +2,14 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { headers } from "next/headers";
 import { database } from "./database";
-import { allowed, isOwner, localOwner } from "./owner";
+import { allowed, allowedEmails, isOwner, localOwner } from "./owner";
 import * as schema from "./schema";
 
 import { googleEnabled, localMode } from "./mode";
 export function configured() {
 	const env = process.env;
 	return Boolean(
-		env.ALLOWED_EMAIL?.trim() &&
+		allowedEmails().length &&
 			env.BETTER_AUTH_URL &&
 			(googleEnabled() || localMode()) &&
 			(env.BETTER_AUTH_SECRET?.length ?? 0) >= 32,

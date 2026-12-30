@@ -16,7 +16,7 @@
 ## Nghiệm thu
 
 - [x] Từ AGENTS.md, một agent mới tìm được DESIGN.md, phase hiện tại và lệnh kiểm tra. Thử đổi sai một token trong bản thử để xác nhận kiểm tra phát hiện sai lệch.
-- [ ] Thử thiếu ALLOWED_EMAIL, email chưa xác minh, cùng email khác sub và hai lượt khởi tạo đồng thời. Chỉ danh tính hợp lệ được vào, tối đa một chủ sở hữu.
+- [ ] Thử thiếu ALLOWED_EMAIL, email chưa xác minh, cùng email khác sub và hai lượt khởi tạo đồng thời. Chỉ danh tính hợp lệ được vào, tối đa một chủ sở hữu. Từ 30/12/2026, ALLOWED_EMAIL nhận nhiều email và mỗi người có dữ liệu riêng.
 - [ ] Người lạ, email sai và phiên hết hạn không thể tải file hay gọi API riêng. Đăng xuất vô hiệu hóa phiên.
 - [ ] Mỗi nền tảng có báo cáo đường kết nối, thử ít nhất 30 lần nhấn/nhả, 5 hợp âm và 5 lần pedal. Rút và cắm lại không nhân đôi tín hiệu.
 - [ ] Trên iPad ghi riêng kết quả USB và cầu nối nếu dùng. Nếu cả hai thất bại, ghi rõ điểm nghẽn và chưa công nhận hỗ trợ đầy đủ.

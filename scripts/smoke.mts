@@ -90,12 +90,18 @@ async function smoke() {
 			(await page.request.post("/api/auth/sign-up/email")).status(),
 			404,
 		);
-		await page.fill("#email", process.env.ALLOWED_EMAIL ?? "");
+		await page.fill(
+			"#email",
+			(process.env.ALLOWED_EMAIL ?? "").split(",")[0].trim(),
+		);
 		await page.fill("#password", "not-the-local-password");
 		await page.getByRole("button", { name: "Đăng nhập" }).click();
 		await page.getByRole("alert").waitFor();
 
-		await page.fill("#email", process.env.ALLOWED_EMAIL ?? "");
+		await page.fill(
+			"#email",
+			(process.env.ALLOWED_EMAIL ?? "").split(",")[0].trim(),
+		);
 		await page.fill("#password", process.env.LOCAL_PASSWORD ?? "");
 		await page.getByRole("button", { name: "Đăng nhập" }).click();
 		await page.waitForURL("http://localhost:3100/");

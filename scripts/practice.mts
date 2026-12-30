@@ -48,7 +48,10 @@ try {
 	await page.route("**/api/library", (route) => route.fulfill({ status: 204 }));
 	await page.goto("/login");
 	await page.locator('button[type="submit"]:enabled').waitFor();
-	await page.fill("#email", process.env.ALLOWED_EMAIL ?? "");
+	await page.fill(
+		"#email",
+		(process.env.ALLOWED_EMAIL ?? "").split(",")[0].trim(),
+	);
 	await page.fill("#password", process.env.LOCAL_PASSWORD ?? "");
 	await page.getByRole("button", { name: "Đăng nhập" }).click();
 	await page.waitForURL("http://localhost:3100/");
@@ -149,9 +152,7 @@ try {
 	assert.equal(saved[0].result.accuracy, 100);
 	await choose("Chế độ luyện", "Chờ nốt theo nhịp");
 	const bar = () =>
-		page
-			.locator(".playhead")
-			.evaluate((e) => e.getBoundingClientRect().left);
+		page.locator(".playhead").evaluate((e) => e.getBoundingClientRect().left);
 	await button("Bắt đầu").click();
 	const first = await bar();
 	await page.waitForTimeout(300);

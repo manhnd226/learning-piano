@@ -18,7 +18,10 @@ try {
 	});
 	await page.goto("/login");
 	await page.locator('button[type="submit"]:enabled').waitFor();
-	await page.fill("#email", process.env.ALLOWED_EMAIL ?? "");
+	await page.fill(
+		"#email",
+		(process.env.ALLOWED_EMAIL ?? "").split(",")[0].trim(),
+	);
 	await page.fill("#password", process.env.LOCAL_PASSWORD ?? "");
 	await page.getByRole("button", { name: "Đăng nhập" }).tap();
 	await page.waitForURL("http://localhost:3100/");

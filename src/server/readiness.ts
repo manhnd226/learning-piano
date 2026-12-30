@@ -1,15 +1,18 @@
 import { statfsSync } from "node:fs";
 import { dirname } from "node:path";
 import type { Db } from "./database";
+import { allowedEmails } from "./owner";
 
 export function checkConfig(env: NodeJS.ProcessEnv) {
+	const emails = allowedEmails(env.ALLOWED_EMAIL);
 	const url = new URL(env.BETTER_AUTH_URL ?? "");
 	if (
 		url.protocol !== "https:" ||
 		url.origin !== env.BETTER_AUTH_URL ||
 		!env.GOOGLE_CLIENT_ID?.trim() ||
 		!env.GOOGLE_CLIENT_SECRET?.trim() ||
-		!/^\S+@\S+\.\S+$/.test(env.ALLOWED_EMAIL ?? "") ||
+		!emails.length ||
+		!emails.every((email) => /^[^@]+@[^@]+\.[^@]+$/.test(email)) ||
 		(env.BETTER_AUTH_SECRET?.trim().length ?? 0) < 32 ||
 		env.LOCAL_PASSWORD ||
 		env.DATABASE_PATH !== "/data/aria.db" ||
